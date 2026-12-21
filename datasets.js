@@ -2606,4 +2606,167 @@ window.KNOWN_DATASETS = [{
       { k: "自动发现时间", v: "2026-08-16" }
     ]
   }
+
+,{
+    id: "prams", cat: "m2", tag: "政策/监测", tc: "",
+    title: "PRAMS",
+    en: "Pregnancy Risk Assessment Monitoring System",
+    summary: "美国 CDC 与各州卫生部门合作的孕产妇健康监测系统，1988 年起对产后 2—6 个月妇女开展年度抽样调查，核心问卷含产后情绪低落、抑郁、无望等条目，可用于州级产后抑郁症状流行率估计与趋势分析。",
+    footL: "美国 40+ 州 · 年度调查",
+    footR: "CDC / 各州卫生部门",
+    basic: [
+      { k: "官方全称", v: "Pregnancy Risk Assessment Monitoring System（PRAMS）" },
+      { k: "主办方", v: "美国疾病控制与预防中心（CDC）与各州卫生部门" },
+      { k: "官方 URL", v: "https://www.cdc.gov/prams/" },
+      { k: "启动时间", v: "1988 年" },
+      { k: "调查对象", v: "产后 2—6 个月的妇女，州级分层抽样（出生证明抽样框）" },
+      { k: "样本规模", v: "各参与州每年约 1,000—3,000 人" }
+    ],
+    struct: [
+      { k: "核心内容", v: "孕产保健服务利用、母乳喂养、产后情绪与抑郁症状、吸烟饮酒、婴儿睡眠安全、家庭暴力等" },
+      { k: "心理健康测量", v: "核心问卷含产后情绪低落/抑郁/无望自评条目，属筛查性指标而非诊断量表" },
+      { k: "数据发布", v: "州级年度报告、汇总数据表与部分年份公开数据集" }
+    ],
+    q: [
+      { k: "研究问题", v: "产后抑郁症状的州级流行率、时间趋势及其与孕产保健服务利用的关系" },
+      { k: "优势", v: "州级代表性、年度连续、问卷标准化，适合趋势与政策评估" },
+      { k: "数据缺口", v: "自评条目非诊断工具；无长期随访，无法做因果推断" }
+    ],
+    lit: [
+      { ref: "CDC. PRAMS — Pregnancy Risk Assessment Monitoring System. https://www.cdc.gov/prams/", doi: "", src: "官方文档" }
+    ],
+    access: [
+      { k: "获取方式", v: "州级汇总数据与部分年份公开数据集可从 CDC 网站免费下载；个别州数据需联系州卫生部门" },
+      { k: "语言", v: "英文" },
+      { k: "核查提示", v: "具体年份可用性与变量清单以 CDC 及各州官方页面为准" }
+    ]
+  },
+{
+    id: "nsch", cat: "m2", tag: "调查/队列", tc: "",
+    title: "NSCH",
+    en: "National Survey of Children's Health",
+    summary: "美国全国儿童健康调查（HRSA 与人口普查局联合实施），2016 年起纳入照护者心理健康条目，可识别父母（多为母亲）的焦虑与抑郁状况，适合研究孕产妇及家庭心理健康对儿童发展的影响。",
+    footL: "美国全国 · 年度调查",
+    footR: "HRSA / U.S. Census Bureau",
+    basic: [
+      { k: "官方全称", v: "National Survey of Children's Health（NSCH）" },
+      { k: "主办方", v: "美国卫生资源与服务管理局（HRSA）与美国人口普查局" },
+      { k: "官方 URL", v: "https://www.census.gov/programs-surveys/nsch.html" },
+      { k: "调查对象", v: "0—17 岁儿童的家长/照护者，全国与州级代表性样本" },
+      { k: "样本规模", v: "每轮约 5 万份儿童问卷（近年轮次）" }
+    ],
+    struct: [
+      { k: "核心内容", v: "儿童健康与发育、心理健康服务可及性、家庭功能、照护者健康与心理健康" },
+      { k: "心理健康测量", v: "含照护者焦虑/抑郁条目（K6 类问题），可生成照护者心理困扰指标" },
+      { k: "数据结构", v: "儿童层级数据，可按家庭与州聚合" }
+    ],
+    q: [
+      { k: "研究问题", v: "母亲/照护者心理困扰与儿童心理健康服务利用、发育结局的关联" },
+      { k: "优势", v: "全国与州级代表性、含儿童—家庭配对信息、公开下载" },
+      { k: "数据缺口", v: "非孕产期专门调查，无产前测量；心理困扰为筛查性指标" }
+    ],
+    lit: [
+      { ref: "U.S. Census Bureau. National Survey of Children's Health. https://www.census.gov/programs-surveys/nsch.html", doi: "", src: "官方文档" }
+    ],
+    access: [
+      { k: "获取方式", v: "公开数据文件可免费下载（需同意使用条款）" },
+      { k: "语言", v: "英文" }
+    ]
+  },
+{
+    id: "alspac", cat: "m2", tag: "调查/队列", tc: "",
+    title: "ALSPAC",
+    en: "Avon Longitudinal Study of Parents and Children",
+    summary: "英国“90 后孩子”前瞻性出生队列，妊娠期即纳入约 1.4 万名孕妇及其家庭，使用 EPDS 等工具在孕期与产后多次测量抑郁，是围产期心理健康因果推断研究的核心队列之一。",
+    footL: "约 1.4 万孕妇 · 1991 起",
+    footR: "University of Bristol",
+    basic: [
+      { k: "官方全称", v: "Avon Longitudinal Study of Parents and Children（ALSPAC）" },
+      { k: "主办方", v: "英国布里斯托大学（University of Bristol）" },
+      { k: "官方 URL", v: "http://www.bristol.ac.uk/alspac/" },
+      { k: "启动时间", v: "1991—1992 年招募孕妇" },
+      { k: "样本规模", v: "约 1.4 万名孕妇及其子女" }
+    ],
+    struct: [
+      { k: "核心内容", v: "孕期与产后心理健康、子女发育与行为、家庭环境、生物样本（含遗传与表观遗传数据）" },
+      { k: "心理健康测量", v: "孕期与产后多次使用 EPDS（爱丁堡产后抑郁量表）等工具" },
+      { k: "数据结构", v: "母婴配对纵向数据，可申请个体层级数据" }
+    ],
+    q: [
+      { k: "研究问题", v: "孕期/产后抑郁对子女神经发育、行为与精神健康的长期影响" },
+      { k: "优势", v: "产前即入组、随访 30 余年、含生物标记与遗传数据" },
+      { k: "数据缺口", v: "样本集中于英国 Avon 地区，外推需谨慎；数据需申请" }
+    ],
+    lit: [
+      { ref: "University of Bristol. Avon Longitudinal Study of Parents and Children. http://www.bristol.ac.uk/alspac/", doi: "", src: "官方文档" }
+    ],
+    access: [
+      { k: "获取方式", v: "需向 ALSPAC 执行委员会提交数据使用申请并获批准" },
+      { k: "语言", v: "英文" }
+    ]
+  },
+{
+    id: "mcs", cat: "m2", tag: "调查/队列", tc: "",
+    title: "MCS",
+    en: "Millennium Cohort Study",
+    summary: "英国千禧队列研究，2000—2002 年纳入约 1.9 万名婴儿及其家庭，在 9 个月及此后多轮随访中测量母亲心理困扰（如 Kessler-6），可分析母亲抑郁轨迹与儿童发展结局的关系。",
+    footL: "约 1.9 万家庭 · 多轮随访",
+    footR: "UCL Centre for Longitudinal Studies",
+    basic: [
+      { k: "官方全称", v: "Millennium Cohort Study（MCS）" },
+      { k: "主办方", v: "英国伦敦大学学院纵向研究中心（UCL CLS）" },
+      { k: "官方 URL", v: "https://cls.ucl.ac.uk/cls-studies/millennium-cohort-study/" },
+      { k: "启动时间", v: "2000—2002 年招募" },
+      { k: "样本规模", v: "约 1.9 万名婴儿及其家庭" }
+    ],
+    struct: [
+      { k: "核心内容", v: "家庭社会经济状况、母亲心理健康、儿童认知与行为发展、教育与社会适应" },
+      { k: "心理健康测量", v: "多轮使用 Kessler-6 等工具测量母亲心理困扰" },
+      { k: "数据结构", v: "多轮次纵向家庭数据，含母婴配对变量" }
+    ],
+    q: [
+      { k: "研究问题", v: "母亲心理困扰的长期轨迹及其对儿童发展的影响" },
+      { k: "优势", v: "全国代表性、多轮随访、覆盖多族群" },
+      { k: "数据缺口", v: "以母亲自评困扰为主，非临床诊断；数据需注册申请" }
+    ],
+    lit: [
+      { ref: "UCL Centre for Longitudinal Studies. Millennium Cohort Study. https://cls.ucl.ac.uk/cls-studies/millennium-cohort-study/", doi: "", src: "官方文档" }
+    ],
+    access: [
+      { k: "获取方式", v: "需通过 UK Data Service 注册并申请数据使用许可" },
+      { k: "语言", v: "英文" }
+    ]
+  },
+{
+    id: "gui", cat: "m2", tag: "调查/队列", tc: "",
+    title: "GUI",
+    en: "Growing Up in Ireland",
+    summary: "爱尔兰国家儿童纵向研究，含婴儿队列（2008 年纳入约 1.1 万名 9 月龄婴儿）与儿童队列，在 9 个月访视中使用 CES-D 8 测量母亲抑郁，可用于围产期抑郁与家庭环境研究。",
+    footL: "约 1.1 万婴儿 · 2008 起",
+    footR: "ESRI / Trinity College Dublin",
+    basic: [
+      { k: "官方全称", v: "Growing Up in Ireland — National Longitudinal Study of Children" },
+      { k: "主办方", v: "爱尔兰经济与社会研究所（ESRI）与都柏林圣三一学院" },
+      { k: "官方 URL", v: "https://www.growingup.ie/" },
+      { k: "启动时间", v: "2006 年起，婴儿队列 2008 年入组" },
+      { k: "样本规模", v: "婴儿队列约 1.1 万名（9 月龄）" }
+    ],
+    struct: [
+      { k: "核心内容", v: "家庭与社区环境、母亲健康与心理健康、儿童发育与学业、社会经济状况" },
+      { k: "心理健康测量", v: "9 个月访视使用 CES-D 8 测量母亲抑郁症状" },
+      { k: "数据结构", v: "母婴配对纵向数据，公开数据文件可申请使用" }
+    ],
+    q: [
+      { k: "研究问题", v: "产后母亲抑郁与儿童认知、社会情绪发展的关系" },
+      { k: "优势", v: "国家级代表性样本、含 9 月龄产后测量、随访多轮" },
+      { k: "数据缺口", v: "筛查量表而非临床诊断；爱尔兰单一国家样本" }
+    ],
+    lit: [
+      { ref: "Growing Up in Ireland. National Longitudinal Study of Children. https://www.growingup.ie/", doi: "", src: "官方文档" }
+    ],
+    access: [
+      { k: "获取方式", v: "公开数据文件需向爱尔兰数据档案服务机构（ISSDA）提交申请" },
+      { k: "语言", v: "英文" }
+    ]
+  }
 ];
