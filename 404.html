@@ -4805,7 +4805,7 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
 
 <!-- ============ PAGE 2: SEARCH ============ -->
 <section id="p-search" class="page">
-  <div class="page-title"><h2>文献检索</h2><div class="meta">PubMed · Crossref · Semantic Scholar</div></div>
+  <div class="page-title"><h2>文献检索</h2><div class="meta">PubMed · Europe PMC · Crossref · OpenAlex · Semantic Scholar · DOAJ</div></div>
 
   <div class="toolbar">
     <input class="input wide" id="q" placeholder="输入关键词，例如：depression cognitive decline cohort study / mental health survey / 心理健康 纵向研究">
@@ -4858,7 +4858,7 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
       <div class="adv-sec">
         <div class="adv-label">③ 检索式预览</div>
         <div class="adv-preview" id="adv-preview">（未设置高级条件时，直接使用上方关键词）</div>
-        <div class="adv-note">PubMed 支持字段标签（如 <code>depression[ti] AND 2020:2026[pdat]</code>）；Crossref 与 Semantic Scholar 仅支持自由词，会自动退化为关键词组合。</div>
+        <div class="adv-note">PubMed 支持字段标签（如 <code>depression[ti] AND 2020:2026[pdat]</code>）；Crossref、OpenAlex、Europe PMC、Semantic Scholar、DOAJ 仅支持自由词，会自动退化为关键词组合。</div>
       </div>
 
       <div class="adv-sec" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -4878,8 +4878,11 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
   <div class="toolbar" style="gap:8px;flex-wrap:wrap">
     <span style="color:var(--muted);font-size:13px;align-self:center"> 真实数据源：</span>
     <span class="chip grey" id="s-pubmed">PubMed (文献)</span>
+    <span class="chip grey" id="s-epmc">Europe PMC (文献)</span>
     <span class="chip grey" id="s-crossref">Crossref (文献)</span>
+    <span class="chip grey" id="s-openalex">OpenAlex (文献)</span>
     <span class="chip grey" id="s-s2">S2 (文献)</span>
+    <span class="chip grey" id="s-doaj">DOAJ (OA 期刊)</span>
     <span id="s-result-count" style="margin-left:auto;color:var(--ink2);font-size:13px"></span>
     <button class="btn sm" onclick="saveAllResults()" id="btn-saveall" disabled="">⭐ 收藏本页结果</button>
     <button class="btn sm" onclick="exportSavedToCsv()" id="btn-export" disabled="">导出收藏 CSV</button>
@@ -5824,16 +5827,16 @@ else:
 
     <h3 style="margin-top:26px">五个模块</h3>
     <ul>
-      <li><b>文献检索</b>：PubMed（NCBI E-utilities）、Crossref、Semantic Scholar 三源并行检索，按 DOI / PMID / 精确标题自动去重，去重前后条数同时显示。</li>
+      <li><b>文献检索</b>：PubMed（NCBI E-utilities）、Europe PMC、Crossref、OpenAlex、Semantic Scholar、DOAJ 六源并行检索，按 DOI / PMID / 精确标题自动去重，去重前后条数同时显示。</li>
       <li><b>文献研究智能体</b>：在检索结果基础上做结构化中文摘要（研究对象、方法学、样本量、核心发现）、文献计量分析（年份分布、高产作者、核心期刊、高频关键词、高被引 Top 10），并支持 STORM 多轮对话生成 8 章中文综述，可一键导出 Markdown 报告。</li>
-      <li><b>数据集收录</b>：公开数据集（90 条精选 + 294 条全量目录，含元数据与详情）、私有数据集（卫生健康四大类年鉴，网盘整包下载）、<b>政策法规</b>（国家 / 部委 / 地方 / 国际组织 / 他国法律，共 225 件，含全文与附件）、<b>量表全景索引</b>（19 类心理量表与收录数据集的对应关系）。</li>
+      <li><b>数据集收录</b>：公开数据集（90 条精选 + 294 条全量目录，含元数据与详情）、私有数据集（卫生健康四大类年鉴，网盘整包下载）、<b>政策法规</b>（国家 / 部委 / 地方 / 国际组织 / 他国法律，共 255 件，含全文与附件）、<b>量表全景索引</b>（19 类心理量表与收录数据集的对应关系）。</li>
       <li><b>数据爬取与智能分析</b>：从 Harvard Dataverse、Zenodo、WHO 等多源批量抓取统计数据，并在浏览器内（Pyodide / WebR）做清洗、统计与绘图，支持对话式分析。</li>
       <li><b>主题图谱</b>：用一套统一的主题分类（6 大分面、42 个词条）把政策法规、数据集、量表放进同一框架下检索——同一个词条下可以同时看到三类资源，并支持多词条并集 / 交集筛选。</li>
     </ul>
 
     <h3 style="margin-top:26px">数据来源</h3>
     <ul>
-      <li><b>文献</b>：PubMed / NCBI、Crossref、Semantic Scholar 官方公开 API。</li>
+      <li><b>文献</b>：PubMed / NCBI、Europe PMC（EMBL-EBI）、Crossref、OpenAlex、Semantic Scholar、DOAJ 官方公开 API。</li>
       <li><b>数据集</b>：WHO、GBD、OWID、World Mental Health Survey 等国际公开数据，以及《中国卫生健康统计年鉴》等年鉴资料。</li>
       <li><b>政策法规</b>：国家法律法规数据库（flk.npc.gov.cn）、中国政府网政策库、各部委与省级卫健委 / 教育厅官网、WHO 与联合国等国际组织官方文件、各国立法机构公开文本。</li>
       <li>所有条目均保留原文链接与来源站点，便于核对；政策附件的下载地址指向原始发布站点。</li>
@@ -6338,8 +6341,8 @@ async function doSearch(){
   RESULTS=[]; RPAGE=0;
   elRe.style.display='none';elPg.style.display='none';
   elSt.style.display='block';
-  elSt.className='empty-tip'; elSt.innerHTML=' 正在从真实数据源检索…<br><small style="color:var(--muted)">PubMed · Crossref · Semantic Scholar</small>';
-  ['s-pubmed','s-crossref','s-s2'].forEach(function(id){document.getElementById(id).className='chip grey'});
+  elSt.className='empty-tip'; elSt.innerHTML=' 正在从真实数据源检索…<br><small style="color:var(--muted)">PubMed · Europe PMC · Crossref · OpenAlex · Semantic Scholar · DOAJ</small>';
+  ['s-pubmed','s-epmc','s-crossref','s-openalex','s-s2','s-doaj'].forEach(function(id){document.getElementById(id).className='chip grey'});
 
   var ret=0;
   try{
@@ -6347,13 +6350,25 @@ async function doSearch(){
     RESULTS=RESULTS.concat(pub);document.getElementById('s-pubmed').className='chip ok';ret+=pub.length;
   }catch(e){document.getElementById('s-pubmed').className='chip bad';document.getElementById('s-pubmed').title=e.message;console.error('PubMed',e)}
   try{
+    var ep=await fetchEuropePmc(q,yMin);
+    RESULTS=RESULTS.concat(ep);document.getElementById('s-epmc').className='chip ok';ret+=ep.length;
+  }catch(e){document.getElementById('s-epmc').className='chip bad';document.getElementById('s-epmc').title=e.message;console.error('EuropePMC',e)}
+  try{
     var cr=await fetchCrossref(q,yMin);
     RESULTS=RESULTS.concat(cr);document.getElementById('s-crossref').className='chip ok';ret+=cr.length;
   }catch(e){document.getElementById('s-crossref').className='chip bad';document.getElementById('s-crossref').title=e.message;console.error('Crossref',e)}
   try{
+    var oa=await fetchOpenAlex(q,yMin);
+    RESULTS=RESULTS.concat(oa);document.getElementById('s-openalex').className='chip ok';ret+=oa.length;
+  }catch(e){document.getElementById('s-openalex').className='chip bad';document.getElementById('s-openalex').title=e.message;console.error('OpenAlex',e)}
+  try{
     var s2=await fetchS2(q,yMin);
     RESULTS=RESULTS.concat(s2);document.getElementById('s-s2').className='chip ok';ret+=s2.length;
   }catch(e){document.getElementById('s-s2').className='chip bad';document.getElementById('s-s2').title=e.message;console.error('S2',e)}
+  try{
+    var dj=await fetchDoaj(q,yMin);
+    RESULTS=RESULTS.concat(dj);document.getElementById('s-doaj').className='chip ok';ret+=dj.length;
+  }catch(e){document.getElementById('s-doaj').className='chip bad';document.getElementById('s-doaj').title=e.message;console.error('DOAJ',e)}
 
   // Dedupe by DOI / PMID / exact title
   var seenD=new Set(),seenP=new Set(),seenT=new Set(),seenR=new Set(), uniq=[];
@@ -6520,6 +6535,102 @@ async function fetchS2(q, yMin){
   });
 }
 
+/* Europe PMC（生物医学与预印本，CORS 开放，无需密钥） */
+async function fetchEuropePmc(q, yMin){
+  var query=q+(yMin?(' AND (PUB_YEAR:'+yMin+')'):'');
+  var u='https://www.ebi.ac.uk/europepmc/webservices/rest/search?query='+encodeURIComponent(query)+'&format=json&pageSize=20&resultType=core';
+  var r=await fetch(u,{cache:'no-store'});
+  if(!r.ok) throw new Error('Europe PMC HTTP '+r.status);
+  var j=await r.json();
+  var items=(j.resultList&&j.resultList.result)||[];
+  return items.map(function(it){
+    var list=(it.authorString||'').replace(/\.$/,'').split(/,\s*/).filter(Boolean);
+    var pubTypes=(it.pubTypeList&&it.pubTypeList.pubType)||[];
+    return {
+      source:'Europe PMC', relevance:5,
+      pmid:it.pmid||'', doi:it.doi||'',
+      title:it.title||'(无标题)',
+      abstract:(it.abstractText||'').replace(/<[^>]+>/g,'').slice(0,800),
+      authors:list.slice(0,4).join(', ')+(list.length>4?' 等':''),
+      journal:(it.journalInfo&&it.journalInfo.journal&&it.journalInfo.journal.title)||it.journalTitle||'',
+      year:parseInt(it.pubYear||'0')||null,
+      citations:it.citedByCount||0,
+      oa:it.isOpenAccess==='Y',
+      ptype:pubTypes.join(' '),
+      url:it.doi?('https://doi.org/'+it.doi):('https://europepmc.org/article/'+(it.source||'MED')+'/'+(it.id||it.pmid||''))
+    };
+  });
+}
+/* OpenAlex（2.4 亿级元数据，CORS 开放，无需密钥） */
+async function fetchOpenAlex(q, yMin){
+  var u='https://api.openalex.org/works?search='+encodeURIComponent(q)+'&per-page=25&sort=relevance_score:desc&mailto=research@example.com';
+  if(yMin) u+='&filter=from_publication_date:'+yMin+'-01-01';
+  var r=await fetch(u,{cache:'no-store'});
+  if(!r.ok) throw new Error('OpenAlex HTTP '+r.status);
+  var j=await r.json();
+  var items=j.results||[];
+  return items.map(function(p){
+    var abs='';
+    if(p.abstract_inverted_index){
+      var arr=[];
+      Object.keys(p.abstract_inverted_index).forEach(function(w){
+        (p.abstract_inverted_index[w]||[]).forEach(function(pos){arr.push([pos,w])});
+      });
+      arr.sort(function(a,b){return a[0]-b[0]});
+      abs=arr.map(function(x){return x[1]}).join(' ');
+    }
+    var names=(p.authorships||[]).map(function(a){return (a.author&&a.author.display_name)||''}).filter(Boolean);
+    var pmid='';
+    if(p.ids&&p.ids.pmid){var m=String(p.ids.pmid).match(/(\d+)/); pmid=m?m[1]:''}
+    return {
+      source:'OpenAlex', relevance:4,
+      pmid:pmid, doi:(p.doi||'').replace('https://doi.org/',''),
+      title:p.title||p.display_name||'(无标题)',
+      abstract:abs.slice(0,800),
+      authors:names.slice(0,4).join(', ')+(names.length>4?' 等':''),
+      journal:(p.primary_location&&p.primary_location.source&&p.primary_location.source.display_name)||'',
+      year:p.publication_year||null,
+      citations:p.cited_by_count||0,
+      oa:!!(p.open_access&&p.open_access.is_oa),
+      ptype:p.type||'',
+      url:p.doi||('https://openalex.org/'+String(p.id||'').replace('https://openalex.org/',''))
+    };
+  });
+}
+/* DOAJ（开放获取期刊目录，CORS 开放，无需密钥） */
+async function fetchDoaj(q, yMin){
+  var u='https://doaj.org/api/search/articles/'+encodeURIComponent(q)+'?pageSize=25';
+  var r=await fetch(u,{cache:'no-store'});
+  if(!r.ok) throw new Error('DOAJ HTTP '+r.status);
+  var j=await r.json();
+  var out=[];
+  ((j.results)||[]).forEach(function(it){
+    var b=it.bibjson||{};
+    var yr=parseInt(b.year||'0')||null;
+    if(yMin && yr && yr<parseInt(yMin)) return;
+    var names=((b.author)||[]).map(function(a){return a.name||''}).filter(Boolean);
+    var ids=(b.identifier)||[];
+    var doi='';
+    ids.forEach(function(x){ if((x.type||'').toLowerCase()==='doi') doi=x.id||'' });
+    var link='';
+    ((b.link)||[]).forEach(function(l){ if(!link && l.url) link=l.url });
+    out.push({
+      source:'DOAJ', relevance:3,
+      pmid:'', doi:doi,
+      title:b.title||'(无标题)',
+      abstract:(b.abstract||'').replace(/<[^>]+>/g,'').slice(0,800),
+      authors:names.slice(0,4).join(', ')+(names.length>4?' 等':''),
+      journal:(b.journal&&b.journal.title)||'',
+      year:yr,
+      citations:0,
+      oa:true,
+      ptype:'journal-article',
+      url:doi?('https://doi.org/'+doi):link
+    });
+  });
+  return out;
+}
+
 /* ========= SEARCH: RENDER ========= */
 function renderResults(){
   var el=document.getElementById('search-results');
@@ -6528,7 +6639,7 @@ function renderResults(){
   el.innerHTML=list.map(function(r,i){
     var idx=start+i;
     var isDataset=r.kind==='dataset';
-    var srcClass=r.source==='PubMed'?'ok':(r.source==='Dataverse'?'warn':(r.source==='S2'?'accent2':'grey'));
+    var srcClass={'PubMed':'ok','Europe PMC':'ok','DOAJ':'ok','Crossref':'accent2','OpenAlex':'accent2','S2':'accent2','Dataverse':'warn'}[r.source]||'grey';
     var ptype=paperType(r);
     var ptLabel={journal:'期刊论文',review:'综述/Meta',preprint:'预印本',dataset:'数据集'}[ptype]||'';
     var typeBadge=isDataset?'<span class="chip warn"> 数据集</span>':'<span class="chip ok">'+ptLabel+'</span>';
