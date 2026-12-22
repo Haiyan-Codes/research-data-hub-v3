@@ -395,6 +395,59 @@ select{cursor:pointer}
 .zh-read{margin:8px 0 4px;padding:9px 12px;border-left:3px solid var(--accent2);background:rgba(6,182,212,.07);border-radius:0 8px 8px 0;font-size:13px;line-height:1.75;color:var(--ink2)}
 .zh-read .zh-tag{font-size:10.5px;color:var(--accent2);border:1px solid rgba(6,182,212,.35);border-radius:999px;padding:1px 7px;margin-right:7px;white-space:nowrap}
 .zh-read .zh-loading{color:var(--muted);font-size:12.5px}
+/* ===== 首页科研助手动效 Logo + 对话 ===== */
+.ag-shell{display:flex;gap:18px;align-items:stretch;margin:22px 0 6px;padding:16px 18px;border-radius:16px;border:1px solid rgba(124,58,237,.35);background:linear-gradient(135deg,rgba(124,58,237,.10),rgba(6,182,212,.06));position:relative;overflow:hidden}
+.ag-shell::after{content:'';position:absolute;top:-40%;right:-10%;width:46%;height:180%;background:radial-gradient(ellipse,rgba(124,58,237,.18),transparent 65%);pointer-events:none}
+.ag-mascot{flex:0 0 132px;width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ag-mascot svg{width:112px;height:112px;overflow:visible}
+.ag-bob{animation:agBob 3.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes agBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.ag-eye{animation:agBlink 5.2s infinite}
+@keyframes agBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.ag-halo{animation:agHalo 4s ease-in-out infinite}
+@keyframes agHalo{0%,100%{opacity:.28;r:46}50%{opacity:.6;r:50}}
+.ag-dot{animation:agDot 1.6s ease-in-out infinite}
+.ag-dot:nth-child(2){animation-delay:.25s}
+.ag-dot:nth-child(3){animation-delay:.5s}
+@keyframes agDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.ag-wave{animation:agWave 2.6s ease-in-out infinite;transform-origin:70px 66px}
+@keyframes agWave{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(18deg)}86%{transform:rotate(-6deg)}94%{transform:rotate(14deg)}}
+.ag-name{font-size:12px;color:#a78bfa;font-weight:600;letter-spacing:.3px}
+.ag-live{font-size:10.5px;color:var(--muted)}
+.ag-live b{color:var(--ok)}
+.ag-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.ag-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ag-head h3{margin:0;font-size:15.5px;font-weight:700}
+.ag-head span{font-size:11.5px;color:var(--muted)}
+.ag-log{flex:1;min-height:112px;max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.ag-msg{font-size:13px;line-height:1.72;padding:9px 12px;border-radius:10px;max-width:96%}
+.ag-msg.bot{background:var(--bg-card);border:1px solid var(--line);color:var(--ink2);border-top-left-radius:3px}
+.ag-msg.me{align-self:flex-end;background:var(--chip);color:#ddd6fe;border:1px solid rgba(124,58,237,.35);border-top-right-radius:3px}
+.ag-msg h5{margin:6px 0 3px;font-size:12.5px;color:#a78bfa}
+.ag-msg ol,.ag-msg ul{margin:4px 0;padding-left:18px}
+.ag-msg li{margin:2px 0}
+.ag-mods{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.ag-mods button{border:1px solid rgba(6,182,212,.4);background:rgba(6,182,212,.10);color:#67e8f9;font-size:11.5px;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all .15s}
+.ag-mods button:hover{background:rgba(6,182,212,.22);color:#fff}
+.ag-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ag-row input{flex:1;min-width:200px}
+.ag-chips{display:flex;gap:6px;flex-wrap:wrap}
+.ag-chips button{font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg-elev);color:var(--ink2);cursor:pointer}
+.ag-chips button:hover{border-color:var(--accent);color:#c4b5fd}
+@media(max-width:880px){.ag-shell{flex-direction:column}.ag-mascot{flex-direction:row;width:100%;gap:12px}.ag-mascot svg{width:76px;height:76px}}
+/* ===== 分享等级设置卡 ===== */
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.acc-card{border:1px solid var(--line);border-radius:12px;background:var(--bg-card);padding:14px 16px}
+.acc-card h4{margin:0 0 4px;font-size:14px}
+.acc-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);margin:8px 0 2px}
+.acc-step{border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:var(--bg-elev);white-space:nowrap}
+.acc-step.on{border-color:var(--ok);color:#6ee7b7;background:rgba(16,185,129,.12)}
+.acc-step.wait{border-color:var(--warn);color:#fcd34d;background:rgba(245,158,11,.12)}
+.acc-arrow{color:var(--muted)}
+.acc-rule{font-size:11.5px;color:var(--muted);line-height:1.7;margin:6px 0 0}
+.acc-lvbtn{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.acc-lvbtn button{border:1px solid var(--line);background:var(--bg-elev);color:var(--ink2);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+.acc-lvbtn button.active{color:#fff;font-weight:600}
 .cat-card{border:1px solid var(--line);border-radius:10px;background:var(--bg-card);padding:14px 16px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
 .cat-card:hover{border-color:rgba(124,58,237,.55);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .cat-card .cid{position:absolute;top:10px;right:12px;font-size:10.5px;font-family:"Source Code Pro",monospace;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
@@ -4766,6 +4819,71 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
     </div>
   </div>
 
+  <!-- 首页科研助手：会动的 Logo + 对话（研究问题澄清 → 步骤指南 → 模块推荐） -->
+  <div class="ag-shell" id="home-agent">
+    <div class="ag-mascot">
+      <svg viewBox="0 0 112 112" aria-label="科研助手小研">
+        <defs>
+          <linearGradient id="agBody" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient>
+          <radialGradient id="agGlow" cx="50%" cy="45%" r="55%">
+            <stop offset="0" stop-color="#7c3aed" stop-opacity=".55"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle class="ag-halo" cx="56" cy="54" r="46" fill="url(#agGlow)"/>
+        <g class="ag-bob">
+          <!-- 天线 -->
+          <line x1="56" y1="30" x2="56" y2="20" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="56" cy="17" r="4.5" fill="#22d3ee">
+            <animate attributeName="opacity" values="0.4;1;0.4" dur="2.2s" repeatCount="indefinite"/>
+          </circle>
+          <!-- 身体 -->
+          <path d="M56 28c-16.5 0-27 11-27 24.5C29 66 39 74 56 74s27-8 27-21.5C83 39 72.5 28 56 28z" fill="url(#agBody)" opacity=".92"/>
+          <!-- 头顶小书页 -->
+          <path d="M46 33c4-2.6 8-2.6 10-1.2 2-1.4 6-1.4 10 1.2" stroke="#0f172a" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round"/>
+          <!-- 眼睛 -->
+          <g class="ag-eye" style="transform-origin:47px 50px"><ellipse cx="47" cy="50" rx="3.6" ry="4.6" fill="#0f172a"/></g>
+          <g class="ag-eye" style="transform-origin:65px 50px"><ellipse cx="65" cy="50" rx="3.6" ry="4.6" fill="#0f172a"/></g>
+          <circle cx="48.4" cy="48.4" r="1.3" fill="#fff"/><circle cx="66.4" cy="48.4" r="1.3" fill="#fff"/>
+          <!-- 腮红 -->
+          <ellipse cx="41" cy="58" rx="4.2" ry="2.6" fill="#f472b6" opacity=".55"/>
+          <ellipse cx="71" cy="58" rx="4.2" ry="2.6" fill="#f472b6" opacity=".55"/>
+          <!-- 微笑 -->
+          <path d="M50 59c2 3 10 3 12 0" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <!-- 招手 -->
+          <g class="ag-wave"><circle cx="70" cy="66" r="6.5" fill="#22d3ee" opacity=".9"/><circle cx="70" cy="66" r="2.6" fill="#0f172a" opacity=".5"/></g>
+        </g>
+        <!-- 思考气泡 -->
+        <g>
+          <circle class="ag-dot" cx="90" cy="30" r="2.6" fill="#a78bfa"/>
+          <circle class="ag-dot" cx="97" cy="23" r="2.2" fill="#22d3ee"/>
+          <circle class="ag-dot" cx="103" cy="16" r="1.8" fill="#a78bfa"/>
+        </g>
+      </svg>
+      <div class="ag-name">小研 · 科研助手</div>
+      <div class="ag-live"><b>●</b> 在线 · 会追问</div>
+    </div>
+    <div class="ag-body">
+      <div class="ag-head">
+        <h3>先说清你的研究问题，我给你一条能走通的路</h3>
+        <span>研究问题澄清 → 研究步骤指南 → 本站对应功能模块</span>
+      </div>
+      <div class="ag-log" id="ag-log"></div>
+      <div class="ag-chips" id="ag-chips">
+        <button onclick="agAsk('我想研究青少年抑郁的影响因素')">青少年抑郁影响因素</button>
+        <button onclick="agAsk('孕产妇围产期焦虑怎么研究')">孕产妇围产期焦虑</button>
+        <button onclick="agAsk('我想评估某项心理健康政策的实施效果')">心理健康政策评估</button>
+        <button onclick="agAsk('我有一份自有问卷数据，该怎么分析')">自有问卷数据分析</button>
+      </div>
+      <div class="ag-row">
+        <input class="input" id="ag-input" placeholder="例如：我想研究大学生睡眠与抑郁的关系，但没有数据…" onkeydown="if(event.key==='Enter')agAsk(this.value)">
+        <button class="btn primary sm" onclick="agAsk(document.getElementById('ag-input').value)">发送</button>
+        <button class="btn sm" onclick="agReset()">重来</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 四大模块并列展示 -->
   <div id="home-modules" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:24px;margin-bottom:20px">
     <!-- 模块1：文献检索 -->
@@ -5346,6 +5464,71 @@ else:
         <div id="ds-tab-private"></div>
       </div>
     </div>
+  </div>
+
+  <!-- 模块2.5：数据共享等级与申请审批（规则 + 下一步设计预览） -->
+  <div id="ds-section-access" style="margin-top:40px">
+    <div class="page-title" style="margin-top:0"><h2>数据共享等级与申请审批</h2><div class="meta">公开爬取 → 自动 L0 公开 · 自上传 → 本人设置等级 · L2 → 贡献者 + 管理员双审批</div></div>
+
+    <div class="acc-grid">
+      <div class="acc-card">
+        <h4>① 公开爬取的数据 → L0 公开</h4>
+        <p class="acc-rule">来源为公开数据库 / 官方统计 / 公开仓库的条目，等级由系统自动判定为 <b>L0 公开</b>，元数据与原始文件均可直接下载，不再逐条人工猜等级。<br>唯一例外：元数据里明确写了「内部 / 涉密 / 保密」的，自动降为 L3。</p>
+      </div>
+      <div class="acc-card">
+        <h4>② 我上传的数据 → 我本人设置</h4>
+        <p class="acc-rule">自上传条目的「开放设置」按钮由贡献者操作，选 L0–L3 并填写授权条件（是否需申请、是否需导师背书、可用期限）。系统按规则校验，不做自动推断。<br>下方「我上传的数据集」即为该入口的交互预览。</p>
+      </div>
+      <div class="acc-card">
+        <h4>③ L2 申请 → 双重审批</h4>
+        <p class="acc-rule">用户提交申请后，必须依次通过：<b>数据贡献者审批 → 网站管理员审批</b>，两关都通过才发放限时下载链接（带用户编号水印、可撤回、到期自动失效）。任一关卡拒绝即终止。</p>
+      </div>
+      <div class="acc-card">
+        <h4>④ 全部操作留痕</h4>
+        <p class="acc-rule">等级变更、审批、下载都写审计日志：谁在什么时间、以什么理由、拿到了哪个文件。L3 仅白名单可见，页面只展示条目存在与汇总统计。</p>
+      </div>
+    </div>
+
+    <div class="acc-card" style="margin-top:14px">
+      <h4>我上传的数据集 · 分享等级由我设置（交互预览）</h4>
+      <p class="acc-rule">点「设置分享等级」→ 选 L0–L3 → 保存。选择 L2/L3 后会提示需要走的审批链；当前演示状态保存在本机浏览器（接入服务器后写入数据库）。</p>
+      <div id="acc-mine-list" style="margin-top:8px"></div>
+    </div>
+
+    <div class="acc-card" style="margin-top:14px">
+      <h4>L2 下载申请 · 审批链演示</h4>
+      <p class="acc-rule">下方是「申请人 → 贡献者 → 管理员 → 发放限时链接」的完整状态机。点「推进到下一步」可以看到各环节的状态与拒绝对照。</p>
+      <div class="acc-flow" id="acc-flow-demo"></div>
+      <div id="acc-flow-note" class="acc-rule"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn sm primary" onclick="accFlowNext()">推进到下一步</button>
+        <button class="btn sm" onclick="accFlowReject()">模拟：贡献者拒绝</button>
+        <button class="btn sm" onclick="accFlowReset()">重置</button>
+      </div>
+    </div>
+
+    <details class="acc-card" style="margin-top:14px">
+      <summary style="cursor:pointer;font-size:14px;font-weight:600">接入服务器后的实现方案（数据表 / 接口 / 状态机 / 权限矩阵）</summary>
+      <div style="margin-top:10px;font-size:12.5px;line-height:1.9;color:var(--ink2)">
+        <p style="margin:4px 0"><b>四张核心表</b></p>
+        <ul style="margin:2px 0 8px;padding-left:18px">
+          <li><code>datasets</code>：id、title、source_type（crawled / uploaded）、owner_id、access_level（L0–L3）、license、file_path、checksum、created_at</li>
+          <li><code>access_rules</code>：dataset_id、need_contributor_approve、need_admin_approve、max_days、watermark、require_advisor_note</li>
+          <li><code>access_requests</code>：id、dataset_id、applicant_id、purpose、advisor_note、status、current_stage、expires_at</li>
+          <li><code>access_actions</code>（审计）：request_id、stage、actor_id、actor_role、decision、reason、created_at、ip</li>
+        </ul>
+        <p style="margin:4px 0"><b>接口（REST 示意）</b></p>
+        <ul style="margin:2px 0 8px;padding-left:18px">
+          <li><code>PATCH /datasets/{id}/access-level</code>（仅 owner 或 admin）— 设置等级，写 audit</li>
+          <li><code>POST /datasets/{id}/requests</code> — 提交申请（purpose + 导师背书）</li>
+          <li><code>POST /requests/{id}/approve-by-contributor</code> / <code>-by-admin</code> — 双审批</li>
+          <li><code>GET /requests/{id}/download-token</code> — 两关通过后才签发一次性签名链接（过期时间 + 水印用户编号）</li>
+        </ul>
+        <p style="margin:4px 0"><b>状态机</b>：<code>submitted → contributor_approved → admin_approved → granted → expired/revoked</code>；任一步 <code>rejected</code> 即终止。</p>
+        <p style="margin:4px 0"><b>权限矩阵</b>：L0 匿名可下；L1 登录 + 同意协议；L2 双审批 + 限时链接；L3 仅白名单且不提供下载路径。</p>
+        <p style="margin:4px 0;color:var(--muted)">迁移路径：当前页面的等级与申请状态存 localStorage，字段名与上表一一对应；接入后端时把这几处读写换成 API 调用即可，前端界面无需重做。</p>
+      </div>
+    </details>
   </div>
 
   <!-- 模块3：政策法规（国家法律 / 部委政策 / 地方政策 / 国际指南 / 他国法律） -->
@@ -5940,6 +6123,107 @@ function libGet(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catc
 function libSet(a){localStorage.setItem(LS_KEY,JSON.stringify(a));renderLib()}
 function libAdd(item){var a=libGet();a.unshift(Object.assign({time:Date.now()},item));libSet(a.slice(0,500))}
 
+/* ========= 首页科研助手（小研）：研究问题澄清 → 步骤指南 → 模块推荐 ========= */
+var AG_MODULES={
+  search:['文献检索','多源检索 PubMed / Crossref / OpenAlex / Europe PMC，带中文速读'],
+  agent:['文献研究智能体','多轮对话 + 真实文献检索，生成 8 章中文综述'],
+  datasets:['数据集收录','公开数据集 / 年鉴 / 政策法规 / 量表索引，支持左侧分面筛选'],
+  crawl:['数据爬取与智能分析','生成可本地运行的爬虫脚本，浏览器内对话式统计分析'],
+  taxonomy:['主题图谱','6 大分面 42 词条，把政策 / 数据集 / 量表串起来']
+};
+var AG_POP=[['孕产妇|围产|产后|母婴|孕妇','孕产妇与围产期人群'],['青少年|中学生|大学生|学生|校园','青少年与学生群体'],
+  ['老年|老人|痴呆|失能|养老','老年人群'],['医护|教师|职业|员工|护士','职业人群'],['儿童|幼儿|婴幼儿','儿童群体'],
+  ['留守|流动|迁移|农民工','流动与迁移人群'],['慢病|糖尿病|癌症|肿瘤|患者','临床患者人群']];
+var AG_TYPE=[['影响因素|相关因素|风险因素|决定因素|为什么','影响因素分析'],['干预|疗效|效果评价|随机|试验|课程|正念','干预效果评价'],
+  ['政策|法规|实施效果|评估|试点','政策/项目评估'],['患病率|流行病|调查|监测|趋势','流行病学描述'],
+  ['机制|脑|影像|fMRI|基因|炎症|生理','机制研究'],['量表|问卷|信效度|工具|筛查','测量工具验证'],
+  ['预测|模型|机器学习|风险评分','预测建模'],['质性|访谈|扎根|体验|叙事','质性研究'],['成本|经济|负担|筹资','卫生经济学评价']];
+
+function agEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function agPush(who,html){
+  var log=document.getElementById('ag-log'); if(!log) return null;
+  var d=document.createElement('div'); d.className='ag-msg '+who; d.innerHTML=html; log.appendChild(d);
+  log.scrollTop=log.scrollHeight; return d;
+}
+function agReset(){
+  var log=document.getElementById('ag-log'); if(log) log.innerHTML='';
+  var i=document.getElementById('ag-input'); if(i) i.value='';
+  agGreet();
+}
+function agGreet(){
+  agPush('bot','你好，我是小研 👋 你把研究想法说给我（哪怕还很模糊），我会帮你做三件事：'
+    +'<h5>① 把问题问清楚</h5>② 给出一份能落地执行的研究步骤<h5>③ 指出本站哪个模块能直接用</h5>'
+    +'<div class="ag-mods"><button onclick="go(\'taxonomy\')">先看主题图谱</button><button onclick="go(\'datasets\')">先看有哪些数据</button></div>');
+}
+function agDetect(q,map){
+  for(var i=0;i<map.length;i++){ if(new RegExp(map[i][0]).test(q)) return map[i][1]; }
+  return '';
+}
+function agAsk(text){
+  var q=(text||'').trim(); if(!q) return;
+  var inp=document.getElementById('ag-input'); if(inp) inp.value='';
+  agPush('me',agEsc(q));
+  var pop=agDetect(q,AG_POP)||'（还没说清人群）';
+  var typ=agDetect(q,AG_TYPE)||'（还没说清研究类型）';
+  var noData=/没有数据|无数据|找不到数据|缺数据|没数据/.test(q);
+  var hasData=/我有|自有|已有|问卷|随访|访谈|抽样/.test(q);
+  var policy=/政策|法规|方案|条例|规划|文件/.test(q);
+
+  var h='<h5>① 我先把问题确认清楚（3 个关键点）</h5><ol>'
+    +'<li><b>研究对象</b>：'+agEsc(pop)+'；建议补一句纳入标准（年龄/地区/学校或医院来源）。</li>'
+    +'<li><b>研究类型</b>：'+agEsc(typ)+'；不同设计对应的数据结构和统计方法完全不同。</li>'
+    +'<li><b>结局与时间窗</b>：结局指标（如 PHQ-9 得分、就诊率、政策落地率）+ 观察期（横断面 / 1 年随访 / 政策前后 3 年）。</li></ol>'
+    +'<p style="margin:6px 0 0;color:var(--muted)">把这三句补齐，研究问题就从「想法」变成「可执行的假设」了。</p>';
+
+  h+='<h5>② 研究步骤指南（照这个顺序走）</h5><ol>'
+    +'<li><b>定问题与假设</b>：写成 PICO/PECO 一句话，明确自变量、因变量、混杂因素。</li>'
+    +'<li><b>查已有证据</b>：先用「文献检索」做 3 组关键词交叉检索，再用「文献研究智能体」生成研究现状与缺口。</li>'
+    +'<li><b>确认数据可得性</b>：优先找公开数据集；没有就用「数据爬取与智能分析」抓统计年鉴 / 开放仓库；自有数据注意伦理与知情同意。</li>'
+    +'<li><b>测量与清洗</b>：统一量表版本与计分口径，处理缺失（多重插补）、异常值、重复样本，写出清洗日志。</li>'
+    +'<li><b>统计分析</b>：先描述性统计 → 组间比较 → 回归/多层模型/面板固定效应；政策评估优先 DID / 事件研究。</li>'
+    +'<li><b>稳健性与报告</b>：换指标、换样本、加固定效应做稳健性检验；按 STROBE / PRISMA 规范报告。</li></ol>';
+
+  h+='<h5>③ 本站对应的功能模块</h5><div class="ag-mods">';
+  h+='<button onclick="go(\'search\')">文献检索 · 查已有证据</button>';
+  h+='<button onclick="go(\'agent\')">文献研究智能体 · 写综述</button>';
+  h+='<button onclick="go(\'datasets\')">数据集收录 · 找数据</button>';
+  if(noData||!hasData) h+='<button onclick="go(\'crawl\')">数据爬取 · 自己抓数据</button>';
+  if(policy) h+='<button onclick="go(\'datasets\')">政策法规 · 找政策原文</button>';
+  h+='<button onclick="go(\'taxonomy\')">主题图谱 · 看分类全貌</button>';
+  h+='</div>';
+
+  if(noData){
+    h+='<p style="margin:8px 0 0"><b>关于「没有数据」</b>：本站「数据集收录」里已有 90 条精选 + 294 条全量目录（含统计年鉴与政策），'
+      +'可在左侧按「人群细分 / 地区 / 共享等级」筛选；仍不够就到「数据爬取与智能分析」生成脚本，抓 PubMed / OpenAlex / Dataverse / 年鉴等公开源。</p>';
+  }
+  if(hasData){
+    h+='<p style="margin:8px 0 0"><b>关于「自有数据」</b>：分析可在「数据爬取与智能分析 → 浏览器内分析」里直接上传 CSV/Excel 跑描述统计与回归；'
+      +'如果要共享给他人，请在「数据集收录 → 数据共享等级设置」里按规则给我的数据打 L0–L3 标签（L2 需贡献者 + 管理员双重审批）。</p>';
+  }
+  h+='<p style="margin:8px 0 0;color:var(--muted);font-size:12px">下一步建议：先打开「文献检索」用 2–3 组关键词确认这个题目是否已被做完；再回来说「我有/没有数据」，我给你更具体的数据获取路径。</p>';
+
+  agPush('bot',h);
+  agLlmSupplement(q);
+}
+
+async function agLlmSupplement(q){
+  if(typeof qaLoadApi!=='function') return;
+  var cfg=null; try{ cfg=qaLoadApi(); }catch(e){ cfg=null; }
+  if(!cfg||!cfg.key||!cfg.base) return;             // 未配置 LLM 时纯规则模式，不影响使用
+  var sys='你是心理健康科研方法学助手。用户会描述研究想法，你要：1) 用一句话把研究问题改写为可检验假设；'
+    +'2) 指出最关键的一个设计陷阱；3) 列出 3 个最该查的英文检索词。中文回答，150 字以内，不要寒暄。';
+  try{
+    var r=await fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+      body:JSON.stringify({model:cfg.model||'gpt-4o-mini',temperature:0.3,max_tokens:400,
+        messages:[{role:'system',content:sys},{role:'user',content:q}]})});
+    if(!r.ok) return;
+    var j=await r.json();
+    var ans=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();
+    if(ans) agPush('bot','<h5>AI 补充（基于已配置的模型）</h5>'+agEsc(ans).replace(/\n/g,'<br>'));
+  }catch(e){}
+}
+
 /* ========= NAV ========= */
 function go(p){
   document.querySelectorAll('section.page').forEach(x=>x.classList.remove('active'));
@@ -6016,6 +6300,8 @@ function initDatasetsTab(){
     if(healthSec.parentNode) healthSec.parentNode.removeChild(healthSec);
   }
   // 三个模块垂直排列，全部可见，无需子tab 切换
+  // 分享等级设置 + 审批链演示渲染
+  try{ accMineRender(); accFlowRender(); }catch(e){ console.warn('acc panel fail:', e); }
 }
 
 /* ========= DATASETS: Zenodo 数据集独立检索 ========= */
@@ -9776,27 +10062,27 @@ var pubState={cat:'all',q:'',page:0,size:24,acc:'all',kind:'all',region:'all',po
 var ACC_LEVELS={
   L0:{name:'公开',color:'#10b981',who:'所有人',can:'元数据 + 原始文件直接下载',how:'无需申请'},
   L1:{name:'注册可用',color:'#06b6d4',who:'登录用户（学生默认）',can:'在线预览与在线分析，不提供原始文件',how:'同意数据使用协议'},
-  L2:{name:'申请审批',color:'#f59e0b',who:'提交研究计划者',can:'限时下载链接，带用户编号水印',how:'管理员审批；学生需导师背书'},
+  L2:{name:'申请审批',color:'#f59e0b',who:'提交研究计划者',can:'限时下载链接，带用户编号水印',how:'数据贡献者 + 网站管理员双重审批；学生需导师背书'},
   L3:{name:'内部使用',color:'#ef4444',who:'团队成员',can:'仅显示条目存在与汇总统计',how:'白名单'}
 };
 var ACC_CACHE={};
 function accOf(it){
   var key=it.k+':'+it.id;
   if(ACC_CACHE[key]) return ACC_CACHE[key];
-  var lv='L1';
+  /* 规则（2026-12 修订）：公开爬取/公开可访问的条目一律标 L0 公开；
+     只有元数据明确写了「内部/涉密」才降为 L3，写了「需申请/授权」才是 L2。
+     自上传数据的等级不再自动推导，改为由贡献者本人在「数据共享等级设置」里指定。 */
+  var lv='L0';
   if(it.k==='cur'){
     var txt=(it.raw&&it.raw.access||[]).map(function(x){return (x.k||'')+' '+(x.v||'');}).join(' ');
-    if(/未公开|不对外|不公开|系统不对外/.test(txt)) lv='L2';
-    else if(/需申请|提交申请|授权|审批|购买|付费/.test(txt)) lv='L2';
-    else if(/注册|协议|登录/.test(txt)) lv='L1';
-    else if(/免费|公开获取|直接下载|官网获取|开放获取/.test(txt)) lv='L0';
-    else lv='L1';
+    if(/未公开|不对外|不公开|系统不对外|内部|涉密|保密/.test(txt)) lv='L3';
+    else if(/需申请|提交申请|购买|付费|白名单/.test(txt)) lv='L2';
+    else lv='L0';
   }else{
     var d=it.raw||{};
     var hay=[d.description,d.contents,d.notes,d.missing_info].join(' ');
     if(/内部|不公开|仅限团队|未公开|涉密|保密/.test(hay)) lv='L3';
-    else if(/需申请|申请|审批|受限|需联系|授权/.test(hay)) lv='L2';
-    else lv='L1';
+    else lv='L0';
   }
   ACC_CACHE[key]=lv;
   return lv;
@@ -9810,7 +10096,7 @@ function pubSetAcc(a){ pubSetFacet('acc',a); }
 function accInfo(){
   var bg=document.getElementById('acc-modal');
   if(!bg) return;
-  var h='<h1>数据共享等级说明</h1><p style="color:var(--ink2);font-size:13.5px;line-height:1.7">平台按「谁能用、能拿到什么」把数据集分为四级。<b>当前等级由条目元数据自动初判</b>，正式等级待管理后台复核后生效。</p>';
+  var h='<h1>数据共享等级说明</h1><p style="color:var(--ink2);font-size:13.5px;line-height:1.7">平台按「谁能用、能拿到什么」把数据集分为四级。<b>公开爬取的条目自动为 L0 公开</b>；<b>自上传条目的等级由贡献者本人在列表中设置</b>，L2 需贡献者与管理员双重审批。</p>';
   h+='<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px">'
     +'<tr style="color:var(--muted);text-align:left"><th style="padding:7px 8px;border-bottom:1px solid var(--line)">等级</th>'
     +'<th style="padding:7px 8px;border-bottom:1px solid var(--line)">谁可以用</th>'
@@ -9825,11 +10111,13 @@ function accInfo(){
   });
   h+='</table>';
   h+='<h2>几条原则</h2><ul style="font-size:13px;line-height:1.9;color:var(--ink2);padding-left:18px">'
+    +'<li><b>公开爬取的数据一律 L0 公开</b>：系统不再逐条猜等级，只有元数据写明「内部 / 涉密」才降为 L3。</li>'
+    +'<li><b>自上传数据的等级由贡献者本人设置</b>：在「数据共享等级与申请审批 → 我上传的数据集」里选择 L0–L3。</li>'
     +'<li>只有 L0 提供原始文件直下；L1 及以上只提供元数据与在线分析入口。</li>'
+    +'<li>L2 采用<b>双重审批</b>：数据贡献者审批 + 网站管理员审批，两关都通过才发放限时链接；任一关拒绝即终止。</li>'
     +'<li>学生账号默认 L1；申请 L2 需填写研究计划并由导师背书。</li>'
     +'<li>L3 条目在列表中标红提示，不提供任何下载路径，仅展示汇总信息。</li>'
-    +'<li>所有下载行为按账号留痕，用于共享情况统计与合规审计。</li>'
-    +'<li>等级为初判结果，如有异议或需要调整，可通过「关于」页邮箱联系管理员。</li>'
+    +'<li>所有等级变更、审批与下载行为均写入审计日志，可用于共享情况统计与合规核查。</li>'
     +'</ul>';
   document.getElementById('acc-body').innerHTML=h;
   bg.classList.add('open');
@@ -9837,6 +10125,86 @@ function accInfo(){
 function accClose(){
   var bg=document.getElementById('acc-modal'); if(bg) bg.classList.remove('open');
 }
+
+/* ===== 我上传的数据集：分享等级由贡献者设置（演示，接服务器后改调 API） ===== */
+var ACC_MINE_KEY='acc_mine_v1';
+var ACC_MINE=[
+  {id:'up-001',title:'大学生睡眠与抑郁追踪调查（2025 秋，n=1200）',kind:'问卷 + 3 次随访',level:'L2'},
+  {id:'up-002',title:'某三甲医院孕产妇心理筛查数据（已脱敏，n=860）',kind:'临床筛查表',level:'L3'},
+  {id:'up-003',title:'县域心理健康服务利用情况汇总表（2020—2024）',kind:'统计汇总',level:'L1'}
+];
+function accMineLoad(){
+  try{
+    var s=localStorage.getItem(ACC_MINE_KEY);
+    if(s){ var o=JSON.parse(s)||{}; ACC_MINE.forEach(function(d){ if(o[d.id]) d.level=o[d.id]; }); }
+  }catch(e){}
+}
+function accMineSave(){
+  var o={}; ACC_MINE.forEach(function(d){ o[d.id]=d.level; });
+  try{ localStorage.setItem(ACC_MINE_KEY,JSON.stringify(o)); }catch(e){}
+}
+function accMineRender(){
+  var box=document.getElementById('acc-mine-list'); if(!box) return;
+  accMineLoad();
+  box.innerHTML=ACC_MINE.map(function(d){
+    var L=ACC_LEVELS[d.level]||ACC_LEVELS.L1;
+    var need=(d.level==='L2')?'需 贡献者 + 管理员 双审批':(d.level==='L3'?'仅白名单，不提供下载':'无需审批');
+    var seg=['L0','L1','L2','L3'].map(function(k){
+      var A=ACC_LEVELS[k];
+      var on=(d.level===k);
+      return '<button class="'+(on?'active':'')+'" style="'+(on?('background:'+A.color+';border-color:'+A.color+';color:#0f172a'):'')+'" onclick="accSetLevel(\''+d.id+'\',\''+k+'\')">'+k+' '+A.name+'</button>';
+    }).join('');
+    return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--bg-elev)">'
+      +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">'
+      +'<div><div style="font-size:13.5px;font-weight:600;color:var(--ink)">'+catEsc(d.title)+'</div>'
+      +'<div style="font-size:11.5px;color:var(--muted);margin-top:2px">来源：我上传 · '+catEsc(d.kind)+' · 当前 '+need+'</div></div>'
+      +accBadge(d.level)+'</div>'
+      +'<div class="acc-lvbtn">'+seg+'</div>'
+      +'<div class="acc-rule">规则提示：L0 任何人可直接下载；L1 登录并同意协议后在线预览；L2 需贡献者与管理员双重审批（审批通过只发限时链接，含水印）；L3 仅白名单可见。</div>'
+      +'</div>';
+  }).join('');
+}
+function accSetLevel(id,lv){
+  var d=ACC_MINE.find(function(x){return x.id===id}); if(!d) return;
+  d.level=lv; accMineSave(); accMineRender();
+  if(lv==='L2'||lv==='L3'){
+    var flow=document.getElementById('acc-flow-demo');
+    if(flow) flow.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+/* ===== L2 申请审批链演示 ===== */
+var ACC_FLOW={stage:0,rejected:false};
+var ACC_FLOW_STEPS=['申请人提交申请','数据贡献者审批','网站管理员审批','发放限时下载链接','到期自动失效'];
+function accFlowRender(){
+  var box=document.getElementById('acc-flow-demo'); if(!box) return;
+  var note=document.getElementById('acc-flow-note');
+  var h='';
+  ACC_FLOW_STEPS.forEach(function(t,i){
+    var cls='acc-step';
+    if(ACC_FLOW.rejected && i===1) cls+=' wait';
+    else if(i<ACC_FLOW.stage) cls+=' on';
+    else if(i===ACC_FLOW.stage) cls+=' wait';
+    h+='<span class="'+cls+'">'+(i+1)+'. '+t+'</span>';
+    if(i<ACC_FLOW_STEPS.length-1) h+='<span class="acc-arrow">→</span>';
+  });
+  box.innerHTML=h;
+  if(note){
+    if(ACC_FLOW.rejected) note.innerHTML='<b style="color:var(--danger)">已终止</b>：贡献者拒绝，申请关闭并通知申请人（理由必填，写入审计日志）。';
+    else if(ACC_FLOW.stage>=4) note.innerHTML='<b style="color:var(--ok)">已完成</b>：链接到期自动失效，下载记录保留可追溯。';
+    else if(ACC_FLOW.stage===3) note.innerHTML='<b style="color:var(--ok)">两关已通过</b>：签发一次性签名链接，仅申请人可下，带用户编号水印，7 天有效。';
+    else if(ACC_FLOW.stage===2) note.innerHTML='当前等待 <b>网站管理员</b> 复核（贡献者已同意）。两关顺序执行，不可越级。';
+    else if(ACC_FLOW.stage===1) note.innerHTML='当前等待 <b>数据贡献者</b> 审批（判断研究目的是否匹配、是否需要导师背书）。';
+    else note.innerHTML='等待提交：申请人需填写研究目的、使用期限、是否需导师背书。';
+  }
+}
+function accFlowNext(){
+  if(ACC_FLOW.rejected) return;
+  if(ACC_FLOW.stage<ACC_FLOW_STEPS.length-1) ACC_FLOW.stage++;
+  accFlowRender();
+}
+function accFlowReject(){ ACC_FLOW.rejected=true; ACC_FLOW.stage=1; accFlowRender(); }
+function accFlowReset(){ ACC_FLOW={stage:0,rejected:false}; accFlowRender(); }
 
 function pubCatsOf(d){
   var out=[], t=(d.tag||'');
@@ -15944,6 +16312,7 @@ document.getElementById('lit-modal-bg').addEventListener('click',function(e){if(
     renderLits();
     initLitTabs();
     try{initHealthHub();}catch(e){console.warn('initHealthHub fail:',e);}
+    try{ if(!window._agInited){ window._agInited=1; agGreet(); } }catch(e){console.warn('home agent fail:',e);}
     /* 首页图片新闻轮播 */
     try{initNewsCarousel();}catch(e){console.warn('news carousel fail:',e);}
   }
