@@ -9900,12 +9900,13 @@ function pubSideRender(){
       +'<span>'+catEsc(label)+'</span><span class="n">'+(n==null?'':n)+'</span></button>';
   }
   var h='';
+  var BOX={kind:'pub-kind',cat:'pub-cats',acc:'pub-acc',region:'pub-region'};
   [['kind','数据来源',[['all','全部'],['cur','精选条目'],['cat','全量目录']]],
    ['cat','主题分类',[['all','全部'],['m1','中国国内'],['m2','国际数据'],['m3','脑科学'],['policy','政策/监测'],['survey','调查/队列']]],
    ['acc','共享等级',[['all','全部'],['L0','L0 公开'],['L1','L1 注册可用'],['L2','L2 申请审批'],['L3','L3 内部使用']]],
    ['region','地区',PUB_REGIONS]
   ].forEach(function(g){
-    var box=document.getElementById('pub-'+g[0]); if(!box) return;
+    var box=document.getElementById(BOX[g[0]]); if(!box) return;
     box.innerHTML=g[2].map(function(o){return btn(g[0],o[0],o[1],pubCountOpt(g[0],o[0]))}).join('');
   });
   var popBox=document.getElementById('pub-pop');
