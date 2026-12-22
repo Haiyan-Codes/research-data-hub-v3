@@ -460,6 +460,15 @@ select{cursor:pointer}
 .ag-typing-dots i:nth-child(2){animation-delay:.18s}
 .ag-typing-dots i:nth-child(3){animation-delay:.36s}
 .ag-tip{font-size:10.5px;color:var(--muted)}
+.ag-echo{font-size:11.5px;color:var(--muted);line-height:1.65;border-left:2px solid rgba(6,182,212,.5);padding:4px 0 4px 9px;margin:0 0 8px;background:rgba(6,182,212,.05);border-radius:0 6px 6px 0}
+.ag-echo b{color:#67e8f9;font-weight:600}
+.ag-echo code{font-size:11px;color:#a78bfa}
+.ag-link{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:4px 10px;border-radius:999px;background:rgba(6,182,212,.10);border:1px solid rgba(6,182,212,.4);color:#67e8f9;text-decoration:none}
+.ag-link:hover{background:rgba(6,182,212,.22);color:#fff;text-decoration:none}
+.ag-tb{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0 8px}
+.ag-tb th,.ag-tb td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;line-height:1.55}
+.ag-tb th{background:rgba(124,58,237,.12);color:#c4b5fd;font-weight:600;white-space:nowrap}
+.ag-msg code{background:rgba(124,58,237,.14);padding:1px 5px;border-radius:4px;font-size:11px;color:#c4b5fd;word-break:break-all}
 .ag-row .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
 @media(max-width:880px){.ag-shell{flex-direction:column}.ag-mascot{flex-direction:row;width:100%;gap:12px}.ag-mascot svg{width:76px;height:76px}.ag-log{max-height:60vh}}
 /* ===== 分享等级设置卡 ===== */
@@ -6197,17 +6206,14 @@ function agFold(d){
 }
 function agAddActs(d,q){
   if(!d) return;
-  var noData=/没有数据|无数据|找不到数据|缺数据|没数据/.test(q);
-  var hasData=/我有|自有|已有|问卷|随访|访谈|抽样/.test(q);
-  var sug=noData?[['这个题目哪些公开数据集最合适','这个题目有哪些公开数据集可用'],
-                  ['怎么用爬虫脚本抓数据','怎么用爬虫脚本抓取这个主题的数据'],
-                  ['主题图谱里有哪些相关词条','主题图谱里有哪些相关词条']]
-        :hasData?[['这类数据该用什么统计方法','这类数据该用什么统计方法'],
-                  ['怎么在浏览器里直接分析','怎么在浏览器里直接做分析'],
-                  ['怎么设置数据分享等级','我的数据该怎么设置分享等级']]
-        :[['帮我把想法改写成研究假设','帮我把这个想法改写成可检验的研究假设'],
-          ['这个题目别人做过吗','这个题目目前有哪些已有研究'],
-          ['我需要准备哪些数据','这个研究需要准备哪些数据']];
+  var it=AG_CTX.intent;
+  var sug;
+  if(it==='lit') sug=[['我需要准备哪些数据','我需要准备哪些数据'],['该用什么统计方法','这类数据该用什么统计方法'],['帮我把想法写成假设','帮我把这个想法改写成可检验的研究假设']];
+  else if(it==='method') sug=[['需要准备哪些数据','我需要准备哪些数据'],['怎么在浏览器里分析','怎么在浏览器里直接做分析'],['先确认已有研究','这个题目目前有哪些已有研究']];
+  else if(it==='data') sug=[['该用什么统计方法','这类数据该用什么统计方法'],['怎么设置分享等级','我的数据该怎么设置分享等级'],['怎么用爬虫抓数据','怎么用爬虫脚本抓取这个主题的数据']];
+  else if(it==='hypo') sug=[['该用什么统计方法','这类数据该用什么统计方法'],['需要准备哪些数据','我需要准备哪些数据'],['先确认已有研究','这个题目目前有哪些已有研究']];
+  else if(it==='scale') sug=[['量表结果怎么分析','这类数据该用什么统计方法'],['需要准备哪些数据','我需要准备哪些数据']];
+  else sug=[['这个题目目前有哪些已有研究','这个题目目前有哪些已有研究'],['这类数据该用什么统计方法','这类数据该用什么统计方法'],['我需要准备哪些数据','我需要准备哪些数据']];
   var acts=document.createElement('div'); acts.className='ag-acts';
   var h='<span class="lb">继续追问</span>';
   sug.forEach(function(s){ h+='<button data-q="'+agEsc(s[1])+'" onclick="agAsk(this.getAttribute(\'data-q\'))">'+agEsc(s[0])+'</button>'; });
@@ -6275,48 +6281,254 @@ function agAsk(text){
     agLlmSupplement(q);
   }, 520);
 }
-/* 生成回答正文（纯规则），返回 HTML */
-function agAnswer(q){
-  var pop=agDetect(q,AG_POP)||'（还没说清人群）';
+/* ---------- 语义词典与上下文（让助手真的"听懂"问题） ---------- */
+var AG_CTX={zh:[],en:[],pop:'',popEn:'',intent:'',lastQ:''};
+var AG_LEX=[
+  ['青少年|中学生|大学生|学生|校园','adolescent','青少年'],
+  ['孕产妇|围产|产后|孕妇|母婴','perinatal','孕产妇'],
+  ['老年|老人|痴呆|失能|养老','older adults','老年人群'],
+  ['儿童|幼儿|婴幼儿','children','儿童'],
+  ['医护|护士|医生|教师|职业人群|员工','health workers','职业人群'],
+  ['留守|流动|迁移','left-behind children','留守儿童'],
+  ['患者|慢病|糖尿病|肿瘤|癌症','patients','临床患者'],
+  ['抑郁','depression','抑郁'],
+  ['焦虑','anxiety','焦虑'],
+  ['睡眠|失眠','sleep','睡眠'],
+  ['压力|应激','stress','压力'],
+  ['孤独','loneliness','孤独'],
+  ['自杀|自伤','suicidality','自杀'],
+  ['网络成瘾|手机成瘾','internet addiction','网络成瘾'],
+  ['正念|冥想','mindfulness','正念'],
+  ['影响因素|风险因素|相关因素|决定因素','risk factors','影响因素'],
+  ['干预|疗效|效果','intervention','干预'],
+  ['政策|法规|规划|条例','policy','政策'],
+  ['量表|问卷|测量工具','scale','量表'],
+  ['服务利用|就诊|求助','service utilization','服务利用'],
+  ['患病率|流行病|发病率','prevalence','患病率'],
+  ['质性|访谈|体验','qualitative','质性研究']
+];
+var AG_INTENTS=[
+  ['lit','已有研究|别人做过|做过哪些|研究现状|研究进展|做到什么程度|文献综述|有研究吗|被研究过|系统综述|研究缺口|文献多'],
+  ['hypo','改写|写成假设|研究假设|研究问题怎么写|帮我写|PICO|PECO'],
+  ['data','准备哪些数据|需要什么数据|要什么数据|有哪些数据|数据集|数据从哪|哪里找数据|数据来源|公开数据|有数据吗'],
+  ['method','统计方法|怎么分析|如何分析|分析方法|用什么模型|怎么建模|回归|显著性检验|检验方法|怎么算'],
+  ['scale','量表|问卷|测量工具|筛查工具|用什么工具'],
+  ['share','分享等级|共享等级|L0|L1|L2|L3|申请下载|审批|开放等级'],
+  ['analyze','浏览器里|在线分析|直接分析|上传csv|上传 excel|上传数据']
+];
+function agUniq(a){ var o=[],s={}; a.forEach(function(x){ if(x&&!s[x]){s[x]=1;o.push(x);} }); return o; }
+function agLex(q){
+  var en=[],zh=[],pop='',popEn='';
+  AG_LEX.forEach(function(r){
+    if(new RegExp(r[0]).test(q)){
+      en.push(r[1]); zh.push(r[2]);
+      if(/adolescent|perinatal|older adults|children|health workers|left-behind children|patients/.test(r[1])){
+        pop=pop||r[2]; popEn=popEn||r[1];
+      }
+    }
+  });
+  return {en:agUniq(en),zh:agUniq(zh),pop:pop,popEn:popEn};
+}
+function agIntent(q){
+  for(var i=0;i<AG_INTENTS.length;i++){ if(new RegExp(AG_INTENTS[i][1]).test(q)) return AG_INTENTS[i][0]; }
+  return 'plan';
+}
+function agTopicOf(q){
+  return q.replace(/^(帮我|我想|想问|请问|想知道|能不能|可以|麻烦|这个题目|该题目|这个研究|这个方向)[,，:：\s]*/,'')
+    .replace(/(目前|现在)?(有|有哪些|做过)?(哪些)?(已有)?研究.*$/,'')
+    .replace(/(该|应该|要)?(用|选)?什么(统计)?方法.*$/,'')
+    .replace(/(需要|要)?准备哪些数据.*$/,'')
+    .replace(/^(在)?哪(里|儿)?(能)?(找|下载|获取)(到)?(数据|数据集).*$/,'')
+    .replace(/[？?。!！]+$/,'').trim();
+}
+function agUpdateCtx(q,intent){
+  var lex=agLex(q);
+  var topic=agTopicOf(q);
+  var STRONG=/adolescent|perinatal|older adults|children|health workers|left-behind|patients|depression|anxiety|sleep|stress|loneliness|suicid|addiction|mindfulness/;
+  var isStrong=lex.en.some(function(x){return STRONG.test(x)});
+  if(isStrong){                       // 出现新的人群/结局词 → 视为切换主题
+    AG_CTX.zh=lex.zh; AG_CTX.en=lex.en;
+  }else if(lex.zh.length){            // 只有「量表/影响因素」这类限定词 → 并入，不清空主题
+    AG_CTX.zh=agUniq(AG_CTX.zh.concat(lex.zh)).slice(0,5);
+    AG_CTX.en=agUniq(AG_CTX.en.concat(lex.en)).slice(0,6);
+  }
+  if(lex.pop){ AG_CTX.pop=lex.pop; AG_CTX.popEn=lex.popEn; }
+  if(topic.length>=2 && topic.length<=24 && !/这个|那个|它|上面|刚才/.test(topic)){ AG_CTX.topic=topic; }
+  AG_CTX.intent=intent; AG_CTX.lastQ=q;
+  return AG_CTX;
+}
+function agEcho(q){
+  var t=AG_CTX.zh.join(' · ')||AG_CTX.topic||'（尚未识别）';
+  return '<div class="ag-echo">你问：'+agEsc(q)+'<br>我理解的研究主题：<b>'+agEsc(t)+'</b>'
+    +(AG_CTX.en.length?' · 英文检索词 <code>'+agEsc(AG_CTX.en.join(' / '))+'</code>':'')
+    +'</div>';
+}
+function agTerms(){
+  var n=AG_CTX.en.length?AG_CTX.en:[];
+  var pop=n.filter(function(x){return /adolescent|perinatal|older adults|children|health workers|left-behind|patients/.test(x)});
+  var outc=n.filter(function(x){return /depress|anxiety|sleep|stress|loneliness|suicid|addiction|mindfulness|prevalence|scale/.test(x)});
+  var risk=n.filter(function(x){return /risk factors|intervention|policy|service/.test(x)});
+  return {pop:pop[0]||'',outc:outc[0]||'',risk:risk[0]||''};
+}
+function agPubmedUrl(term){ return 'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(term); }
+function agEpmcUrl(term){ return 'https://europepmc.org/search?query='+encodeURIComponent(term); }
+function agSearchJump(term){
+  go('search');
+  var el=document.getElementById('q');
+  if(el){ el.value=term; setTimeout(function(){ try{ doSearch(); }catch(e){} },150); }
+}
+
+/* ---------- 各意图的答案 ---------- */
+function agAnsNeedTopic(q){
+  return agEcho(q)+'<p>我还没从这句话里认出研究主题（人群 / 心理结局 / 要研究的关系）。补一句就行，例如：</p>'
+    +'<div class="ag-mods"><button onclick="agAsk(\'我想研究青少年抑郁的影响因素\')">青少年抑郁的影响因素</button>'
+    +'<button onclick="agAsk(\'孕产妇围产期焦虑怎么研究\')">孕产妇围产期焦虑</button></div>'
+    +'<p style="color:var(--muted);font-size:12px">有了主题，我才能给你对应的检索式、可用数据集和统计分析路径。</p>';
+}
+function agAnsLit(q){
+  var t=agTerms();
+  var base=[t.pop,t.outc].filter(Boolean).join(' AND ')||AG_CTX.topic||'mental health';
+  var s1='('+base+')';
+  var s2=s1+(t.risk?' AND ('+t.risk+')':' AND (risk factors OR determinants)');
+  var s3=s2+' AND (systematic review OR meta-analysis)';
+  var h='<h5>先直接回答：怎么确认「这个题目有没有人做过」</h5>'
+    +'<p>不要凭印象判断。下面 3 组检索式按顺序走一遍，基本能在 10 分钟内看清研究现状：</p><ol>'
+    +'<li><b>看总量</b>：<code>'+agEsc(s1)+'</code> — 结果几十条说明很新，上千条说明是成熟领域。</li>'
+    +'<li><b>看机制/影响因素</b>：<code>'+agEsc(s2)+'</code> — 关注近 5 年、被引 &gt; 50 的文章结论是否互相矛盾。</li>'
+    +'<li><b>看是否已有综述</b>：<code>'+agEsc(s3)+'</code> — 有近 3 年系统综述 = 这个题目已被"做完了"，你要换角度（人群 / 结局 / 机制 / 政策）。</li></ol>'
+    +'<div class="ag-mods">'
+    +'<button onclick="agSearchJump(\''+agEsc(s2).replace(/'/g,"")+'\')">就在本站检索（'+agEsc(base)+'）</button>'
+    +'<a class="ag-link" href="'+agPubmedUrl(s2)+'" target="_blank" rel="noopener">打开 PubMed 结果 ↗</a>'
+    +'<a class="ag-link" href="'+agEpmcUrl(s3)+'" target="_blank" rel="noopener">看系统综述 ↗</a>'
+    +'<button onclick="go(\'agent\')">让智能体写研究现状</button></div>'
+    +'<h5>怎么从结果里判断「还能不能做」</h5><ul>'
+    +'<li>近 5 年有 2 篇以上同人群同结局的系统综述 → 别再重复，改做<b>亚组/机制/政策落地</b>。</li>'
+    +'<li>只有零星横断面研究、缺纵向或干预证据 → 这是最典型的可做缺口。</li>'
+    +'<li>结论互相冲突（有的正相关有的无关联）→ 值得做<b>调节/中介</b>或方法学再检验。</li></ul>';
+  return h;
+}
+function agAnsMethod(q){
+  var t=agTerms();
+  var has=/政策|法规|规划|条例/.test(q);
+  var h='<h5>按你的研究设计选方法（照这张表对号入座）</h5><table class="ag-tb"><tr><th>设计</th><th>适用问题</th><th>主分析</th></tr>'
+    +'<tr><td>横断面</td><td>某时点的患病率 / 相关性</td><td>描述统计 + 卡方/t 检验 + 多因素 Logistic 或线性回归</td></tr>'
+    +'<tr><td>队列/随访</td><td>暴露是否先于结局</td><td>Cox 比例风险 / 广义估计方程 GEE / 混合效应模型</td></tr>'
+    +'<tr><td>病例对照</td><td>罕见结局的危险因素</td><td>条件 Logistic 回归 + 倾向评分匹配 PSM</td></tr>'
+    +'<tr><td>干预/RCT</td><td>效果是否由干预引起</td><td>ITT 分析 + 重复测量方差 / 混合模型 + 效应量 Cohen d</td></tr>'
+    +'<tr><td>政策评估</td><td>政策实施前后差异</td><td>DID 双重差分 / 事件研究 / 断点回归 RDD</td></tr>'
+    +'<tr><td>量表/工具</td><td>测量是否可靠</td><td>Cronbach α、探索性+验证性因子分析、ROC/AUC</td></tr>'
+    +'<tr><td>质性</td><td>为什么 / 怎么发生</td><td>主题分析 / 扎根理论，NVivo 编码 + 饱和判断</td></tr></table>'
+    +(has?'<p><b>你这个是政策类问题</b>：优先做 DID，注意平行趋势检验与政策外溢（对照组选取）。</p>':'')
+    +'<h5>建议的执行顺序</h5><ol><li>先做描述性统计（人群画像、缺失率）</li><li>单因素筛选（p&lt;0.1 纳入）</li><li>多因素模型 + 共线性 VIF&lt;5 检查</li><li>稳健性：换指标、换样本、加固定效应</li></ol>'
+    +'<div class="ag-mods"><button onclick="go(\'crawl\')">在浏览器里跑分析</button><button onclick="agAsk(\'我需要准备哪些数据\')">先看要准备哪些数据</button>'
+    +'<button onclick="agAsk(\''+agEsc((AG_CTX.zh[0]||'这个题目')+'目前有哪些已有研究')+'\')">先确认已有研究</button></div>';
+  return h;
+}
+function agAnsData(q){
+  var t=agTerms();
+  var h='<h5>这个题目要准备的数据（按变量角色拆）</h5><ul>'
+    +'<li><b>结局变量</b>：'+agEsc(agOutcomeZh())+' 的标准化量表得分（如 PHQ-9 / GAD-7 / PSQI），或诊断标签</li>'
+    +'<li><b>核心暴露/自变量</b>：'+(t.risk?agEsc(t.risk):'影响因素（个体、家庭、学校/机构、政策环境四层）')+'</li>'
+    +'<li><b>协变量</b>：年龄、性别、教育、收入、婚姻、地区（城乡）、年份</li>'
+    +'<li><b>结构要求</b>：至少要有「个体 ID + 时间点」，否则做不了纵向和政策评估</li></ul>'
+    +'<h5>现成可用的公开数据（国内常用）</h5><ul>'
+    +'<li>CFPS 中国家庭追踪调查｜CHARLS 中国健康与养老追踪｜CHNS 中国健康与营养调查</li>'
+    +'<li>CLHLS 老年健康长寿追踪｜CMDS 流动人口动态监测｜CGSS 综合社会调查</li>'
+    +'<li>国际：WHO GHO / World Bank / GBD / Dataverse / Zenodo / OSF（本站可一键检索）</li></ul>'
+    +'<div class="ag-mods"><button onclick="go(\'datasets\')">数据集收录 · 按人群/地区筛</button>'
+    +'<button onclick="go(\'crawl\')">数据爬取 · 抓年鉴与开放库</button>'
+    +'<button onclick="agAsk(\'这类数据该用什么统计方法\')">下一步：选统计方法</button></div>'
+    +'<p style="color:var(--muted);font-size:12px">找不到现成数据时的替代路径：用「数据爬取」抓省级统计年鉴/卫生统计公报做面板数据；或自建小样本问卷（n≥300 才够做多因素）。</p>';
+  return h;
+}
+function agOutcomeZh(){
+  var w=AG_CTX.zh.filter(function(x){return /抑郁|焦虑|睡眠|压力|孤独|自杀|成瘾|正念/.test(x)})[0];
+  return w||AG_CTX.en[0]||'心理健康结局';
+}
+function agAnsHypo(q){
+  var pop=AG_CTX.pop||'目标人群', outc=agOutcomeZh();
+  var h='<h5>把你的想法改写成可检验假设</h5>'
+    +'<p><b>PECO 骨架</b>：在 <b>'+agEsc(pop)+'</b> 中，暴露/干预 <b>X</b> 是否与结局 <b>'+agEsc(outc)+'</b> 相关（或导致其变化），控制混杂 <b>C</b>，观察期 <b>T</b>。</p>'
+    +'<ul><li><b>H1（主效应）</b>：X 水平越高，'+agEsc(outc)+' 越差（β&gt;0，p&lt;0.05）。</li>'
+    +'<li><b>H2（调节）</b>：社会支持 / 性别 / 城乡 会调节 X 与结局的关系。</li>'
+    +'<li><b>H3（中介）</b>：X → 睡眠质量 → '+agEsc(outc)+'（中介效应占比 &gt;20%）。</li></ul>'
+    +'<p>写进论文时对应：<b>研究目的 → 假设 → 变量表 → 统计模型</b>，一条线拉通就不会跑题。</p>'
+    +'<div class="ag-mods"><button onclick="agAsk(\'这类数据该用什么统计方法\')">看对应统计方法</button>'
+    +'<button onclick="agAsk(\'我需要准备哪些数据\')">看要准备的数据</button></div>';
+  return h;
+}
+function agAnsScale(q){
+  var h='<h5>常用量表（按结局选，注意版权与授权）</h5><table class="ag-tb"><tr><th>测什么</th><th>常用工具</th><th>条目/计分</th></tr>'
+    +'<tr><td>抑郁</td><td>PHQ-9、CES-D、SDS</td><td>9 题 / 0-27，≥10 提示中度</td></tr>'
+    +'<tr><td>焦虑</td><td>GAD-7、SAS</td><td>7 题 / 0-21，≥10 需进一步评估</td></tr>'
+    +'<tr><td>睡眠</td><td>PSQI、ISI</td><td>PSQI 19 题 7 维度，&gt;7 分睡眠差</td></tr>'
+    +'<tr><td>压力</td><td>PSS-10</td><td>10 题 / 0-40</td></tr>'
+    +'<tr><td>孤独</td><td>UCLA 孤独量表（20/8 题）</td><td>总分越高越孤独</td></tr>'
+    +'<tr><td>围产期</td><td>EPDS</td><td>10 题 / ≥13 提示产后抑郁风险</td></tr></table>'
+    +'<p>选量表 3 条原则：① 已有中文版且信效度报告（α&gt;0.8）；② 与你的人群匹配（青少年用 PHQ-A、孕产妇用 EPDS）；③ 授权可获得，避免版权纠纷。</p>'
+    +'<div class="ag-mods"><button onclick="go(\'datasets\')">量表索引</button><button onclick="agAsk(\'这类数据该用什么统计方法\')">量表怎么分析</button></div>';
+  return h;
+}
+function agAnsShare(){
+  return '<h5>本站的数据共享等级与审批（已上线规则）</h5><ul>'
+    +'<li><b>L0 公开</b>：公开爬取的条目自动为 L0，任何人可直接下载。</li>'
+    +'<li><b>L1 注册可用</b>：登录并同意数据使用协议后在线预览。</li>'
+    +'<li><b>L2 申请审批</b>：需<b>数据贡献者 + 网站管理员双重审批</b>，两关都通过才发放限时链接（带用户编号水印，7 天有效）。</li>'
+    +'<li><b>L3 内部</b>：仅白名单可见，页面只显示条目存在，不提供下载路径。</li></ul>'
+    +'<p>你自己上传的数据集，等级由你在「数据集收录 → 数据共享等级与申请审批 → 我上传的数据集」里逐个设置。</p>'
+    +'<div class="ag-mods"><button onclick="go(\'datasets\')">去设置分享等级</button></div>';
+}
+function agAnsAnalyze(){
+  return '<h5>在浏览器里直接分析（不用装软件）</h5><ol>'
+    +'<li>准备 CSV/Excel：第一行是变量名，每行一个样本，缺失留空。</li>'
+    +'<li>进入「数据爬取与智能分析 → 浏览器内分析」，拖入文件（数据不上传服务器，只在本机浏览器计算）。</li>'
+    +'<li>先看描述统计与缺失率 → 再做组间比较 → 最后跑回归；结果可导出。</li></ol>'
+    +'<p>注意：清洗规则要写成文档（缺失如何处理、异常值界定），审稿人一定会问。</p>'
+    +'<div class="ag-mods"><button onclick="go(\'crawl\')">打开浏览器内分析</button><button onclick="agAsk(\'这类数据该用什么统计方法\')">先确认统计方法</button></div>';
+}
+function agAnsPlan(q){
+  var pop=AG_CTX.pop||agDetect(q,AG_POP)||'（还没说清人群）';
   var typ=agDetect(q,AG_TYPE)||'（还没说清研究类型）';
   var noData=/没有数据|无数据|找不到数据|缺数据|没数据/.test(q);
   var hasData=/我有|自有|已有|问卷|随访|访谈|抽样/.test(q);
   var policy=/政策|法规|方案|条例|规划|文件/.test(q);
-
-  var h='<h5>① 我先把问题确认清楚（3 个关键点）</h5><ol>'
-    +'<li><b>研究对象</b>：'+agEsc(pop)+'；建议补一句纳入标准（年龄/地区/学校或医院来源）。</li>'
-    +'<li><b>研究类型</b>：'+agEsc(typ)+'；不同设计对应的数据结构和统计方法完全不同。</li>'
-    +'<li><b>结局与时间窗</b>：结局指标（如 PHQ-9 得分、就诊率、政策落地率）+ 观察期（横断面 / 1 年随访 / 政策前后 3 年）。</li></ol>'
-    +'<p style="margin:6px 0 0;color:var(--muted)">把这三句补齐，研究问题就从「想法」变成「可执行的假设」了。</p>';
-
-  h+='<h5>② 研究步骤指南（照这个顺序走）</h5><ol>'
-    +'<li><b>定问题与假设</b>：写成 PICO/PECO 一句话，明确自变量、因变量、混杂因素。</li>'
-    +'<li><b>查已有证据</b>：先用「文献检索」做 3 组关键词交叉检索，再用「文献研究智能体」生成研究现状与缺口。</li>'
-    +'<li><b>确认数据可得性</b>：优先找公开数据集；没有就用「数据爬取与智能分析」抓统计年鉴 / 开放仓库；自有数据注意伦理与知情同意。</li>'
-    +'<li><b>测量与清洗</b>：统一量表版本与计分口径，处理缺失（多重插补）、异常值、重复样本，写出清洗日志。</li>'
-    +'<li><b>统计分析</b>：先描述性统计 → 组间比较 → 回归/多层模型/面板固定效应；政策评估优先 DID / 事件研究。</li>'
-    +'<li><b>稳健性与报告</b>：换指标、换样本、加固定效应做稳健性检验；按 STROBE / PRISMA 规范报告。</li></ol>';
-
-  h+='<h5>③ 本站对应的功能模块</h5><div class="ag-mods">';
-  h+='<button onclick="go(\'search\')">文献检索 · 查已有证据</button>';
-  h+='<button onclick="go(\'agent\')">文献研究智能体 · 写综述</button>';
-  h+='<button onclick="go(\'datasets\')">数据集收录 · 找数据</button>';
-  if(noData||!hasData) h+='<button onclick="go(\'crawl\')">数据爬取 · 自己抓数据</button>';
-  if(policy) h+='<button onclick="go(\'datasets\')">政策法规 · 找政策原文</button>';
-  h+='<button onclick="go(\'taxonomy\')">主题图谱 · 看分类全貌</button>';
-  h+='</div>';
-
-  if(noData){
-    h+='<p style="margin:8px 0 0"><b>关于「没有数据」</b>：本站「数据集收录」里已有 90 条精选 + 294 条全量目录（含统计年鉴与政策），'
-      +'可在左侧按「人群细分 / 地区 / 共享等级」筛选；仍不够就到「数据爬取与智能分析」生成脚本，抓 PubMed / OpenAlex / Dataverse / 年鉴等公开源。</p>';
-  }
-  if(hasData){
-    h+='<p style="margin:8px 0 0"><b>关于「自有数据」</b>：分析可在「数据爬取与智能分析 → 浏览器内分析」里直接上传 CSV/Excel 跑描述统计与回归；'
-      +'如果要共享给他人，请在「数据集收录 → 数据共享等级设置」里按规则给我的数据打 L0–L3 标签（L2 需贡献者 + 管理员双重审批）。</p>';
-  }
-  h+='<p style="margin:8px 0 0;color:var(--muted);font-size:12px">下一步建议：先打开「文献检索」用 2–3 组关键词确认这个题目是否已被做完；再回来说「我有/没有数据」，我给你更具体的数据获取路径。</p>';
-
+  var h='<h5>① 我先把问题确认清楚</h5><ol>'
+    +'<li><b>研究对象</b>：'+agEsc(pop)+'；补一句纳入标准（年龄/地区/来源）。</li>'
+    +'<li><b>研究类型</b>：'+agEsc(typ)+'；设计决定数据结构与统计方法。</li>'
+    +'<li><b>结局与时间窗</b>：结局指标（如 PHQ-9 得分、就诊率、政策落地率）+ 观察期。</li></ol>'
+    +'<h5>② 研究步骤（照这个顺序走）</h5><ol>'
+    +'<li>定问题与假设：写成 PICO/PECO，明确自变量、因变量、混杂。</li>'
+    +'<li>查已有证据：3 组关键词交叉检索 + 看近 3 年系统综述。</li>'
+    +'<li>确认数据可得性：公开数据集优先，没有就抓年鉴/开放仓库。</li>'
+    +'<li>测量与清洗：统一量表口径、缺失插补、异常值、清洗日志。</li>'
+    +'<li>统计分析：描述 → 组间 → 回归/多层/面板；政策评估用 DID。</li>'
+    +'<li>稳健性与报告：换指标换样本、按 STROBE/PRISMA 写。</li></ol>'
+    +'<h5>③ 本站对应模块</h5><div class="ag-mods">'
+    +'<button onclick="agAsk(\''+agEsc((AG_CTX.zh[0]||'这个题目')+'目前有哪些已有研究')+'\')">先查已有研究</button>'
+    +'<button onclick="go(\'datasets\')">数据集收录 · 找数据</button>'
+    +(noData||!hasData?'<button onclick="go(\'crawl\')">数据爬取 · 抓数据</button>':'')
+    +(policy?'<button onclick="go(\'datasets\')">政策法规原文</button>':'')
+    +'<button onclick="go(\'taxonomy\')">主题图谱</button></div>';
+  if(noData) h+='<p style="margin:8px 0 0"><b>没有数据怎么办</b>：本站已收录 90 条精选 + 294 条全量目录，可按人群/地区/L0-L3 筛选；不够就用爬虫抓年鉴与开放库。</p>';
+  if(hasData) h+='<p style="margin:8px 0 0"><b>自有数据</b>：可直接在「浏览器内分析」跑描述统计与回归；对外共享请先设 L0–L3 等级。</p>';
   return h;
+}
+
+/* 意图路由 */
+function agAnswer(q){
+  var intent=agIntent(q);
+  agUpdateCtx(q,intent);
+  if(intent==='share') return agAnsShare();
+  if(intent==='analyze') return agAnsAnalyze();
+  if(!AG_CTX.en.length && !AG_CTX.topic) return agAnsNeedTopic(q);
+  var body='';
+  if(intent==='lit') body=agAnsLit(q);
+  else if(intent==='method') body=agAnsMethod(q);
+  else if(intent==='data') body=agAnsData(q);
+  else if(intent==='hypo') body=agAnsHypo(q);
+  else if(intent==='scale') body=agAnsScale(q);
+  else body=agAnsPlan(q);
+  return agEcho(q)+body;
 }
 
 async function agLlmSupplement(q){
