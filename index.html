@@ -5333,31 +5333,44 @@ else:
 
   <!-- 模块2：私有数据集（JS 在 init 时把原 p-health 的内容搬到这里） -->
   <div id="ds-section-private" style="margin-top:32px">
-    <h3 style="margin:0 0 12px;padding-top:8px"> 私有数据集</h3>
-    <div id="ds-tab-private"></div>
+    <div class="page-title" style="margin-top:0"><h2>私有数据集</h2><div class="meta">卫生健康数据智能库 · 4 大类年鉴 · 百度网盘整包下载 · 支持左侧分面筛选</div></div>
+    <div class="ds-layout">
+      <aside class="ds-side" id="priv-side">
+        <div class="side-sec"><div class="side-t">年鉴类别</div><div id="priv-cats"></div></div>
+        <div class="side-sec"><div class="side-t">数据类型</div><div id="priv-type"></div></div>
+        <div class="side-sec"><div class="side-t">主题标签</div><div id="priv-topic"></div></div>
+        <div class="side-sec"><div class="side-t">年份</div><div id="priv-year"></div></div>
+      </aside>
+      <div class="ds-main">
+        <div class="cat-count" id="priv-count" style="display:flex;align-items:center;gap:10px">共 4 类年鉴<button class="btn sm" style="padding:2px 10px;font-size:11.5px" onclick="privReset()">重置筛选</button></div>
+        <div id="ds-tab-private"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 模块3：政策法规（国家法律 / 部委政策 / 地方政策 / 国际指南 / 他国法律） -->
   <div id="ds-section-policy" style="margin-top:40px">
-    <div class="page-title" style="margin-top:0"><h2>政策法规</h2><div class="meta">国家法律与国务院文件 · 部委政策 · 地方政策 · 国际指南 · 他国法律 · 支持关键词检索</div></div>
+    <div class="page-title" style="margin-top:0"><h2>政策法规</h2><div class="meta">国家法律与国务院文件 · 部委政策 · 地方政策 · 国际指南 · 他国法律 · 左侧分面筛选</div></div>
     <div class="cat-stats" id="pol-stats"></div>
-    <div class="cat-toolbar">
-      <input class="input" id="pol-q" placeholder="搜索标题 / 发文机关 / 文号 / 主题标签…" oninput="polSearch(this.value)">
-      <select id="pol-year" onchange="polSetYear(this.value)"><option value="all">全部年份</option></select>
-      <button class="btn sm" onclick="polReset()">重置</button>
-      <button class="btn sm teal" onclick="polExport()">导出 CSV</button>
+    <div class="ds-layout">
+      <aside class="ds-side" id="pol-side">
+        <div class="side-sec"><div class="side-t">效力层级</div><div id="pol-level"></div></div>
+        <div class="side-sec"><div class="side-t">地区 / 来源</div><div id="pol-region"></div></div>
+        <div class="side-sec"><div class="side-t">主题标签</div><div id="pol-tag"></div></div>
+        <div class="side-sec"><div class="side-t">发布年份</div><div id="pol-yearbox"></div></div>
+      </aside>
+      <div class="ds-main">
+        <div class="cat-toolbar">
+          <input class="input" id="pol-q" placeholder="搜索标题 / 发文机关 / 文号 / 主题标签…" oninput="polSearch(this.value)">
+          <select id="pol-year" onchange="polSetYear(this.value)" style="display:none"><option value="all">全部年份</option></select>
+          <button class="btn sm" onclick="polReset()">重置</button>
+          <button class="btn sm teal" onclick="polExport()">导出 CSV</button>
+        </div>
+        <div class="cat-count" id="pol-count">载入中…</div>
+        <div class="cat-grid" id="pol-grid"></div>
+        <div class="cat-pager" id="pol-pager"></div>
+      </div>
     </div>
-    <div id="pol-cats" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
-      <button class="dset-cat-btn active" data-c="all" onclick="polSetCat('all')">全部</button>
-      <button class="dset-cat-btn" data-c="national" onclick="polSetCat('national')">国家法律/国务院</button>
-      <button class="dset-cat-btn" data-c="ministry" onclick="polSetCat('ministry')">部委政策</button>
-      <button class="dset-cat-btn" data-c="local" onclick="polSetCat('local')">地方政策</button>
-      <button class="dset-cat-btn" data-c="intl" onclick="polSetCat('intl')">国际指南</button>
-      <button class="dset-cat-btn" data-c="foreign" onclick="polSetCat('foreign')">他国法律</button>
-    </div>
-    <div class="cat-count" id="pol-count">载入中…</div>
-    <div class="cat-grid" id="pol-grid"></div>
-    <div class="cat-pager" id="pol-pager"></div>
   </div>
 
   <!-- 模块4：心理健康数据集量表全景索引 -->
@@ -5420,8 +5433,6 @@ else:
 
 <!-- ============ PAGE HEALTH: 卫生健康数据智能库 ============ -->
 <section id="p-health" class="page">
-  <div class="page-title"><h2>卫生健康数据智能库</h2><div class="meta">4 大类年鉴 · 百度网盘整包下载</div></div>
-
   <div id="h-tabs" style="display:flex;gap:6px;margin-bottom:16px">
     <button class="btn sm teal h-tab-btn active" onclick="hSwitchTab('search')">四类年鉴数据</button>
     <button class="btn sm h-tab-btn" onclick="hSwitchTab('admin')">链接管理</button>
@@ -5517,13 +5528,16 @@ else:
     <div id="src-open-lit" style="display:flex;flex-wrap:wrap;gap:10px">
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="pubmed" checked> PubMed</label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="crossref" checked> Crossref</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="semantic_scholar" checked> Semantic Scholar</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="arxiv"> arXiv</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="google_scholar"> Google Scholar</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="openaire"> OpenAIRE</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="openalex" checked> OpenAlex</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="doaj" checked> DOAJ</label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="europepmc" checked> Europe PMC</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="biorxiv" checked> medRxiv 预印本</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="biorxiv" checked> medRxiv/bioRxiv 预印本</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="arxiv"> arXiv</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="openaire"> OpenAIRE</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="semantic_scholar"> Semantic Scholar<span style="color:var(--muted);font-size:11px">（常限流）</span></label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="google_scholar"> Google Scholar<span style="color:var(--muted);font-size:11px">（国内常不可达）</span></label>
     </div>
+    <p style="color:var(--muted);font-size:12px;margin:8px 0 0">已实测可用：PubMed / Crossref / OpenAlex / DOAJ / Europe PMC / medRxiv·bioRxiv / arXiv / OpenAIRE · 中文主题会自动用「英文检索词」去检索这些库。</p>
 
     <h4 style="margin:18px 0 6px;color:var(--warn)">🔐 需账号文献源（填写凭证才会爬取）</h4>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
@@ -5543,10 +5557,10 @@ else:
     <h4 style="margin:18px 0 6px;color:var(--ok)">🗂️ 开放数据集源</h4>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="harvard_dataverse" checked> Harvard Dataverse</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="zenodo" checked> Zenodo</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="who" checked> WHO</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="zenodo" checked> Zenodo<span style="color:var(--muted);font-size:11px">（经 DataCite）</span></label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="who" checked> WHO GHO</label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="dryad" checked> Dryad</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="figshare" checked> Figshare</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="figshare" checked> Figshare<span style="color:var(--muted);font-size:11px">（经 DataCite）</span></label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="osf" checked> OSF</label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="dataone" checked> DataONE</label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="huggingface" checked> HuggingFace</label>
@@ -10857,7 +10871,7 @@ var POL_SRC={meta:'policies_meta.js?v='+POL_VER,
   'intl':'policies_detail_intl.js?v='+POL_VER,
   'foreign':'policies_detail_foreign.js?v='+POL_VER};
 var POL_OK={},POL_P={};
-var polState={cat:'all',q:'',year:'all',page:0,size:24,pendId:null};
+var polState={cat:'all',q:'',year:'all',region:'all',tag:'all',page:0,size:24,pendId:null};
 
 function polLoad(key){
   if(POL_OK[key]) return Promise.resolve();
@@ -10874,15 +10888,95 @@ function polLoad(key){
 
 function polItems(){ return window.POLICIES||[]; }
 
-function polFiltered(){
+/* ---- 政策法规左侧分面：效力层级 / 地区 / 主题标签 / 年份 ---- */
+var POL_INTL_RE=/WHO|联合国|国际/;
+function polRegionKey(d){
+  var r=d.region||'';
+  if(!r) return '@none';
+  if(r.indexOf('中国')===0) return r;
+  if(POL_INTL_RE.test(r)) return '@intl';
+  return '@foreign';
+}
+function polRegionLabel(k){
+  if(k==='@intl') return 'WHO / 国际组织';
+  if(k==='@foreign') return '他国';
+  if(k==='@none') return '未标注';
+  if(k==='中国·国家') return '国家层面';
+  return k.replace('中国·','');
+}
+function polPassOne(d,skip){
   var q=(polState.q||'').trim().toLowerCase();
-  return polItems().filter(function(d){
-    if(polState.cat!=='all' && d.category!==polState.cat) return false;
-    if(polState.year!=='all' && (d.publish_date||'').slice(0,4)!==polState.year) return false;
-    if(!q) return true;
-    var hay=[d.title,d.issuer,d.doc_no,d.summary,(d.tags||[]).join(' '),d.region,d.level].join(' ').toLowerCase();
-    return hay.indexOf(q)>=0;
+  if(skip!=='cat' && polState.cat!=='all' && d.category!==polState.cat) return false;
+  if(skip!=='year' && polState.year!=='all' && (d.publish_date||'').slice(0,4)!==polState.year) return false;
+  if(skip!=='region' && polState.region!=='all' && polRegionKey(d)!==polState.region) return false;
+  if(skip!=='tag' && polState.tag!=='all' && (d.tags||[]).indexOf(polState.tag)<0) return false;
+  if(!q) return true;
+  var hay=[d.title,d.issuer,d.doc_no,d.summary,(d.tags||[]).join(' '),d.region,d.level].join(' ').toLowerCase();
+  return hay.indexOf(q)>=0;
+}
+function polCountOpt(facet,val){
+  var bak=polState[facet];
+  polState[facet]=val;
+  var n=polItems().filter(function(d){ return polPassOne(d,facet); }).length;
+  polState[facet]=bak;
+  return n;
+}
+function polFiltered(){
+  return polItems().filter(function(d){ return polPassOne(d,null); });
+}
+function polTopTags(){
+  var cnt={},regSet={};
+  polItems().forEach(function(d){
+    var r=polRegionKey(d);
+    regSet[r.replace('中国·','')]=1;
   });
+  polItems().forEach(function(d){ (d.tags||[]).forEach(function(t){ if(!regSet[t]) cnt[t]=(cnt[t]||0)+1; }); });
+  return Object.keys(cnt).map(function(k){return [k,cnt[k]];})
+    .sort(function(a,b){return b[1]-a[1];}).slice(0,18);
+}
+function polSideRender(){
+  var side=document.getElementById('pol-side'); if(!side) return;
+  function btn(facet,val,label,n){
+    var on=(polState[facet]===val);
+    return '<button class="side-btn'+(on?' active':'')+'" onclick="polSetFacet(\''+facet+'\',\''+String(val).replace(/'/g,"\\'")+'\')">'
+      +'<span>'+catEsc(label)+'</span><span class="n">'+(n==null?'':n)+'</span></button>';
+  }
+  var box=document.getElementById('pol-level');
+  if(box){
+    var LV=[['all','全部'],['national','国家法律/国务院'],['ministry','部委政策'],['local','地方政策'],['intl','国际指南'],['foreign','他国法律']];
+    box.innerHTML=LV.map(function(o){return btn('cat',o[0],o[1],polCountOpt('cat',o[0]))}).join('');
+  }
+  var rb=document.getElementById('pol-region');
+  if(rb){
+    var rc={};
+    polItems().forEach(function(d){ var k=polRegionKey(d); rc[k]=(rc[k]||0)+1; });
+    var order=['中国·国家','@intl','@foreign','@none'];
+    var prov=Object.keys(rc).filter(function(k){return k.indexOf('中国·')===0 && k!=='中国·国家';})
+      .sort(function(a,b){return rc[b]-rc[a];});
+    var list=order.filter(function(k){return rc[k];}).concat(prov);
+    rb.innerHTML=btn('region','all','全部地区',polCountOpt('region','all'))
+      +'<div style="max-height:232px;overflow:auto;margin-top:2px">'
+      +list.map(function(k){return btn('region',k,polRegionLabel(k),polCountOpt('region',k))}).join('')
+      +'</div>';
+  }
+  var tb=document.getElementById('pol-tag');
+  if(tb){
+    tb.innerHTML=btn('tag','all','全部主题',polCountOpt('tag','all'))
+      +polTopTags().map(function(t){return btn('tag',t[0],t[0],polCountOpt('tag',t[0]))}).join('');
+  }
+  var yb=document.getElementById('pol-yearbox');
+  if(yb){
+    var ys={};
+    polItems().forEach(function(d){ var y=(d.publish_date||'').slice(0,4); if(y) ys[y]=1; });
+    var keys=Object.keys(ys).sort().reverse();
+    yb.innerHTML=btn('year','all','全部年份',polCountOpt('year','all'))
+      +'<div style="max-height:210px;overflow:auto;margin-top:2px">'
+      +keys.map(function(y){return btn('year',y,y+' 年',polCountOpt('year',y))}).join('')
+      +'</div>';
+  }
+}
+function polSetFacet(facet,val){
+  polState[facet]=val; polState.page=0; polRender();
 }
 
 function polCard(d){
@@ -10907,8 +11001,9 @@ function polRender(){
   var st=polState.page*polState.size, page=rows.slice(st,st+polState.size);
   if(cnt) cnt.textContent='共 '+rows.length+' 条 · 当前 '+(rows.length?((st+1)+'–'+(st+page.length)):'0')+' · 每页 '+polState.size+' 条';
   grid.innerHTML=page.length?page.map(polCard).join('')
-    :'<div class="empty-tip" style="grid-column:1/-1">没有匹配的政策法规，试试清空关键词或切换分类</div>';
+    :'<div class="empty-tip" style="grid-column:1/-1">没有匹配的政策法规，试试清空关键词或切换左侧筛选</div>';
   if(pager) pager.innerHTML=rows.length>polState.size?polPager(pages):'';
+  polSideRender();
 }
 
 function polPager(pages){
@@ -10928,21 +11023,17 @@ function polGo(i){
   if(g) g.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function polSetCat(c){
-  polState.cat=c; polState.page=0;
-  document.querySelectorAll('#pol-cats .dset-cat-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.c===c); });
-  polRender();
-}
+function polSetCat(c){ polSetFacet('cat',c); }
 
-function polSetYear(y){ polState.year=y||'all'; polState.page=0; polRender(); }
+function polSetYear(y){ polSetFacet('year',y||'all'); }
 
 function polSearch(v){ polState.q=v||''; polState.page=0; polRender(); }
 
 function polReset(){
   polState.cat='all'; polState.q=''; polState.year='all'; polState.page=0;
+  polState.region='all'; polState.tag='all';
   var q=document.getElementById('pol-q'); if(q) q.value='';
   var y=document.getElementById('pol-year'); if(y) y.value='all';
-  document.querySelectorAll('#pol-cats .dset-cat-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.c==='all'); });
   polRender();
 }
 
@@ -14593,10 +14684,67 @@ function initHealthHub(){
   hRenderFourCards();
 }
 
+/* ---- 私有数据集（年鉴）左侧分面 ---- */
+var privState={cat:'all',type:'all',topic:'all',year:'all'};
+function privKeys(){ return Object.keys(H_CAT_DESC||{}); }
+function privPassOne(k,skip){
+  var d=H_CAT_DESC[k]||{};
+  if(skip!=='cat' && privState.cat!=='all' && k!==privState.cat) return false;
+  if(skip!=='type' && privState.type!=='all'){
+    if(privState.type==='excel' && !(d.e>0)) return false;
+    if(privState.type==='pdf' && !(d.p>0)) return false;
+  }
+  if(skip!=='topic' && privState.topic!=='all' && (d.topics||[]).indexOf(privState.topic)<0) return false;
+  if(skip!=='year' && privState.year!=='all' && String(d.yr||'')!==privState.year) return false;
+  return true;
+}
+function privCountOpt(facet,val){
+  var bak=privState[facet]; privState[facet]=val;
+  var n=privKeys().filter(function(k){ return privPassOne(k,facet); }).length;
+  privState[facet]=bak;
+  return n;
+}
+function privSetFacet(facet,val){ privState[facet]=val; hRenderFourCards(); }
+function privReset(){ privState={cat:'all',type:'all',topic:'all',year:'all'}; hRenderFourCards(); }
+function privSideRender(){
+  var side=document.getElementById('priv-side'); if(!side) return;
+  function btn(facet,val,label,n){
+    var on=(privState[facet]===val);
+    return '<button class="side-btn'+(on?' active':'')+'" onclick="privSetFacet(\''+facet+'\',\''+String(val).replace(/'/g,"\\'")+'\')">'
+      +'<span>'+catEsc(label)+'</span><span class="n">'+(n==null?'':n)+'</span></button>';
+  }
+  var cb=document.getElementById('priv-cats');
+  if(cb){
+    cb.innerHTML=btn('cat','all','全部类别',privCountOpt('cat','all'))
+      +privKeys().map(function(k){return btn('cat',k,((H_CAT_DESC[k]||{}).cn||k)+'（'+k.slice(0,1)+'）',privCountOpt('cat',k))}).join('');
+  }
+  var tb=document.getElementById('priv-type');
+  if(tb){
+    tb.innerHTML=btn('type','all','全部',privCountOpt('type','all'))
+      +btn('type','excel','含 Excel 表格',privCountOpt('type','excel'))
+      +btn('type','pdf','含 PDF 文档',privCountOpt('type','pdf'));
+  }
+  var tpb=document.getElementById('priv-topic');
+  if(tpb){
+    var cnt={};
+    privKeys().forEach(function(k){ ((H_CAT_DESC[k]||{}).topics||[]).forEach(function(t){ cnt[t]=(cnt[t]||0)+1; }); });
+    var arr=Object.keys(cnt).map(function(t){return [t,cnt[t]];}).sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0]);});
+    tpb.innerHTML=btn('topic','all','全部主题',privCountOpt('topic','all'))
+      +'<div style="max-height:230px;overflow:auto;margin-top:2px">'
+      +arr.map(function(t){return btn('topic',t[0],t[0],privCountOpt('topic',t[0]))}).join('')
+      +'</div>';
+  }
+  var yb=document.getElementById('priv-year');
+  if(yb){
+    yb.innerHTML=btn('year','all','全部年份',privCountOpt('year','all'))
+      +privKeys().map(function(k){return btn('year',String((H_CAT_DESC[k]||{}).yr||''),(H_CAT_DESC[k]||{}).yr||'',privCountOpt('year',String((H_CAT_DESC[k]||{}).yr||'')))}).join('');
+  }
+}
+
 function hRenderFourCards(){
   var grid=document.getElementById('h-cards-grid');
   if(!grid) return;
-  var keys=Object.keys(H_CAT_DESC);
+  var keys=privKeys().filter(function(k){ return privPassOne(k,null); });
   var html='';
   keys.forEach(function(k){
     var d=H_CAT_DESC[k]||{cn:'',yr:'',e:0,p:0,desc:'',topics:[]};
@@ -14625,7 +14773,12 @@ function hRenderFourCards(){
     html+='<a class="btn primary sm" href="'+esc(pan.url)+'" target="_blank" rel="noopener" style="background:'+pan.color+';border-color:'+pan.color+'">百度网盘下载 →</a>';
     html+='</div></div></div>';
   });
-  grid.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">'+html+'</div>';
+  grid.innerHTML = keys.length
+    ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">'+html+'</div>'
+    : '<div class="empty-tip">没有匹配的年鉴，试试切换左侧筛选或点「重置」</div>';
+  var cntEl=document.getElementById('priv-count');
+  if(cntEl) cntEl.textContent='共 '+privKeys().length+' 类年鉴 · 当前筛选 '+keys.length+' 类';
+  privSideRender();
 }
 
 
@@ -17116,16 +17269,19 @@ function newsReset(){newsPause();newsStart();}
   python comprehensive_crawler.py
   （脚本内嵌配置，由网页生成器自动填写）
 
+依赖：仅标准库（无需 pip install）；可选：python-docx（输出 Word）
 输出：
   ./crawl_output/<主题>_<时间戳>/
     ├── report.docx       Word 报告（分类摘要）
     ├── literature.csv    文献明细
     ├── datasets.csv      数据集明细
-    └── raw_data.json     原始数据 JSON
+    ├── social_media.csv  社交媒体明细
+    ├── data_files/       下载到的原始数据文件
+    └── raw_data.json     原始数据 JSON（含各源命中统计）
 """
 
 import urllib.request, urllib.parse, urllib.error
-import json, time, os, sys, re, csv, hashlib
+import json, time, os, sys, re, csv, hashlib, socket, ssl
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
@@ -17135,65 +17291,150 @@ from datetime import datetime
 CONFIG = __CRAWLER_CONFIG__
 # ============================================================
 
-RATE_DELAY = 0.5
+RATE_DELAY = 0.6
 TIMEOUT = 30
-MENTAL_KW = ["mental","depression","anxiety","psychiatr","psycholog","neuroscience",
-             "cognitive","behavioral","brain","suicide","trauma","bipolar","schizophr",
-             "stress","wellbeing","well-being","mental health","psychiatric","mood"]
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36")
+
+# 心理健康相关词（英文 + 中文），仅用于给条目打相关性标记，不丢弃任何条目
+MENTAL_KW = [
+    "mental", "depress", "anxiety", "anxious", "psychiatr", "psycholog", "neuroscience",
+    "cognitive", "behavioural", "behavioral", "brain", "suicid", "trauma", "bipolar",
+    "schizophren", "stress", "wellbeing", "well-being", "psychiatric", "mood", "adolescen",
+    "loneliness", "insomnia", "ptsd", "autism", "dementia", "alzheimer",
+    "心理", "精神", "抑郁", "焦虑", "情绪", "睡眠", "失眠", "自杀", "压力", "孤独",
+    "认知", "行为", "干预", "量表", "脑"
+]
+
 
 def log(msg, level="INFO"):
     ts = datetime.now().strftime("%H:%M:%S")
-    print(f"[{ts}] [{level}] {msg}")
+    try:
+        print(f"[{ts}] [{level}] {msg}")
+    except UnicodeEncodeError:
+        print(f"[{ts}] [{level}] {msg.encode('utf-8', 'replace').decode('ascii', 'replace')}")
 
-def http_get(url, retries=2, headers=None, timeout=TIMEOUT):
-    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
-    if headers: hdr.update(headers)
+
+def http_get(url, retries=2, headers=None, timeout=TIMEOUT, allow_gzip=False):
+    """GET 返回文本；429/5xx 自动退避重试；失败返回 None"""
+    hdr = {"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9,zh-CN;q=0.8"}
+    if allow_gzip:
+        hdr["Accept-Encoding"] = "gzip, deflate"
+    if headers:
+        hdr.update(headers)
     for attempt in range(retries + 1):
         try:
             req = urllib.request.Request(url, headers=hdr)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = resp.read()
+                if allow_gzip and resp.headers.get("Content-Encoding") == "gzip":
+                    import gzip
+                    data = gzip.decompress(data)
                 enc = resp.headers.get_content_charset() or "utf-8"
                 return data.decode(enc, errors="replace")
         except urllib.error.HTTPError as e:
-            if e.code == 429:
-                time.sleep(3)
-            elif attempt < retries:
-                time.sleep(2)
-            else:
-                return None
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                wait = 3 * (attempt + 1)
+                try:
+                    ra = e.headers.get("Retry-After")
+                    if ra and ra.isdigit():
+                        wait = min(int(ra), 30)
+                except Exception:
+                    pass
+                log(f"  HTTP {e.code}，{wait}s 后重试（第 {attempt + 1} 次）", "WARN")
+                time.sleep(wait)
+                continue
+            log(f"  HTTP {e.code}: {url[:110]}", "WARN")
+            return None
         except Exception as e:
             if attempt < retries:
                 time.sleep(2)
-            else:
-                return None
+                continue
+            log(f"  请求失败: {type(e).__name__} {url[:110]}", "WARN")
+            return None
     return None
 
+
+def http_json(url, **kw):
+    txt = http_get(url, **kw)
+    if not txt:
+        return None
+    try:
+        return json.loads(txt)
+    except Exception:
+        log(f"  JSON 解析失败: {url[:110]}", "WARN")
+        return None
+
+
+def strip_html(s):
+    s = re.sub(r"<(script|style)[\s\S]*?</\1>", " ", s or "", flags=re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def safe_filename(name):
-    """清理文件名中的非法字符"""
-    name = re.sub(r'[\\/:*?"<>|\r\n\t]', "_", name).strip()
+    name = re.sub(r'[\\/:*?"<>|\r\n\t]', "_", str(name)).strip()
     return name[:120] or "file"
 
-def download_file(url, dest_dir, filename=None, max_mb=50):
-    """下载单个文件到 dest_dir，返回保存路径或 None。带大小检查。"""
+
+def tcp_ok(host, port=443, timeout=3):
+    """快速判断目标站是否可用（含 TLS 握手，避免被墙站点卡住 60s+）"""
+    s = None
     try:
-        import urllib.request as u
-        req = u.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with u.urlopen(req, timeout=60) as resp:
-            # 检查大小
+        s = socket.create_connection((host, port), timeout=timeout)
+        ctx = ssl.create_default_context()
+        ss = ctx.wrap_socket(s, server_hostname=host)
+        ss.close()
+        return True
+    except Exception:
+        try:
+            if s:
+                s.close()
+        except Exception:
+            pass
+        return False
+
+
+def _timeout_call(fn, seconds):
+    """在守护线程里执行 fn，超过 seconds 秒直接放弃（用于被墙站点）"""
+    import threading
+    box = {"done": False, "val": None}
+
+    def w():
+        try:
+            box["val"] = fn()
+        except Exception:
+            pass
+        box["done"] = True
+
+    t = threading.Thread(target=w, daemon=True)
+    t.start()
+    t.join(seconds)
+    return box["val"] if box["done"] else None
+
+
+def year_ok(yr):
+    ym = CONFIG.get("year_min") or 0
+    if ym and yr and yr < ym:
+        return False
+    return True
+
+
+def download_file(url, dest_dir, filename=None, max_mb=50):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=60) as resp:
             cl = resp.headers.get("Content-Length")
-            if cl:
-                size_mb = int(cl) / (1024*1024)
-                if size_mb > max_mb:
-                    log(f"  跳过超大文件 ({size_mb:.1f}MB > {max_mb}MB): {filename or url}", "WARN")
-                    return None
+            if cl and int(cl) / (1024 * 1024) > max_mb:
+                log(f"  跳过超大文件 ({int(cl) / 1048576:.1f}MB > {max_mb}MB): {filename or url}", "WARN")
+                return None
             if not filename:
                 cd = resp.headers.get("Content-Disposition", "")
                 m = re.search(r'filename="?([^";]+)"?', cd)
-                filename = m.group(1) if m else url.rsplit("/",1)[-1].split("?")[0]
+                filename = m.group(1) if m else url.rsplit("/", 1)[-1].split("?")[0]
             filename = safe_filename(filename)
             dest = os.path.join(dest_dir, filename)
-            # 避免同名覆盖
             base, ext = os.path.splitext(dest)
             n = 1
             while os.path.exists(dest):
@@ -17202,405 +17443,857 @@ def download_file(url, dest_dir, filename=None, max_mb=50):
             with open(dest, "wb") as f:
                 while True:
                     chunk = resp.read(65536)
-                    if not chunk: break
+                    if not chunk:
+                        break
                     f.write(chunk)
             return os.path.abspath(dest)
     except Exception as e:
-        log(f"  下载失败: {filename or url} - {e}", "WARN")
+        log(f"  下载失败: {filename or url} - {type(e).__name__}", "WARN")
         return None
 
+
 def download_dataset_files(items, out_dir):
-    """下载所有数据集条目的实际数据文件，返回下载统计。"""
     files_dir = os.path.join(out_dir, "data_files")
     os.makedirs(files_dir, exist_ok=True)
-    downloaded = 0
-    skipped = 0
+    downloaded = skipped = 0
     for it in items:
-        if it.get("type") != "dataset": continue
+        if it.get("type") != "dataset":
+            continue
         files = it.get("files") or []
-        if not files: continue
-        # 每个数据集建一个子目录
-        ds_name = safe_filename(it.get("title","dataset"))[:60]
-        ds_dir = os.path.join(files_dir, ds_name)
+        if not files:
+            continue
+        ds_dir = os.path.join(files_dir, safe_filename(it.get("title", "dataset"))[:60])
         os.makedirs(ds_dir, exist_ok=True)
         for f in files:
-            furl = f.get("url","")
-            fname = f.get("name","")
-            if not furl: continue
+            furl = f.get("url", "")
+            fname = f.get("name", "")
+            if not furl:
+                continue
             log(f"  下载: {fname or furl[:50]}")
-            # Kaggle 专用下载协议
             if furl.startswith("kaggle://"):
                 try:
-                    import kaggle, zipfile
+                    import kaggle
                     ref = furl[len("kaggle://"):]
                     kaggle.api.authenticate()
-                    zip_path = os.path.join(ds_dir, fname)
-                    kaggle.api.dataset_download_files(ref, path=ds_dir, unzip=False)
-                    # 解压
-                    if os.path.exists(zip_path) and zipfile.is_zipfile(zip_path):
-                        with zipfile.ZipFile(zip_path) as zf:
-                            zf.extractall(ds_dir)
+                    kaggle.api.dataset_download_files(ref, path=ds_dir, unzip=True)
                     downloaded += 1
                     f["local_path"] = os.path.abspath(ds_dir)
                 except Exception as e:
-                    log(f"  Kaggle 下载失败: {e}", "WARN")
+                    log(f"  Kaggle 下载失败: {type(e).__name__}", "WARN")
                     skipped += 1
-                time.sleep(0.5)
                 continue
-            saved = download_file(furl, ds_dir, fname, CONFIG["max_file_size_mb"])
+            saved = download_file(furl, ds_dir, fname, CONFIG.get("max_file_size_mb", 50))
             if saved:
                 downloaded += 1
                 f["local_path"] = saved
             else:
                 skipped += 1
-            time.sleep(0.3)
+            time.sleep(0.2)
     log(f"数据文件下载完成: 成功 {downloaded} 个，跳过/失败 {skipped} 个")
     return {"downloaded": downloaded, "skipped": skipped, "dir": files_dir}
 
+
 def dedup_key(item):
-    """去重键：DOI > PMID > 标题hash"""
     if item.get("doi"):
-        return "doi:" + item["doi"].lower().strip()
+        return "doi:" + str(item["doi"]).lower().strip().replace("https://doi.org/", "")
     if item.get("pmid"):
-        return "pmid:" + item["pmid"].strip()
+        return "pmid:" + str(item["pmid"]).strip()
     if item.get("title"):
-        return "title:" + hashlib.md5(item["title"].lower().encode()).hexdigest()[:12]
+        t = re.sub(r"\W+", "", str(item["title"]).lower())
+        return "title:" + hashlib.md5(t.encode("utf-8")).hexdigest()[:14]
     return "raw:" + str(id(item))
 
-def is_mental_related(text):
-    t = (text or "").lower()
-    return any(k in t for k in MENTAL_KW)
+
+def mark_relevance(items):
+    """给条目打相关性标记：high / low（不丢弃任何条目）"""
+    for it in items:
+        txt = (str(it.get("title", "")) + " " + str(it.get("abstract", ""))).lower()
+        it["relevance"] = "high" if any(k in txt for k in MENTAL_KW) else "low"
+    hi = sum(1 for i in items if i.get("relevance") == "high")
+    log(f"相关性标记: 高相关 {hi} 条 / 总 {len(items)} 条")
+    return items
+
+
+def mk_lit(source, title, **kw):
+    d = {"type": "literature", "source": source, "title": strip_html(title or ""),
+         "doi": "", "pmid": "", "authors": "", "journal": "", "year": None,
+         "abstract": "", "url": "", "citations": 0}
+    for k, v in kw.items():
+        if v not in (None, ""):
+            d[k] = v
+    d["abstract"] = strip_html(d.get("abstract", ""))[:800]
+    return d
+
+
+def mk_ds(source, title, **kw):
+    d = {"type": "dataset", "source": source, "title": strip_html(title or "") or "(无标题)",
+         "doi": "", "authors": "", "year": None, "abstract": "", "files": [],
+         "file_count": 0, "url": ""}
+    for k, v in kw.items():
+        if v not in (None, "", []):
+            d[k] = v
+    d["abstract"] = strip_html(d.get("abstract", ""))[:800]
+    d["file_count"] = len(d.get("files") or [])
+    return d
+
 
 # ============================================================
 # 文献源爬虫
 # ============================================================
 
 def crawl_pubmed(topic, max_results):
-    """PubMed 文献检索（开放 API）"""
+    """PubMed：esearch 取 id → efetch 取完整题录（含摘要）"""
     log(f"PubMed: 检索 '{topic}' ...")
     base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-    term = urllib.parse.quote(topic)
-    if CONFIG["year_min"]:
-        term += f"+AND+{CONFIG['year_min']}:3000[pdat]"
-    # search
-    r1 = http_get(f"{base}/esearch.fcgi?db=pubmed&retmax={max_results}&sort=relevance&retmode=json&term={term}")
-    if not r1: return []
-    try:
-        j1 = json.loads(r1)
-    except: return []
-    ids = (j1.get("esearchresult",{}).get("idlist") or [])[:max_results]
-    if not ids: return []
+    term = topic
+    if CONFIG.get("year_min"):
+        term = f'({topic}) AND ("{CONFIG["year_min"]}"[PDAT] : "3000"[PDAT])'
+    j1 = http_json(f"{base}/esearch.fcgi?db=pubmed&retmax={max_results}&sort=relevance&retmode=json&term={urllib.parse.quote(term)}")
+    if not j1:
+        return []
+    ids = (j1.get("esearchresult", {}).get("idlist") or [])[:max_results]
+    if not ids:
+        log("PubMed: 无命中", "WARN")
+        return []
     time.sleep(RATE_DELAY)
-    # summary
-    r2 = http_get(f"{base}/esummary.fcgi?db=pubmed&retmode=json&id={','.join(ids)}")
-    if not r2: return []
-    try:
-        j2 = json.loads(r2)
-    except: return []
+    xml_txt = http_get(f"{base}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id={','.join(ids)}")
     out = []
-    for pid in ids:
-        it = j2.get("result",{}).get(pid)
-        if not it: continue
-        out.append({
-            "type": "literature", "source": "PubMed",
-            "title": it.get("title",""), "pmid": pid,
-            "doi": (it.get("elocationid") or it.get("doi") or "").replace("doi: ","").replace("doi:",""),
-            "authors": ", ".join([a.get("name","") for a in (it.get("authors") or [])[:5]]),
-            "journal": it.get("fulljournalname","") or it.get("source",""),
-            "year": int(it.get("pubdate","0")[:4]) if it.get("pubdate","")[:4].isdigit() else None,
-            "abstract": "",
-            "url": f"https://pubmed.ncbi.nlm.nih.gov/{pid}/",
-        })
+    if xml_txt:
+        try:
+            root = ET.fromstring(xml_txt)
+            for a in root.findall(".//PubmedArticle"):
+                pmid = a.findtext(".//PMID") or ""
+                t = a.find(".//ArticleTitle")
+                title = "".join(t.itertext()) if t is not None else ""
+                ab = " ".join("".join(x.itertext()) for x in a.findall(".//Abstract/AbstractText"))
+                jr = a.findtext(".//Journal/Title") or ""
+                yr = a.findtext(".//JournalIssue/PubDate/Year")
+                if not yr:
+                    md = a.findtext(".//JournalIssue/PubDate/MedlineDate") or ""
+                    m = re.search(r"(19|20)\d{2}", md)
+                    yr = m.group(0) if m else None
+                yr = int(yr) if yr and str(yr).isdigit() else None
+                if not year_ok(yr):
+                    continue
+                doi = a.findtext(".//ArticleId[@IdType='doi']") or ""
+                aus = []
+                for x in a.findall(".//AuthorList/Author")[:6]:
+                    ln, ini = x.findtext("LastName") or "", x.findtext("Initials") or ""
+                    if ln:
+                        aus.append(f"{ln} {ini}".strip())
+                out.append(mk_lit("PubMed", title, pmid=pmid, doi=doi, authors=", ".join(aus),
+                                  journal=jr, year=yr, abstract=ab,
+                                  url=f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"))
+        except Exception as e:
+            log(f"PubMed: XML 解析失败 {type(e).__name__}", "WARN")
     log(f"PubMed: 获取 {len(out)} 条")
     return out
 
+
 def crawl_crossref(topic, max_results):
-    """Crossref 文献检索（开放 API）"""
+    """Crossref 文献检索"""
     log(f"Crossref: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://api.crossref.org/works?query={q}&rows={max_results}&filter=type:journal-article"
-    if CONFIG["year_min"]:
+    url = ("https://api.crossref.org/works?query=" + urllib.parse.quote(topic) +
+           f"&rows={max_results}&select=DOI,title,author,container-title,issued,abstract,URL,is-referenced-by-count"
+           "&filter=type:journal-article")
+    if CONFIG.get("year_min"):
         url += f",from-pub-date:{CONFIG['year_min']}"
-    r = http_get(url)
-    if not r: return []
-    try:
-        j = json.loads(r)
-    except: return []
-    items = j.get("message",{}).get("items",[])
+    j = http_json(url, headers={"Accept": "application/json"}, timeout=45)
+    if not j:
+        return []
     out = []
-    for it in items[:max_results]:
-        year = None
-        if it.get("published-print"): year = it["published-print"]["date-parts"][0][0]
-        elif it.get("published-online"): year = it["published-online"]["date-parts"][0][0]
-        out.append({
-            "type": "literature", "source": "Crossref",
-            "title": (it.get("title") or [""])[0],
-            "doi": it.get("DOI",""),
-            "authors": ", ".join([f"{a.get('given','')} {a.get('family','')}".strip() for a in (it.get("author") or [])[:5]]),
-            "journal": (it.get("container-title") or [""])[0],
-            "year": year,
-            "abstract": (it.get("abstract") or "").replace("<jats:p>","").replace("</jats:p>","").replace("<jats:title>","").replace("</jats:title>","")[:500],
-            "url": f"https://doi.org/{it.get('DOI','')}",
-        })
+    for it in (j.get("message", {}).get("items") or [])[:max_results]:
+        yr = None
+        for key in ("issued", "published-print", "published-online", "created"):
+            dp = (it.get(key) or {}).get("date-parts")
+            if dp and dp[0] and dp[0][0]:
+                yr = dp[0][0]
+                break
+        if not year_ok(yr):
+            continue
+        out.append(mk_lit(
+            "Crossref", (it.get("title") or [""])[0],
+            doi=it.get("DOI", ""),
+            authors=", ".join([f"{a.get('given', '')} {a.get('family', '')}".strip() for a in (it.get("author") or [])[:6]]),
+            journal=(it.get("container-title") or [""])[0],
+            year=yr,
+            abstract=it.get("abstract") or "",
+            citations=it.get("is-referenced-by-count", 0),
+            url=f"https://doi.org/{it.get('DOI', '')}" if it.get("DOI") else it.get("URL", "")))
     log(f"Crossref: 获取 {len(out)} 条")
     return out
 
-def crawl_semantic_scholar(topic, max_results):
-    """Semantic Scholar 文献检索（开放 API）"""
+
+def crawl_semantic_scholar(topic, max_results, api_key=""):
+    """Semantic Scholar（限流严重，自动退避重试）"""
     log(f"Semantic Scholar: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://api.semanticscholar.org/graph/v1/paper/search?query={q}&limit={max_results}&fields=title,authors,year,externalIds,abstract,journal,citationCount,url"
-    r = http_get(url)
-    if not r: return []
-    try:
-        j = json.loads(r)
-    except: return []
+    url = ("https://api.semanticscholar.org/graph/v1/paper/search?query=" + urllib.parse.quote(topic) +
+           f"&limit={min(max_results, 100)}&fields=title,authors,year,externalIds,abstract,venue,journal,citationCount,url")
+    hdr = {"Accept": "application/json"}
+    if api_key:
+        hdr["x-api-key"] = api_key
+    j = None
+    for i in range(2):
+        j = http_json(url, headers=hdr, retries=0, timeout=25)
+        if j is not None:
+            break
+        log(f"  S2 被限流，{5 * (i + 1)}s 后重试", "WARN")
+        time.sleep(5 * (i + 1))
+    if not j:
+        log("Semantic Scholar: 持续限流或不可达（可去掉该源，或用 API Key）", "WARN")
+        return []
     out = []
-    for it in (j.get("data") or []):
+    for it in (j.get("data") or [])[:max_results]:
+        yr = it.get("year")
+        if not year_ok(yr):
+            continue
         eids = it.get("externalIds") or {}
-        out.append({
-            "type": "literature", "source": "Semantic Scholar",
-            "title": it.get("title",""),
-            "doi": eids.get("DOI",""),
-            "pmid": eids.get("PubMed",""),
-            "authors": ", ".join([a.get("name","") for a in (it.get("authors") or [])[:5]]),
-            "journal": (it.get("journal") or {}).get("name","") if isinstance(it.get("journal"),dict) else "",
-            "year": it.get("year"),
-            "abstract": (it.get("abstract") or "")[:500],
-            "citations": it.get("citationCount",0),
-            "url": it.get("url",""),
-        })
+        journal = it.get("venue") or ""
+        if isinstance(it.get("journal"), dict):
+            journal = it["journal"].get("name") or journal
+        out.append(mk_lit("Semantic Scholar", it.get("title", ""), doi=eids.get("DOI", ""),
+                          pmid=str(eids.get("PubMed", "") or ""), authors=", ".join([a.get("name", "") for a in (it.get("authors") or [])[:6]]),
+                          journal=journal, year=yr, abstract=it.get("abstract") or "",
+                          citations=it.get("citationCount", 0), url=it.get("url", "")))
     log(f"Semantic Scholar: 获取 {len(out)} 条")
     return out
 
+
 def crawl_arxiv(topic, max_results):
-    """arXiv 预印本检索（开放 API）"""
+    """arXiv 预印本"""
     log(f"arXiv: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://export.arxiv.org/api/query?search_query=all:{q}&start=0&max_results={max_results}&sortBy=relevance"
-    r = http_get(url)
-    if not r: return []
+    url = ("https://export.arxiv.org/api/query?search_query=all:" + urllib.parse.quote(topic) +
+           f"&start=0&max_results={max_results}&sortBy=relevance")
+    txt = http_get(url, timeout=45)
+    if not txt:
+        return []
     try:
-        root = ET.fromstring(r)
-    except: return []
+        root = ET.fromstring(txt)
+    except Exception:
+        return []
     ns = {"atom": "http://www.w3.org/2005/Atom"}
     out = []
     for entry in root.findall("atom:entry", ns):
-        title = (entry.find("atom:title", ns).text or "").strip().replace("\n"," ")
-        summary = (entry.find("atom:summary", ns).text or "").strip()[:500]
-        published = (entry.find("atom:published", ns).text or "")[:4]
-        year = int(published) if published.isdigit() else None
-        if CONFIG["year_min"] and year and year < CONFIG["year_min"]: continue
-        arxiv_id = (entry.find("atom:id", ns).text or "").split("/")[-1]
-        authors = ", ".join([a.find("atom:name", ns).text for a in entry.findall("atom:author", ns)[:5]])
-        out.append({
-            "type": "literature", "source": "arXiv",
-            "title": title, "doi": "", "pmid": "",
-            "authors": authors, "journal": "arXiv preprint",
-            "year": year, "abstract": summary,
-            "url": f"https://arxiv.org/abs/{arxiv_id}",
-        })
+        tn = entry.find("atom:title", ns)
+        sn = entry.find("atom:summary", ns)
+        title = (tn.text or "").strip().replace("\n", " ") if tn is not None else ""
+        summary = (sn.text or "").strip() if sn is not None else ""
+        published = (entry.findtext("atom:published", "", ns) or "")[:4]
+        yr = int(published) if published.isdigit() else None
+        if not year_ok(yr):
+            continue
+        aid = (entry.findtext("atom:id", "", ns) or "").split("/")[-1]
+        aus = [(a.findtext("atom:name", "", ns) or "") for a in entry.findall("atom:author", ns)[:6]]
+        out.append(mk_lit("arXiv", title, authors=", ".join(aus), journal="arXiv preprint",
+                          year=yr, abstract=summary, url=f"https://arxiv.org/abs/{aid}"))
     log(f"arXiv: 获取 {len(out)} 条")
     return out
 
+
+def crawl_openalex(topic, max_results):
+    """OpenAlex（无需 Key，覆盖 2.5 亿学术作品，含摘要）"""
+    log(f"OpenAlex: 检索 '{topic}' ...")
+    url = ("https://api.openalex.org/works?search=" + urllib.parse.quote(topic) +
+           f"&per-page={min(max_results, 50)}&sort=relevance_score:desc")
+    if CONFIG.get("year_min"):
+        url += f"&filter=from_publication_date:{CONFIG['year_min']}-01-01"
+    j = http_json(url, headers={"Accept": "application/json"}, timeout=45)
+    if not j:
+        return []
+    out = []
+    for w in (j.get("results") or [])[:max_results]:
+        yr = w.get("publication_year")
+        if not year_ok(yr):
+            continue
+        # 摘要以倒排索引给出，这里还原为文本
+        inv = w.get("abstract_inverted_index") or {}
+        abstract = ""
+        if isinstance(inv, dict) and inv:
+            pos = {}
+            for word, idxs in inv.items():
+                for i in idxs:
+                    pos[i] = word
+            abstract = " ".join(pos[k] for k in sorted(pos))
+        loc = ((w.get("primary_location") or {}).get("source") or {})
+        out.append(mk_lit("OpenAlex", w.get("title") or "", doi=(w.get("doi") or "").replace("https://doi.org/", ""),
+                          authors=", ".join([(a.get("author") or {}).get("display_name", "") for a in (w.get("authorships") or [])[:6]]),
+                          journal=loc.get("display_name") or "", year=yr, abstract=abstract,
+                          citations=w.get("cited_by_count", 0),
+                          url=w.get("doi") or w.get("id") or ""))
+    log(f"OpenAlex: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_doaj(topic, max_results):
+    """DOAJ 开放获取期刊文献"""
+    log(f"DOAJ: 检索 '{topic}' ...")
+    url = f"https://doaj.org/api/search/articles/{urllib.parse.quote(topic)}?pageSize={min(max_results, 100)}"
+    j = http_json(url, headers={"Accept": "application/json"}, timeout=45)
+    if not j:
+        return []
+    out = []
+    for r in (j.get("results") or [])[:max_results]:
+        b = r.get("bibjson") or {}
+        yr = b.get("year")
+        try:
+            yr = int(yr) if yr else None
+        except Exception:
+            yr = None
+        if not year_ok(yr):
+            continue
+        doi = ""
+        ids = b.get("identifier") or []
+        for x in ids:
+            if (x.get("type") or "").lower() == "doi":
+                doi = x.get("id", "")
+                break
+        link = ""
+        for l in (b.get("link") or []):
+            if (l.get("type") or "") == "fulltext":
+                link = l.get("url", "")
+                break
+        link = link or (f"https://doi.org/{doi}" if doi else "")
+        out.append(mk_lit("DOAJ", b.get("title", ""), doi=doi,
+                          authors=", ".join([a.get("name", "") for a in (b.get("author") or [])[:6]]),
+                          journal=(b.get("journal") or {}).get("title", ""), year=yr,
+                          abstract=b.get("abstract") or "", url=link))
+    log(f"DOAJ: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_europepmc(topic, max_results):
+    """Europe PMC（含 PubMed Central 全文）"""
+    log(f"Europe PMC: 检索 '{topic}' ...")
+    q = topic + (f" AND (FIRST_PDATE:[{CONFIG['year_min']}-01-01 TO 3000-12-31])" if CONFIG.get("year_min") else "")
+    url = ("https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=" + urllib.parse.quote(q) +
+           f"&format=json&pageSize={min(max_results, 100)}&resultType=core")
+    j = http_json(url, timeout=45)
+    if not j:
+        return []
+    out = []
+    for it in ((j.get("resultList") or {}).get("result") or [])[:max_results]:
+        yr = int(it["pubYear"]) if str(it.get("pubYear", "")).isdigit() else None
+        if not year_ok(yr):
+            continue
+        src = it.get("source", "")
+        pid = it.get("id", "")
+        out.append(mk_lit("Europe PMC", it.get("title", ""), doi=it.get("doi", ""),
+                          pmid=it.get("pmid", ""), authors=(it.get("authorString", "") or "")[:200],
+                          journal=it.get("journalTitle", "") or it.get("bookOrReportDetails", {}).get("publisher", ""),
+                          year=yr, abstract=it.get("abstractText", ""),
+                          url=f"https://europepmc.org/article/{src}/{pid}" if src and pid else ""))
+    log(f"Europe PMC: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_preprints(topic, max_results):
+    """medRxiv / bioRxiv / Research Square 预印本（经 Europe PMC 预印本索引）"""
+    log(f"预印本(medRxiv/bioRxiv): 检索 '{topic}' ...")
+    q = f'({topic}) AND SRC:PPR'
+    if CONFIG.get("year_min"):
+        q += f" AND (FIRST_PDATE:[{CONFIG['year_min']}-01-01 TO 3000-12-31])"
+    url = ("https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=" + urllib.parse.quote(q) +
+           f"&format=json&pageSize={min(max_results, 100)}&resultType=core")
+    j = http_json(url, timeout=45)
+    if not j:
+        return []
+    out = []
+    for it in ((j.get("resultList") or {}).get("result") or [])[:max_results]:
+        yr = int(it["pubYear"]) if str(it.get("pubYear", "")).isdigit() else None
+        if not year_ok(yr):
+            continue
+        pub = (it.get("publisher") or "").strip()
+        label = "medRxiv" if "medrxiv" in pub.lower() else ("bioRxiv" if "biorxiv" in pub.lower() else (pub or "Preprint"))
+        out.append(mk_lit(label, it.get("title", ""), doi=it.get("doi", ""),
+                          pmid=it.get("pmid", ""), authors=(it.get("authorString", "") or "")[:200],
+                          journal=pub or "Preprint", year=yr, abstract=it.get("abstractText", ""),
+                          url=f"https://europepmc.org/article/{it.get('source', 'PPR')}/{it.get('id', '')}"))
+    log(f"预印本: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_openaire(topic, max_results):
+    """OpenAIRE 文献/研究成果"""
+    log(f"OpenAIRE: 检索 '{topic}' ...")
+    url = ("https://api.openaire.eu/search/publications?keywords=" + urllib.parse.quote(topic) +
+           f"&size={min(max_results, 50)}&format=json")
+    j = http_json(url, timeout=60)
+    if not j:
+        return []
+    res = (((j.get("response") or {}).get("results") or {}).get("result")) or []
+    if isinstance(res, dict):
+        res = [res]
+    out = []
+    for it in res[:max_results]:
+        try:
+            md = ((it.get("metadata") or {}).get("oaf:entity") or {}).get("oaf:result") or {}
+            title = md.get("title")
+            if isinstance(title, list):
+                title = title[0]
+            title = title.get("$", "") if isinstance(title, dict) else str(title or "")
+            dacc = md.get("dateofacceptance")
+            yr = None
+            if isinstance(dacc, dict):
+                m = re.search(r"(19|20)\d{2}", str(dacc.get("$", "")))
+                yr = int(m.group(0)) if m else None
+            if not year_ok(yr):
+                continue
+            pid = md.get("pid")
+            doi = pid.get("$", "") if isinstance(pid, dict) else ""
+            link = ""
+            inst = (md.get("children") or {}).get("instance")
+            if isinstance(inst, dict):
+                inst = [inst]
+            for x in (inst or []):
+                wr = (x.get("webresource") or {})
+                if isinstance(wr, dict) and wr.get("url"):
+                    u = wr["url"]
+                    link = u.get("$", "") if isinstance(u, dict) else str(u)
+                    break
+            aus = ""
+            cr = md.get("creator")
+            if isinstance(cr, list):
+                aus = ", ".join([c.get("$", "") if isinstance(c, dict) else str(c) for c in cr[:6]])
+            elif isinstance(cr, dict):
+                aus = cr.get("$", "")
+            out.append(mk_lit("OpenAIRE", title, doi=doi, authors=aus, year=yr, url=link))
+        except Exception:
+            continue
+    log(f"OpenAIRE: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_google_scholar(topic, max_results):
+    """Google Scholar（无官方 API，常被限流/墙；失败属正常）"""
+    log(f"Google Scholar: 检索 '{topic}'（该源国内网络常不可达，默认不勾选）...")
+    url = f"https://scholar.google.com/scholar?q={urllib.parse.quote(topic)}&num={max_results}&hl=en"
+    html = _timeout_call(lambda: http_get(url, retries=0, timeout=8), 12)
+    if not html:
+        log("Google Scholar: 无法访问（网络限制/反爬），已跳过", "WARN")
+        return []
+    out = []
+    blocks = re.split(r'<div class="gs_r gs_or gs_scl"', html)[1:]
+    for b in blocks[:max_results]:
+        tm = re.search(r'<h3 class="gs_rt"[^>]*>(.*?)</h3>', b, re.S)
+        if not tm:
+            continue
+        raw = tm.group(1)
+        am = re.search(r'<a[^>]+href="([^"]+)"', raw)
+        title = strip_html(re.sub(r"<span[^>]*>[^<]*</span>", "", raw))
+        meta = strip_html((re.search(r'<div class="gs_a"[^>]*>(.*?)</div>', b, re.S) or [None, ""])[1]) if re.search(r'<div class="gs_a"[^>]*>(.*?)</div>', b, re.S) else ""
+        absm = re.search(r'<div class="gs_rs"[^>]*>(.*?)</div>', b, re.S)
+        ym = re.search(r"(19|20)\d{2}", meta)
+        yr = int(ym.group(0)) if ym else None
+        if not year_ok(yr):
+            continue
+        out.append(mk_lit("Google Scholar", title, authors=meta.split("-")[0].strip()[:100],
+                          year=yr, abstract=strip_html(absm.group(1)) if absm else "",
+                          url=am.group(1) if am else ""))
+    log(f"Google Scholar: 获取 {len(out)} 条")
+    return out
+
+
 def crawl_cnki(topic, max_results, creds):
-    """CNKI 知网检索（需账号，使用 requests + 模拟登录）"""
+    """CNKI 知网（无公开 API，需登录态；失败时提示手动导出）"""
     if not (creds and creds.get("username") and creds.get("password")):
         log("CNKI: 未配置账号，跳过", "WARN")
         return []
-    log(f"CNKI: 检索 '{topic}' (账号: {creds['username']}) ...")
+    log(f"CNKI: 尝试检索 '{topic}' ...")
+    url = "https://kns.cnki.net/kns8s/brief/grid"
+    body = urllib.parse.urlencode({"boolSearch": "true", "QueryJson": json.dumps({"Platform": "", "Resource": "CROSSDB",
+                                 "Classid": "WD0FTY92", "Products": "", "QNode": {"QGroup": [{"Key": "Subject", "Title": "",
+                                 "logic": 0, "Items": [{"Title": "主题", "Name": "SU", "Value": topic, "Operate": "=", "BlurType": ""}],
+                                 "ChildItems": []}]}, "ExScope": "1", "SearchType": 1, "Rlang": "CHINESE", "KuaKuCode": ""})}).encode()
+    req = urllib.request.Request(url, data=body, headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded",
+                                                          "Referer": "https://kns.cnki.net/kns8s/AdvSearch"})
     try:
-        import requests
-        from bs4 import BeautifulSoup
-    except ImportError:
-        log("CNKI: 需要 requests 和 beautifulsoup4，请 pip install requests beautifulsoup4", "WARN")
-        return []
-    sess = requests.Session()
-    sess.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-    try:
-        # 知网搜索 API（学术不端检测入口）
-        search_url = "https://kns.cnki.net/kns8s/defaultresult/index"
-        params = {"kw": topic, "korder": "SU"}
-        r = sess.get(search_url, params=params, timeout=20)
-        if r.status_code != 200:
-            log(f"CNKI: HTTP {r.status_code}", "WARN")
-            return []
-        soup = BeautifulSoup(r.text, "html.parser")
+        with urllib.request.urlopen(req, timeout=25) as r:
+            html = r.read().decode("utf-8", "replace")
+        rows = re.findall(r'<tr[^>]*class="odd"[^>]*>([\s\S]*?)</tr>', html)
         out = []
-        rows = soup.select("table.result-table-list tbody tr")
         for row in rows[:max_results]:
-            cells = row.select("td")
-            if len(cells) < 4: continue
-            title_tag = cells[1].select_one("a")
-            title = title_tag.get_text(strip=True) if title_tag else ""
-            link = title_tag.get("href","") if title_tag else ""
-            authors = cells[2].get_text(strip=True)
-            source = cells[3].get_text(strip=True)
-            year = None
-            year_m = re.search(r"(20\d{2})", cells[4].get_text("") if len(cells)>4 else "")
-            if year_m: year = int(year_m.group(1))
-            if CONFIG["year_min"] and year and year < CONFIG["year_min"]: continue
-            out.append({
-                "type": "literature", "source": "CNKI",
-                "title": title, "doi": "", "pmid": "",
-                "authors": authors, "journal": source,
-                "year": year, "abstract": "",
-                "url": link if link.startswith("http") else f"https://kns.cnki.net{link}",
-            })
+            t = re.search(r'<a[^>]*>([\s\S]*?)</a>', row)
+            if not t:
+                continue
+            out.append(mk_lit("CNKI", strip_html(t.group(1)), journal="CNKI",
+                              url="https://kns.cnki.net/kns8s/defaultresult/index"))
         log(f"CNKI: 获取 {len(out)} 条")
         return out
     except Exception as e:
-        log(f"CNKI: 爬取失败 - {e}", "WARN")
+        log(f"CNKI: 检索失败（{type(e).__name__}）；知网无公开 API，建议在知网导出 RIS/Excel 后合并", "WARN")
         return []
 
+
 def crawl_wanfang(topic, max_results, creds):
-    """万方数据检索（需账号）"""
+    """万方数据（需登录态；失败时提示手动导出）"""
     if not (creds and creds.get("username") and creds.get("password")):
-        log("Wanfang: 未配置账号，跳过", "WARN")
+        log("万方: 未配置账号，跳过", "WARN")
         return []
-    log(f"Wanfang: 检索 '{topic}' (账号: {creds['username']}) ...")
+    log(f"万方: 尝试检索 '{topic}' ...")
+    url = "https://s.wanfangdata.com.cn/SearchService.SearchService.search"
+    payload = json.dumps({"searchType": "paper", "page": 1, "pageSize": min(max_results, 50),
+                          "searchWord": topic, "order": "correlation"}).encode()
+    req = urllib.request.Request(url, data=payload, headers={"User-Agent": UA, "Content-Type": "application/json",
+                                                             "Referer": "https://s.wanfangdata.com.cn/"})
     try:
-        import requests
-        from bs4 import BeautifulSoup
-    except ImportError:
-        log("Wanfang: 需要 requests 和 beautifulsoup4", "WARN")
-        return []
-    sess = requests.Session()
-    sess.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-    try:
-        url = "https://s.wanfangdata.com.cn/paper"
-        params = {"q": topic, "pageSize": str(max_results)}
-        r = sess.get(url, params=params, timeout=20)
-        if r.status_code != 200:
-            log(f"Wanfang: HTTP {r.status_code}", "WARN")
-            return []
-        soup = BeautifulSoup(r.text, "html.parser")
+        with urllib.request.urlopen(req, timeout=25) as r:
+            j = json.loads(r.read().decode("utf-8", "replace"))
+        rows = j.get("data") or j.get("result") or []
         out = []
-        for item in soup.select(".result-item")[:max_results]:
-            title_tag = item.select_one(".title a")
-            title = title_tag.get_text(strip=True) if title_tag else ""
-            link = title_tag.get("href","") if title_tag else ""
-            authors = item.select_one(".author").get_text(strip=True) if item.select_one(".author") else ""
-            source = item.select_one(".source").get_text(strip=True) if item.select_one(".source") else ""
-            year = None
-            year_m = re.search(r"(20\d{2})", item.get_text(""))
-            if year_m: year = int(year_m.group(1))
-            if CONFIG["year_min"] and year and year < CONFIG["year_min"]: continue
-            out.append({
-                "type": "literature", "source": "Wanfang",
-                "title": title, "doi": "", "pmid": "",
-                "authors": authors, "journal": source,
-                "year": year, "abstract": "",
-                "url": link if link.startswith("http") else f"https://s.wanfangdata.com.cn{link}",
-            })
-        log(f"Wanfang: 获取 {len(out)} 条")
+        for it in rows[:max_results]:
+            title = it.get("title") or it.get("Title") or ""
+            if not title:
+                continue
+            out.append(mk_lit("万方", strip_html(re.sub(r"<[^>]+>", "", title)),
+                              authors=it.get("creator") or it.get("author") or "",
+                              journal=it.get("period") or "", url=it.get("link") or "https://s.wanfangdata.com.cn/paper"))
+        log(f"万方: 获取 {len(out)} 条")
         return out
     except Exception as e:
-        log(f"Wanfang: 爬取失败 - {e}", "WARN")
+        log(f"万方: 检索失败（{type(e).__name__}）；万方无公开 API，建议在其检索页导出文献后合并", "WARN")
         return []
+
 
 # ============================================================
 # 数据集源爬虫
 # ============================================================
 
 def crawl_harvard_dataverse(topic, max_results):
-    """Harvard Dataverse 数据集检索（开放 API）"""
+    """Harvard Dataverse（开放 API）"""
     log(f"Harvard Dataverse: 检索 '{topic}' ...")
-    q = topic + " AND (mental OR depression OR anxiety OR psychiatric OR psychological OR neuroscience OR psychiatry)"
-    url = f"https://dataverse.harvard.edu/api/search?q={urllib.parse.quote(q)}&type=dataset&per_page={max_results}&sort=score&order=desc"
-    r = http_get(url)
-    if not r: return []
-    try:
-        j = json.loads(r)
-    except: return []
-    items = (j.get("data") or {}).get("items", [])
+    q = f"{topic} AND (mental OR depression OR anxiety OR psychiatric OR psychological OR public health OR survey)"
+    url = ("https://dataverse.harvard.edu/api/search?q=" + urllib.parse.quote(q) +
+           f"&type=dataset&per_page={min(max_results, 100)}&sort=date&order=desc")
+    j = http_json(url, timeout=45)
+    if not j:
+        return []
     out = []
-    for it in items[:max_results]:
+    for it in ((j.get("data") or {}).get("items") or [])[:max_results]:
         yr = None
         if it.get("published_at"):
-            try: yr = int(it["published_at"][:4])
-            except: pass
-        if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-        desc = (it.get("description") or "")
-        desc = re.sub(r"<[^>]+>", " ", desc)
-        desc = re.sub(r"\s+", " ", desc).strip()[:500]
-        doi = (it.get("global_id") or "").replace("doi:","")
-        # 获取该数据集的实际文件列表
+            try:
+                yr = int(str(it["published_at"])[:4])
+            except Exception:
+                pass
+        if not year_ok(yr):
+            continue
+        doi = (it.get("global_id") or "").replace("doi:", "")
         files = []
         if doi and CONFIG.get("download_data_files"):
-            detail_url = f"https://dataverse.harvard.edu/api/datasets/:persistentId?persistentId=doi:{doi}"
-            dr = http_get(detail_url)
-            if dr:
-                try:
-                    dj = json.loads(dr)
-                    for f in ((dj.get("data") or {}).get("latestVersion") or {}).get("files", []) or []:
-                        df = f.get("dataFile", {})
-                        fid = df.get("id")
-                        if fid:
-                            files.append({
-                                "name": df.get("filename","datafile"),
-                                "url": f"https://dataverse.harvard.edu/api/access/datafile/{fid}",
-                                "size": df.get("filesize",0),
-                            })
-                except: pass
+            dj = http_json(f"https://dataverse.harvard.edu/api/datasets/:persistentId?persistentId=doi:{doi}", timeout=40)
+            if dj:
+                for f in (((dj.get("data") or {}).get("latestVersion") or {}).get("files") or [])[:10]:
+                    df = f.get("dataFile") or {}
+                    if df.get("id"):
+                        files.append({"name": df.get("filename", "datafile"),
+                                      "url": f"https://dataverse.harvard.edu/api/access/datafile/{df['id']}",
+                                      "size": df.get("filesize", 0)})
             time.sleep(RATE_DELAY)
-        out.append({
-            "type": "dataset", "source": "Harvard Dataverse",
-            "title": it.get("name","(无标题)"),
-            "doi": doi,
-            "authors": ", ".join((it.get("authors") or [])[:5]),
-            "year": yr, "abstract": desc,
-            "file_count": len(files) or it.get("fileCount",0),
-            "files": files,
-            "url": it.get("url") or f"https://doi.org/{doi}",
-        })
-    log(f"Harvard Dataverse: 获取 {len(out)} 条 (含文件链接)")
+        out.append(mk_ds("Harvard Dataverse", it.get("name", ""), doi=doi,
+                         authors=", ".join((it.get("authors") or [])[:5]),
+                         year=yr, abstract=it.get("description", ""),
+                         files=files, file_count=len(files) or it.get("fileCount", 0),
+                         url=it.get("url") or (f"https://doi.org/{doi}" if doi else "")))
+    log(f"Harvard Dataverse: 获取 {len(out)} 条")
     return out
+
+
+def _datacite_by_prefix(topic, max_results, prefix, source_name, extra=""):
+    """用 DataCite 按 DOI 前缀检索仓库（Zenodo 10.5281 / Figshare 10.6084）"""
+    url = ("https://api.datacite.org/dois?query=" + urllib.parse.quote(topic) +
+           f"&prefix={prefix}&page[size]={min(max_results, 100)}&resource-type-id=dataset" + extra)
+    j = http_json(url, headers={"Accept": "application/vnd.api+json"}, timeout=60)
+    if not j:
+        return []
+    out = []
+    for d in (j.get("data") or [])[:max_results]:
+        a = d.get("attributes") or {}
+        yr = a.get("publicationYear")
+        if not yr:
+            m = re.search(r"(19|20)\d{2}", str(a.get("published") or a.get("created") or ""))
+            yr = int(m.group(0)) if m else None
+        if not year_ok(yr):
+            continue
+        titles = a.get("titles") or []
+        title = titles[0].get("title", "") if titles else ""
+        descs = a.get("descriptions") or []
+        desc = descs[0].get("description", "") if descs else ""
+        out.append(mk_ds(source_name, title, doi=a.get("doi", ""),
+                         authors=", ".join([c.get("name", "") for c in (a.get("creators") or [])[:5]]),
+                         year=yr, abstract=desc, url=a.get("url") or f"https://doi.org/{a.get('doi', '')}"))
+    log(f"{source_name}: 获取 {len(out)} 条（DataCite 前缀 {prefix}）")
+    return out
+
 
 def crawl_zenodo(topic, max_results):
-    """Zenodo 数据集检索（开放 API）"""
+    """Zenodo 数据集（Zenodo 官方 API 在部分网络下 403，这里走 DataCite 前缀 10.5281）"""
     log(f"Zenodo: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic + " mental health")
-    url = f"https://zenodo.org/api/records?q={q}&size={max_results}&sort=best"
-    r = http_get(url)
-    if not r: return []
-    try:
-        j = json.loads(r)
-    except: return []
-    out = []
-    for it in (j.get("hits") or {}).get("hits", [])[:max_results]:
-        md = it.get("metadata", {})
-        yr = None
-        if md.get("publication_date"):
-            try: yr = int(md["publication_date"][:4])
-            except: pass
-        if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-        desc = (md.get("description") or "")
-        desc = re.sub(r"<[^>]+>", " ", desc)
-        desc = re.sub(r"\s+", " ", desc).strip()[:500]
-        creators = ", ".join([c.get("name","") for c in (md.get("creators") or [])[:5]])
-        # Zenodo 搜索结果直接包含文件列表
-        files = []
-        if CONFIG.get("download_data_files"):
-            for f in it.get("files", []) or []:
-                furl = f.get("links",{}).get("self","")
-                if furl:
-                    files.append({"name": f.get("key","file"), "url": furl, "size": f.get("size",0)})
-        out.append({
-            "type": "dataset", "source": "Zenodo",
-            "title": md.get("title","(无标题)"),
-            "doi": md.get("doi", it.get("doi","")),
-            "authors": creators, "year": yr,
-            "abstract": desc,
-            "file_count": len(files),
-            "files": files,
-            "url": it.get("links",{}).get("self_html", it.get("links",{}).get("self","")),
-        })
-    log(f"Zenodo: 获取 {len(out)} 条 (含文件链接)")
+    out = _datacite_by_prefix(topic + " mental health", max_results, "10.5281", "Zenodo")
+    if not out:
+        log("Zenodo: 未命中，可稍后重试", "WARN")
     return out
 
+
+def crawl_figshare(topic, max_results):
+    """Figshare 数据集（官方 API 在部分网络 403，这里走 DataCite 前缀 10.6084）"""
+    log(f"Figshare: 检索 '{topic}' ...")
+    return _datacite_by_prefix(topic, max_results, "10.6084", "Figshare")
+
+
+def crawl_who(topic, max_results):
+    """WHO 全球卫生观测台（GHO）指标数据，可直接下载 CSV"""
+    log(f"WHO: 检索 '{topic}' ...")
+    # GHO 的 OData filter 只接受单词，多词主题取词并叠加常用词
+    kws = [w for w in re.split(r"[\s,;]+", topic.lower()) if len(w) > 3][:3]
+    for extra in ["mental", "depress", "suicide", "anxiety", "dementia"]:
+        if extra not in kws:
+            kws.append(extra)
+    found, seen = [], set()
+    for kw in kws:
+        if len(found) >= max_results:
+            break
+        url = "https://ghoapi.azureedge.net/api/Indicator?$filter=contains(IndicatorName,'" + urllib.parse.quote(kw) + "')"
+        j = http_json(url, timeout=40)
+        if not j:
+            continue
+        for it in (j.get("value") or []):
+            code = it.get("IndicatorCode", "")
+            if not code or code in seen:
+                continue
+            seen.add(code)
+            files = []
+            if CONFIG.get("download_data_files"):
+                files.append({"name": f"{code}.csv",
+                              "url": f"https://ghoapi.azureedge.net/api/{code}?$format=csv", "size": 0})
+            found.append(mk_ds("WHO", it.get("IndicatorName", ""), authors="WHO",
+                               abstract=f"WHO GHO 指标代码：{code}", files=files,
+                               url=f"https://www.who.int/data/gho/data/indicators/indicator-details/GHO/{code}"))
+            if len(found) >= max_results:
+                break
+        time.sleep(RATE_DELAY)
+    log(f"WHO: 获取 {len(found)} 条")
+    return found
+
+
+def crawl_dryad(topic, max_results):
+    """Dryad 开放数据仓库"""
+    log(f"Dryad: 检索 '{topic}' ...")
+    url = f"https://datadryad.org/api/v2/search?q={urllib.parse.quote(topic)}&page=1&per_page={min(max_results, 100)}"
+    j = http_json(url, headers={"Accept": "application/json"}, timeout=45)
+    if not j:
+        return []
+    out = []
+    for it in (((j.get("_embedded") or {}).get("stash:datasets")) or [])[:max_results]:
+        yr = None
+        if it.get("publicationDate"):
+            try:
+                yr = int(str(it["publicationDate"])[:4])
+            except Exception:
+                pass
+        if not year_ok(yr):
+            continue
+        doi = (it.get("identifier") or "").replace("doi:", "")
+        files = []
+        if doi and CONFIG.get("download_data_files"):
+            fj = http_json(f"https://datadryad.org/api/v2/datasets/{urllib.parse.quote(doi)}/files", timeout=40)
+            if fj:
+                for f in (((fj.get("_embedded") or {}).get("stash:files")) or (fj.get("_embedded") or {}).get("items") or [])[:10]:
+                    furl = (((f.get("_links") or {}).get("stash:file-download") or {}).get("href")
+                            or ((f.get("_links") or {}).get("content") or {}).get("href") or "")
+                    if furl:
+                        files.append({"name": f.get("path") or f.get("filename") or "file", "url": furl,
+                                      "size": f.get("size", 0)})
+            time.sleep(RATE_DELAY)
+        out.append(mk_ds("Dryad", it.get("title", ""), doi=doi,
+                         authors=", ".join([a.get("name", "") for a in ((it.get("authors") or [])[:5])]) if isinstance(it.get("authors"), list) else "",
+                         year=yr, abstract=it.get("abstract", ""), files=files,
+                         url=((it.get("_links") or {}).get("self") or {}).get("href", "") or (f"https://doi.org/{doi}" if doi else "")))
+    log(f"Dryad: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_osf(topic, max_results):
+    """OSF 开放科学框架"""
+    log(f"OSF: 检索 '{topic}' ...")
+    url = ("https://api.osf.io/v2/nodes/?filter[title]=" + urllib.parse.quote(topic) +
+           f"&page[size]={min(max_results, 50)}")
+    j = http_json(url, headers={"Accept": "application/vnd.api+json"}, timeout=45)
+    if not j:
+        return []
+    out = []
+    for it in (j.get("data") or [])[:max_results]:
+        a = it.get("attributes") or {}
+        yr = None
+        if a.get("date_created"):
+            try:
+                yr = int(str(a["date_created"])[:4])
+            except Exception:
+                pass
+        if not year_ok(yr):
+            continue
+        out.append(mk_ds("OSF", a.get("title", ""), doi=(it.get("links") or {}).get("doi", "") or "",
+                         year=yr, abstract=a.get("description", ""),
+                         url=a.get("node_url") or a.get("osf_url") or "https://osf.io/"))
+    log(f"OSF: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_dataone(topic, max_results):
+    """DataONE 联邦数据检索"""
+    log(f"DataONE: 检索 '{topic}' ...")
+    url = ("https://cn.dataone.org/cn/v2/query/solr/?q=" + urllib.parse.quote(topic) +
+           f"&rows={min(max_results, 100)}&fl=id,title,author,dateUploaded,doi,resourceMap,formatType,resourceUrl&wt=json")
+    j = http_json(url, headers={"Accept": "application/json"}, timeout=45)
+    if not j:
+        return []
+    out = []
+    for it in ((j.get("response") or {}).get("docs") or [])[:max_results]:
+        yr = None
+        if it.get("dateUploaded"):
+            try:
+                yr = int(str(it["dateUploaded"])[:4])
+            except Exception:
+                pass
+        if not year_ok(yr):
+            continue
+        pid = it.get("id", "")
+        files = []
+        if CONFIG.get("download_data_files") and pid:
+            files.append({"name": safe_filename(pid)[:60],
+                          "url": f"https://cn.dataone.org/cn/v2/object/{urllib.parse.quote(pid, safe='')}", "size": 0})
+        out.append(mk_ds("DataONE", it.get("title", ""), doi=it.get("doi", ""),
+                         authors=str(it.get("author", ""))[:200], year=yr, files=files,
+                         url=it.get("resourceUrl") or (f"https://search.dataone.org/view/{urllib.parse.quote(pid, safe='')}" if pid else "")))
+    log(f"DataONE: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_huggingface(topic, max_results):
+    """Hugging Face 数据集（官方站不可达时自动切换镜像）"""
+    log(f"Hugging Face: 检索 '{topic}' ...")
+    q = urllib.parse.quote(topic)
+    j = None
+    for base, host in [("https://hf-mirror.com", "hf-mirror.com"), ("https://huggingface.co", "huggingface.co")]:
+        if not tcp_ok(host, 443, 4):
+            log(f"  {host} 不可达，尝试下一个", "WARN")
+            continue
+        j = http_json(f"{base}/api/datasets?search={q}&limit={min(max_results, 50)}", timeout=25, retries=1)
+        if j is not None:
+            log(f"  使用站点: {base}")
+            break
+    if not j:
+        log("Hugging Face: 官方站与镜像均不可达，已跳过", "WARN")
+        return []
+    out = []
+    for it in (j if isinstance(j, list) else [])[:max_results]:
+        ds_id = it.get("id", "")
+        if not ds_id:
+            continue
+        files = []
+        if CONFIG.get("download_data_files"):
+            files.append({"name": safe_filename(ds_id.replace("/", "_")) + ".parquet",
+                          "url": f"https://huggingface.co/api/datasets/{ds_id}/parquet", "size": 0})
+        out.append(mk_ds("HuggingFace", ds_id, authors=it.get("author", ""),
+                         abstract="标签：" + ", ".join((it.get("tags") or [])[:12]),
+                         files=files, url=f"https://huggingface.co/datasets/{ds_id}"))
+    log(f"Hugging Face: 获取 {len(out)} 条")
+    return out
+
+
+WB_CORE = ["SH.STA.SUIC.P5", "SH.UHC.SRVS.CV.XD", "SH.XPD.CHEX.GD.ZS",
+           "SH.MED.PHYS.ZS", "SH.STA.MMRT", "SH.DYN.MORT", "SH.PRV.SMOK.FE"]
+
+
+def crawl_worldbank(topic, max_results):
+    """世界银行：卫生主题指标库（关键词匹配，匹配不到时返回核心健康指标）"""
+    log(f"World Bank: 检索 '{topic}' ...")
+    j = http_json("https://api.worldbank.org/v2/topic/8/indicator?format=json&per_page=1000", timeout=60)
+    if not j or not isinstance(j, list) or len(j) < 2:
+        return []
+    rows = j[1] or []
+    tl = topic.lower()
+    kws = [tl] + [k for k in ["mental", "depress", "suicid", "health", "mortality", "morbidity"] if k not in tl]
+    matched = [r for r in rows if any(k in (r.get("name", "") or "").lower() for k in kws)]
+    if not matched:
+        matched = [r for r in rows if r.get("id") in WB_CORE]
+    out = []
+    for it in matched[:max_results]:
+        code = it.get("id", "")
+        files = []
+        if CONFIG.get("download_data_files") and code:
+            files.append({"name": f"{code}.csv",
+                          "url": f"https://api.worldbank.org/v2/country/all/indicator/{code}?format=csv&per_page=20000",
+                          "size": 0})
+        out.append(mk_ds("World Bank", it.get("name", ""), authors="World Bank",
+                         abstract=(it.get("sourceNote") or "")[:500], files=files,
+                         url=f"https://data.worldbank.org/indicator/{code}"))
+    log(f"World Bank: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_github(topic, max_results):
+    """GitHub 相关数据仓库"""
+    log(f"GitHub: 检索 '{topic}' ...")
+    q = urllib.parse.quote(f"{topic} dataset")
+    url = f"https://api.github.com/search/repositories?q={q}&sort=stars&order=desc&per_page={min(max_results, 50)}"
+    j = http_json(url, headers={"Accept": "application/vnd.github+json"}, timeout=40)
+    if not j:
+        return []
+    if j.get("message"):
+        log(f"GitHub: {j.get('message')}", "WARN")
+        return []
+    out = []
+    for it in (j.get("items") or [])[:max_results]:
+        yr = None
+        if it.get("created_at"):
+            try:
+                yr = int(str(it["created_at"])[:4])
+            except Exception:
+                pass
+        if not year_ok(yr):
+            continue
+        files = []
+        if CONFIG.get("download_data_files") and it.get("html_url"):
+            files.append({"name": f"{it.get('name', 'repo')}.zip",
+                          "url": it.get("html_url", "") + "/archive/refs/heads/" + (it.get("default_branch") or "main") + ".zip",
+                          "size": 0})
+        out.append(mk_ds("GitHub", it.get("full_name", ""), authors=(it.get("owner") or {}).get("login", ""),
+                         year=yr, abstract=it.get("description", ""), files=files,
+                         url=it.get("html_url", "")))
+    log(f"GitHub: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_datacite(topic, max_results):
+    """DataCite 全库 DOI 数据集检索"""
+    log(f"DataCite: 检索 '{topic}' ...")
+    url = ("https://api.datacite.org/dois?query=" + urllib.parse.quote(topic) +
+           f"&resource-type-id=dataset&page[size]={min(max_results, 100)}")
+    j = http_json(url, headers={"Accept": "application/vnd.api+json"}, timeout=60)
+    if not j:
+        return []
+    out = []
+    for d in (j.get("data") or [])[:max_results]:
+        a = d.get("attributes") or {}
+        yr = a.get("publicationYear")
+        if not yr:
+            m = re.search(r"(19|20)\d{2}", str(a.get("published") or a.get("created") or ""))
+            yr = int(m.group(0)) if m else None
+        if not year_ok(yr):
+            continue
+        titles = a.get("titles") or []
+        descs = a.get("descriptions") or []
+        doi = a.get("doi", "")
+        out.append(mk_ds("DataCite", titles[0].get("title", "") if titles else "", doi=doi,
+                         authors=", ".join([c.get("name", "") for c in (a.get("creators") or [])[:5]]),
+                         year=yr, abstract=descs[0].get("description", "") if descs else "",
+                         url=a.get("url") or f"https://doi.org/{doi}"))
+    log(f"DataCite: 获取 {len(out)} 条")
+    return out
+
+
 def crawl_kaggle(topic, max_results, creds):
-    """Kaggle 数据集检索（需 API Key）"""
+    """Kaggle（需 API Key）"""
     if not (creds and creds.get("username") and creds.get("key")):
         log("Kaggle: 未配置 API Key，跳过", "WARN")
         return []
@@ -17608,792 +18301,278 @@ def crawl_kaggle(topic, max_results, creds):
     try:
         import kaggle
         kaggle.api.authenticate()
-        results = kaggle.api.dataset_list(search=topic, max_size=max_results)
+        results = kaggle.api.dataset_list(search=topic)
         out = []
         for ds in results[:max_results]:
-            ref = getattr(ds,"ref","")
-            # Kaggle 文件需要用 API 下载，这里标记延迟下载
+            ref = getattr(ds, "ref", "")
             files = []
             if CONFIG.get("download_data_files") and ref:
-                files.append({"name": f"{ref.replace('/','_')}.zip", "url": f"kaggle://{ref}", "size": 0, "kaggle_ref": ref})
-            out.append({
-                "type": "dataset", "source": "Kaggle",
-                "title": ds.title, "doi": "",
-                "authors": getattr(ds,"ownerName",""),
-                "year": None,
-                "abstract": getattr(ds,"subtitle","") or "",
-                "file_count": 1 if files else 0,
-                "files": files,
-                "url": f"https://www.kaggle.com/{ref}",
-            })
+                files.append({"name": f"{ref.replace('/', '_')}.zip", "url": f"kaggle://{ref}", "size": 0, "kaggle_ref": ref})
+            out.append(mk_ds("Kaggle", getattr(ds, "title", ref), authors=getattr(ds, "ownerName", ""),
+                             abstract=getattr(ds, "subtitle", "") or "", files=files,
+                             url=f"https://www.kaggle.com/{ref}"))
         log(f"Kaggle: 获取 {len(out)} 条")
         return out
     except Exception as e:
-        log(f"Kaggle: 爬取失败 - {e}", "WARN")
+        log(f"Kaggle: 爬取失败 - {type(e).__name__}（需 pip install kaggle 并配置 ~/.kaggle/kaggle.json）", "WARN")
         return []
 
-def crawl_who(topic, max_results):
-    """WHO 文献检索（开放 API）"""
-    log(f"WHO: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://search.bvsalud.org/iAHxx/portal/?q={q}&lang=en&count={max_results}&sort=relevance&format=json"
-    # WHO Iris API
-    who_url = f"https://ghoapi.azureedge.net/api/Indicator?$filter=contains(IndicatorName,'{q}')"
-    r = http_get(who_url)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in (j.get("value") or [])[:max_results]:
-                code = it.get("IndicatorCode","")
-                # WHO GHO 数据可直接下载为 CSV
-                files = []
-                if CONFIG.get("download_data_files") and code:
-                    files.append({
-                        "name": f"{code}.csv",
-                        "url": f"https://ghoapi.azureedge.net/api/{code}?$format=csv",
-                        "size": 0,
-                    })
-                out.append({
-                    "type": "dataset", "source": "WHO",
-                    "title": it.get("IndicatorName",""),
-                    "doi": "", "authors": "WHO",
-                    "year": None, "abstract": code,
-                    "file_count": len(files),
-                    "files": files,
-                    "url": "https://www.who.int/data/gho",
-                })
-        except: pass
-    log(f"WHO: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-def crawl_google_scholar(topic, max_results):
-    """Google Scholar 检索（无官方 API，需解析）"""
-    log(f"Google Scholar: 检索 '{topic}' ...")
-    try:
-        import requests
-        from bs4 import BeautifulSoup
-    except ImportError:
-        log("Google Scholar: 需要 requests 和 beautifulsoup4", "WARN")
-        return []
-    try:
-        url = f"https://scholar.google.com/scholar?q={urllib.parse.quote(topic)}&num={max_results}&as_sdt=0,5"
-        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
-        r = requests.get(url, headers=headers, timeout=20)
-        if r.status_code != 200:
-            log(f"Google Scholar: HTTP {r.status_code} (可能被限流)", "WARN")
-            return []
-        soup = BeautifulSoup(r.text, "html.parser")
-        out = []
-        for item in soup.select("div.gs_r")[:max_results]:
-            title_tag = item.select_one("h3.gs_rt a")
-            title = title_tag.get_text(strip=True) if title_tag else item.select_one("h3.gs_rt").get_text(strip=True) if item.select_one("h3.gs_rt") else ""
-            link = title_tag.get("href","") if title_tag else ""
-            meta = item.select_one("div.gs_a").get_text(strip=True) if item.select_one("div.gs_a") else ""
-            year = None
-            year_m = re.search(r"(19|20)\d{2}", meta)
-            if year_m: year = int(year_m.group(0))
-            if CONFIG["year_min"] and year and year < CONFIG["year_min"]: continue
-            abstract = item.select_one("div.gs_rs").get_text(strip=True)[:500] if item.select_one("div.gs_rs") else ""
-            out.append({
-                "type": "literature", "source": "Google Scholar",
-                "title": re.sub(r"\[.*?\]","",title).strip(),
-                "doi": "", "pmid": "",
-                "authors": meta.split("-")[0].strip()[:100],
-                "journal": meta.split("-")[-1].strip()[:80] if "-" in meta else "",
-                "year": year, "abstract": abstract,
-                "url": link,
-            })
-        log(f"Google Scholar: 获取 {len(out)} 条")
-        return out
-    except Exception as e:
-        log(f"Google Scholar: 爬取失败 - {e}", "WARN")
-        return []
-
-def crawl_openaire(topic, max_results):
-    """OpenAIRE 数据集 + 文献检索（开放 API）"""
-    log(f"OpenAIRE: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://api.openaire.eu/search/publications?keywords={q}&size={max_results}&format=json"
-    r = http_get(url)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            results = j.get("response",{}).get("results",{}).get("result",[])
-            if not isinstance(results, list): results = [results] if results else []
-            for it in results[:max_results]:
-                md = it.get("metadata",{}).get("oaf:entity",{}).get("oaf:result",{})
-                title = md.get("title",{}).get("$","") if isinstance(md.get("title"),dict) else str(md.get("title",""))
-                year = md.get("dateofacceptance",{}).get("$","")[:4] if isinstance(md.get("dateofacceptance"),dict) else ""
-                year = int(year) if year.isdigit() else None
-                if CONFIG["year_min"] and year and year < CONFIG["year_min"]: continue
-                out.append({
-                    "type": "literature", "source": "OpenAIRE",
-                    "title": title, "doi": md.get("pid",{}).get("$","") if isinstance(md.get("pid"),dict) else "",
-                    "authors": "", "journal": "",
-                    "year": year, "abstract": "",
-                    "url": md.get("children",{}).get("instance",[{}])[0].get("webresource",{}).get("url","") if isinstance(md.get("children",{}).get("instance"),list) else "",
-                })
-        except: pass
-    log(f"OpenAIRE: 获取 {len(out)} 条")
-    return out
-
-# ============================================================
-# 新增数据源 — 数据集
-# ============================================================
-
-def crawl_dryad(topic, max_results):
-    """Dryad 开放数据仓库（开放 API）"""
-    log(f"Dryad: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://datadryad.org/api/v2/search?q={q}&page=1&per_page={max_results}"
-    r = http_get(url)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in (j.get("_embedded") or {}).get("stash:datasets", [])[:max_results]:
-                title = it.get("title","")
-                doi = it.get("identifier","").replace("doi:","")
-                yr = None
-                if it.get("publicationDate"):
-                    try: yr = int(it["publicationDate"][:4])
-                    except: pass
-                if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                # 获取文件列表
-                files = []
-                if CONFIG.get("download_data_files"):
-                    files_url = f"https://datadryad.org/api/v2/datasets/{urllib.parse.quote(doi)}/files" if doi else ""
-                    fr = http_get(files_url) if files_url else None
-                    if fr:
-                        try:
-                            fj = json.loads(fr)
-                            for f in (fj.get("_embedded") or {}).get("items", [])[:10]:
-                                furl = f.get("_links",{}).get("content",{}).get("href","")
-                                if furl:
-                                    files.append({"name": f.get("filename","file"), "url": furl, "size": f.get("size",0)})
-                        except: pass
-                    time.sleep(RATE_DELAY)
-                out.append({
-                    "type": "dataset", "source": "Dryad",
-                    "title": title, "doi": doi,
-                    "authors": ", ".join([a.get("name","") for a in (it.get("authors") or [])[:5]]),
-                    "year": yr,
-                    "abstract": (it.get("abstract") or "")[:500],
-                    "file_count": len(files), "files": files,
-                    "url": it.get("_links",{}).get("self",{}).get("href",""),
-                })
-        except: pass
-    log(f"Dryad: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-def crawl_figshare(topic, max_results):
-    """Figshare 研究数据（开放 API）"""
-    log(f"Figshare: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://api.figshare.com/v2/articles?search_for={q}&item_type=dataset&page_size={max_results}&order=relevance"
-    r = http_get(url, headers={"Accept": "application/json"})
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in j[:max_results]:
-                yr = None
-                if it.get("published_date"):
-                    try: yr = int(it["published_date"][:4])
-                    except: pass
-                if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                # 获取文件
-                files = []
-                if CONFIG.get("download_data_files"):
-                    detail = http_get(it.get("url",""))
-                    if detail:
-                        try:
-                            dj = json.loads(detail)
-                            for f in (dj.get("files") or [])[:10]:
-                                furl = f.get("download_url","")
-                                if furl:
-                                    files.append({"name": f.get("name","file"), "url": furl, "size": f.get("size",0)})
-                        except: pass
-                    time.sleep(RATE_DELAY)
-                out.append({
-                    "type": "dataset", "source": "Figshare",
-                    "title": it.get("title",""),
-                    "doi": it.get("doi",""),
-                    "authors": ", ".join([a.get("full_name","") for a in (it.get("authors") or [])[:5]]),
-                    "year": yr,
-                    "abstract": (it.get("description") or "")[:500],
-                    "file_count": len(files), "files": files,
-                    "url": it.get("figshare_url",""),
-                })
-        except: pass
-    log(f"Figshare: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-def crawl_osf(topic, max_results):
-    """Open Science Framework 数据（开放 API）"""
-    log(f"OSF: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://api.osf.io/v2/nodes/?filter[title]={q}&page[size]={max_results}"
-    r = http_get(url)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in (j.get("data") or [])[:max_results]:
-                attr = it.get("attributes",{})
-                yr = None
-                if attr.get("date_created"):
-                    try: yr = int(attr["date_created"][:4])
-                    except: pass
-                if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                files = []
-                if CONFIG.get("download_data_files"):
-                    # OSF 文件需要遍历 files 链接，这里只标记首页
-                    files_link = (it.get("relationships",{}).get("files",{}).get("links",{}).get("related",{}).get("href",""))
-                    if files_link:
-                        fr = http_get(files_link)
-                        if fr:
-                            try:
-                                fj = json.loads(fr)
-                                for f in (fj.get("data") or [])[:10]:
-                                    fn = f.get("attributes",{}).get("name","")
-                                    furl = f.get("links",{}).get("download","")
-                                    if furl:
-                                        files.append({"name": fn, "url": furl, "size": f.get("attributes",{}).get("size",0)})
-                            except: pass
-                        time.sleep(RATE_DELAY)
-                out.append({
-                    "type": "dataset", "source": "OSF",
-                    "title": attr.get("title",""),
-                    "doi": it.get("links",{}).get("doi",""),
-                    "authors": "",
-                    "year": yr,
-                    "abstract": (attr.get("description") or "")[:500],
-                    "file_count": len(files), "files": files,
-                    "url": attr.get("osf_url",""),
-                })
-        except: pass
-    log(f"OSF: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-def crawl_dataone(topic, max_results):
-    """DataONE 联邦数据检索（开放 API）"""
-    log(f"DataONE: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://cn.dataone.org/cn/v2/query/solr/?q={q}&rows={max_results}&fl=id,title,author,dateUploaded,doi,resourceUrl,formatType&wt=json"
-    r = http_get(url)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in (j.get("response") or {}).get("docs", [])[:max_results]:
-                yr = None
-                if it.get("dateUploaded"):
-                    try: yr = int(it["dateUploaded"][:4])
-                    except: pass
-                if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                pid = it.get("id","")
-                files = []
-                if CONFIG.get("download_data_files") and pid:
-                    files.append({"name": pid[:60], "url": f"https://cn.dataone.org/cn/v2/object/{urllib.parse.quote(pid, safe='')}", "size": 0})
-                out.append({
-                    "type": "dataset", "source": "DataONE",
-                    "title": it.get("title",""),
-                    "doi": it.get("doi",""),
-                    "authors": it.get("author","")[:200],
-                    "year": yr,
-                    "abstract": "",
-                    "file_count": len(files), "files": files,
-                    "url": it.get("resourceUrl","") or f"https://search.dataone.org/view/{pid}",
-                })
-        except: pass
-    log(f"DataONE: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-def crawl_huggingface(topic, max_results):
-    """Hugging Face 数据集（开放 API）"""
-    log(f"Hugging Face: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://huggingface.co/api/datasets?search={q}&limit={max_results}"
-    r = http_get(url, timeout=60)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in j[:max_results]:
-                ds_id = it.get("id","")
-                files = []
-                if CONFIG.get("download_data_files") and ds_id:
-                    # HuggingFace 数据集可通过 API 下载 parquet
-                    files.append({"name": f"{ds_id.replace('/','_')}.parquet",
-                                  "url": f"https://huggingface.co/api/datasets/{ds_id}/parquet",
-                                  "size": 0})
-                out.append({
-                    "type": "dataset", "source": "HuggingFace",
-                    "title": ds_id,
-                    "doi": "",
-                    "authors": (it.get("author") or ""),
-                    "year": None,
-                    "abstract": " ".join(it.get("tags",[])[:10]),
-                    "file_count": len(files), "files": files,
-                    "url": f"https://huggingface.co/datasets/{ds_id}",
-                })
-        except: pass
-    log(f"Hugging Face: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-def crawl_worldbank(topic, max_results):
-    """World Bank 数据（开放 API）"""
-    log(f"World Bank: 检索 '{topic}' ...")
-    # 获取所有指标，本地过滤匹配主题
-    url = "https://api.worldbank.org/v2/indicator?format=json&per_page=20000"
-    r = http_get(url)
-    out = []
-    topic_lower = topic.lower()
-    if r:
-        try:
-            j = json.loads(r)
-            if isinstance(j, list) and len(j) > 1:
-                matched = [it for it in j[1]
-                           if topic_lower in (it.get("name","") or "").lower()
-                           or topic_lower in (it.get("sourceNote","") or "").lower()]
-                for it in matched[:max_results]:
-                    name = it.get("name","")
-                    code = it.get("id","")
-                    files = []
-                    if CONFIG.get("download_data_files") and code:
-                        files.append({"name": f"{code}.csv",
-                                      "url": f"https://api.worldbank.org/v2/country/all/indicator/{code}?format=csv",
-                                      "size": 0})
-                    out.append({
-                        "type": "dataset", "source": "World Bank",
-                        "title": name,
-                        "doi": "", "authors": "World Bank",
-                        "year": None,
-                        "abstract": (it.get("sourceNote","") or "")[:500],
-                        "file_count": len(files), "files": files,
-                        "url": f"https://data.worldbank.org/indicator/{code}",
-                    })
-        except: pass
-    log(f"World Bank: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-def crawl_github(topic, max_results):
-    """GitHub 数据相关仓库（开放 API）"""
-    log(f"GitHub: 检索 '{topic}' ...")
-    q = urllib.parse.quote(f"{topic} data in:name,description,readme")
-    url = f"https://api.github.com/search/repositories?q={q}&sort=stars&order=desc&per_page={max_results}"
-    r = http_get(url, headers={"Accept": "application/vnd.github.v3+json"})
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in (j.get("items") or [])[:max_results]:
-                yr = None
-                if it.get("created_at"):
-                    try: yr = int(it["created_at"][:4])
-                    except: pass
-                if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                files = []
-                if CONFIG.get("download_data_files"):
-                    files.append({"name": f"{it.get('name','repo')}.zip",
-                                  "url": it.get("archive_url","").replace("{archive_format}","zipball").replace("{/ref}","/main"),
-                                  "size": 0})
-                out.append({
-                    "type": "dataset", "source": "GitHub",
-                    "title": it.get("full_name",""),
-                    "doi": "",
-                    "authors": it.get("owner",{}).get("login",""),
-                    "year": yr,
-                    "abstract": (it.get("description") or "")[:500],
-                    "file_count": len(files), "files": files,
-                    "url": it.get("html_url",""),
-                })
-        except: pass
-    log(f"GitHub: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-def crawl_datacite(topic, max_results):
-    """DataCite DOI 数据集检索（开放 API）"""
-    log(f"DataCite: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://api.datacite.org/dois?query={q}&resource-type-id=dataset&page[size]={max_results}"
-    r = http_get(url)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in (j.get("data") or [])[:max_results]:
-                attr = it.get("attributes",{})
-                yr = None
-                if attr.get("published"):
-                    try: yr = int(str(attr["published"])[:4])
-                    except: pass
-                if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                doi = attr.get("doi","")
-                files = []
-                if CONFIG.get("download_data_files") and doi:
-                    files.append({"name": doi.replace("/","_"),
-                                  "url": f"https://doi.org/{doi}", "size": 0})
-                out.append({
-                    "type": "dataset", "source": "DataCite",
-                    "title": attr.get("titles",[{}])[0].get("title","") if attr.get("titles") else "",
-                    "doi": doi,
-                    "authors": ", ".join([c.get("name","") for c in (attr.get("creators") or [])[:5]]),
-                    "year": yr,
-                    "abstract": (attr.get("descriptions",[{}])[0].get("description","") if attr.get("descriptions") else "")[:500],
-                    "file_count": len(files), "files": files,
-                    "url": attr.get("url",""),
-                })
-        except: pass
-    log(f"DataCite: 获取 {len(out)} 条 (含文件链接)")
-    return out
-
-# ============================================================
-# 新增数据源 — 文献
-# ============================================================
-
-def crawl_europepmc(topic, max_results):
-    """Europe PMC 文献检索（含 PubMed Central，开放 API）"""
-    log(f"Europe PMC: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    url = f"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query={q}&format=json&pageSize={max_results}&resultType=core"
-    r = http_get(url)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in (j.get("resultList",{}).get("result",[]) or [])[:max_results]:
-                yr = int(it["pubYear"]) if it.get("pubYear","").isdigit() else None
-                if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                out.append({
-                    "type": "literature", "source": "Europe PMC",
-                    "title": it.get("title",""),
-                    "doi": it.get("doi",""),
-                    "pmid": it.get("pmid",""),
-                    "authors": (it.get("authorString","") or "")[:200],
-                    "journal": it.get("journalTitle",""),
-                    "year": yr,
-                    "abstract": (it.get("abstractText","") or "")[:500],
-                    "url": f"https://europepmc.org/article/{it.get('source','')}/{it.get('id','')}",
-                })
-        except: pass
-    log(f"Europe PMC: 获取 {len(out)} 条")
-    return out
-
-def crawl_biorxiv(topic, max_results):
-    """bioRxiv/medRxiv 预印本（开放 API）"""
-    log(f"bioRxiv: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
-    # medRxiv 更偏医学/心理健康
-    url = f"https://api.biorxiv.org/details/medrxiv/2025-01-01/2026-12-31/{max_results}?query={q}"
-    r = http_get(url)
-    out = []
-    if r:
-        try:
-            j = json.loads(r)
-            for it in (j.get("collection") or [])[:max_results]:
-                yr = int(it["date"][:4]) if it.get("date","")[:4].isdigit() else None
-                if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                out.append({
-                    "type": "literature", "source": "medRxiv",
-                    "title": it.get("title",""),
-                    "doi": it.get("doi",""),
-                    "pmid": "",
-                    "authors": (it.get("authors","") or "")[:200],
-                    "journal": "medRxiv preprint",
-                    "year": yr,
-                    "abstract": (it.get("abstract","") or "")[:500],
-                    "url": f"https://doi.org/{it.get('doi','')}",
-                })
-        except: pass
-    log(f"bioRxiv/medRxiv: 获取 {len(out)} 条")
-    return out
 
 # ============================================================
 # 社交媒体数据源
 # ============================================================
 
-_BILI_COOKIE_JAR = None
+_BILI = {}
 
-def _get_bilibili_opener():
-    """获取带 cookie 的 B 站 opener（先访问首页拿 buvid）"""
-    global _BILI_COOKIE_JAR
+
+def _bili_opener():
+    """带 buvid 指纹 cookie 的 B 站 opener（缺少 buvid 会被风控 412）"""
+    if _BILI.get("opener"):
+        return _BILI["opener"]
     import http.cookiejar
-    if _BILI_COOKIE_JAR is None:
-        cj = http.cookiejar.CookieJar()
-        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-        hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
-        try:
-            opener.open(urllib.request.Request("https://www.bilibili.com/", headers=hdr), timeout=15)
-        except: pass
-        _BILI_COOKIE_JAR = (cj, opener, hdr)
-    return _BILI_COOKIE_JAR
+    cj = http.cookiejar.CookieJar()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    try:
+        with op.open(urllib.request.Request("https://www.bilibili.com/", headers={"User-Agent": UA}), timeout=20) as r:
+            r.read()
+    except Exception:
+        pass
+    try:
+        with op.open(urllib.request.Request("https://api.bilibili.com/x/frontend/finger/spi",
+                                            headers={"User-Agent": UA}), timeout=15) as r:
+            j = json.loads(r.read().decode("utf-8", "replace"))
+            d = j.get("data") or {}
+            for name, val in (("buvid3", d.get("b_3")), ("buvid4", d.get("b_4"))):
+                if val:
+                    ck = http.cookiejar.Cookie(0, name, val, None, False, ".bilibili.com", True, False,
+                                               "/", True, False, None, True, None, None, {})
+                    cj.set_cookie(ck)
+    except Exception:
+        pass
+    _BILI["opener"] = op
+    return op
+
 
 def crawl_bilibili(topic, max_results):
-    """B站视频搜索（免登录，开放 API）"""
+    """B站视频搜索（免登录，需 buvid cookie）"""
     log(f"B站: 检索 '{topic}' ...")
-    cj, opener, hdr = _get_bilibili_opener()
-    q = urllib.parse.quote(topic)
+    op = _bili_opener()
     out = []
-    page = 1
-    while len(out) < max_results and page <= 5:
-        url = f"https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword={q}&page={page}"
+    for page in range(1, 6):
+        if len(out) >= max_results:
+            break
+        url = ("https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=" +
+               urllib.parse.quote(topic) + f"&page={page}&page_size=20")
         try:
-            req = urllib.request.Request(url, headers={**hdr, "Referer": "https://search.bilibili.com/"})
-            with opener.open(req, timeout=20) as resp:
-                j = json.loads(resp.read().decode("utf-8", "replace"))
-                results = (j.get("data") or {}).get("result", []) or []
-                for it in results:
-                    if len(out) >= max_results: break
-                    ts = it.get("pubdate")
+            req = urllib.request.Request(url, headers={"User-Agent": UA,
+                                                       "Referer": "https://search.bilibili.com/all?keyword=" + urllib.parse.quote(topic)})
+            with op.open(req, timeout=20) as r:
+                j = json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as e:
+            log(f"  B站第 {page} 页失败: {type(e).__name__}", "WARN")
+            break
+        if j.get("code") not in (0, None):
+            log(f"  B站返回 code={j.get('code')} {str(j.get('message'))[:40]}", "WARN")
+            break
+        res = ((j.get("data") or {}).get("result")) or []
+        if not res:
+            break
+        for it in res:
+            if len(out) >= max_results:
+                break
+            ts = it.get("pubdate") or 0
+            yr = None
+            if ts:
+                try:
+                    yr = datetime.fromtimestamp(int(ts)).year
+                except Exception:
                     yr = None
-                    if ts:
-                        try: yr = int(__import__("datetime").datetime.fromtimestamp(ts).year)
-                        except: pass
-                    if CONFIG["year_min"] and yr and yr < CONFIG["year_min"]: continue
-                    # 清理 HTML 标签
-                    title = re.sub(r"<[^>]+>", "", it.get("title",""))
-                    desc = re.sub(r"<[^>]+>", "", it.get("description",""))[:300]
-                    out.append({
-                        "type": "social", "source": "Bilibili",
-                        "title": title,
-                        "authors": it.get("author",""),
-                        "year": yr,
-                        "abstract": desc,
+            if not year_ok(yr):
+                continue
+            out.append({"type": "social", "source": "Bilibili",
+                        "title": strip_html(it.get("title", ""))[:120],
+                        "authors": it.get("author", ""), "year": yr,
+                        "abstract": strip_html(it.get("description", ""))[:300],
                         "doi": "", "pmid": "",
-                        "url": it.get("arcurl",""),
-                        "stats": f"播放:{it.get('play',0)} 弹幕:{it.get('video_review',0)} 收藏:{it.get('favorites',0)}",
-                    })
-        except: break
-        page += 1
+                        "url": it.get("arcurl", ""),
+                        "stats": f"播放:{it.get('play', 0)} 弹幕:{it.get('video_review', 0)} 收藏:{it.get('favorites', 0)}"})
         time.sleep(RATE_DELAY)
     log(f"B站: 获取 {len(out)} 条")
     return out
 
+
 def get_weibo_sub_auto():
-    """用 Playwright 自动打开浏览器，用户扫码登录后自动提取 SUB cookie。
-    返回 SUB 字符串，失败返回空串。"""
+    """用 Playwright 打开浏览器，扫码登录后提取 SUB cookie"""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        log("微博自动登录需要 playwright，安装命令: pip install playwright && playwright install chromium", "WARN")
+        log("微博自动登录需 playwright：pip install playwright && playwright install chromium", "WARN")
         return ""
     log("微博: 正在打开浏览器，请在弹出的窗口中扫码登录 ...")
     sub = ""
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=False)
-            ctx = browser.new_context(
-                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                viewport={"width": 1280, "height": 800},
-            )
+            ctx = browser.new_context(user_agent=UA, viewport={"width": 1280, "height": 800})
             page = ctx.new_page()
             page.goto("https://weibo.com/login.php", wait_until="domcontentloaded", timeout=60000)
-            log("微博: 浏览器已打开，请用微博 APP 扫描二维码登录（等待最多 120 秒）...")
-            # 轮询 cookie，最多等 120 秒
             for _ in range(240):
-                cookies = ctx.cookies()
-                for c in cookies:
+                for c in ctx.cookies():
                     if c["name"] == "SUB" and c["value"]:
                         sub = c["value"]
                         break
                 if sub:
                     break
                 time.sleep(0.5)
-            if sub:
-                log(f"微博: 自动获取 SUB cookie 成功（长度 {len(sub)}）")
-            else:
-                log("微博: 超时未检测到登录，自动获取失败", "WARN")
+            log(f"微博: {'已获取 SUB cookie' if sub else '超时未检测到登录'}", "INFO" if sub else "WARN")
             browser.close()
     except Exception as e:
-        log(f"微博自动登录异常: {e}", "WARN")
+        log(f"微博自动登录异常: {type(e).__name__}", "WARN")
     return sub
 
+
 def crawl_weibo(topic, max_results):
-    """微博搜索（需 SUB cookie，可自动获取或手动配置）"""
+    """微博搜索（需 SUB cookie）"""
     log(f"微博: 检索 '{topic}' ...")
-    sub_cookie = (CONFIG.get("credentials") or {}).get("weibo",{}).get("sub","")
-    auto_login = (CONFIG.get("credentials") or {}).get("weibo",{}).get("auto_login", False)
-    if not sub_cookie:
-        if auto_login:
-            sub_cookie = get_weibo_sub_auto()
-            if sub_cookie:
-                # 保存到 CONFIG 供后续使用
-                CONFIG["credentials"]["weibo"]["sub"] = sub_cookie
-        if not sub_cookie:
-            log("微博: 未配置 SUB cookie，跳过。可勾选「自动登录」或手动填入 SUB", "WARN")
-            return []
-    q = urllib.parse.quote(topic)
+    c = (CONFIG.get("credentials") or {}).get("weibo", {})
+    sub = c.get("sub", "")
+    if not sub and c.get("auto_login"):
+        sub = get_weibo_sub_auto()
+        if sub:
+            CONFIG["credentials"]["weibo"]["sub"] = sub
+    if not sub:
+        log("微博: 未配置 SUB cookie，跳过", "WARN")
+        return []
     out = []
-    hdr = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Cookie": f"SUB={sub_cookie}",
-        "Referer": "https://s.weibo.com/",
-    }
+    hdr = {"User-Agent": UA, "Cookie": f"SUB={sub}", "Referer": "https://s.weibo.com/weibo?q=" + urllib.parse.quote(topic)}
     for page in range(1, 6):
-        if len(out) >= max_results: break
-        url = f"https://s.weibo.com/weibo?q={q}&typeall=1&page={page}"
-        try:
-            req = urllib.request.Request(url, headers=hdr)
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                html = resp.read().decode("utf-8", "replace")
-            # 解析微博卡片
-            cards = re.findall(r'<div class="card-wrap"[^>]*>(.*?)</div>\s*</div>\s*</div>', html, re.DOTALL)
-            if not cards:
-                # 备用：提取昵称 + 文本
-                names = re.findall(r'<a class="name"[^>]*>([^<]+)</a>', html)
-                texts = re.findall(r'<p class="txt"[^>]*>(.*?)</p>', html, re.DOTALL)
-                for i in range(min(len(names), len(texts))):
-                    if len(out) >= max_results: break
-                    txt = re.sub(r"<[^>]+>", "", texts[i]).strip()[:300]
-                    if not txt: continue
-                    out.append({
-                        "type": "social", "source": "Weibo",
-                        "title": txt[:80],
-                        "authors": names[i],
-                        "year": None,
-                        "abstract": txt,
-                        "doi": "", "pmid": "",
-                        "url": "",
-                        "stats": "",
-                    })
-            else:
-                for card in cards:
-                    if len(out) >= max_results: break
-                    name_m = re.search(r'<a class="name"[^>]*>([^<]+)</a>', card)
-                    txt_m = re.search(r'<p class="txt"[^>]*>(.*?)</p>', card, re.DOTALL)
-                    if not txt_m: continue
-                    txt = re.sub(r"<[^>]+>", "", txt_m.group(1)).strip()[:300]
-                    if not txt: continue
-                    out.append({
-                        "type": "social", "source": "Weibo",
-                        "title": txt[:80],
-                        "authors": name_m.group(1) if name_m else "",
-                        "year": None,
-                        "abstract": txt,
-                        "doi": "", "pmid": "",
-                        "url": "",
-                        "stats": "",
-                    })
-        except Exception as e:
-            log(f"微博第{page}页异常: {e}", "WARN")
+        if len(out) >= max_results:
             break
+        html = http_get(f"https://s.weibo.com/weibo?q={urllib.parse.quote(topic)}&page={page}", headers=hdr, timeout=25)
+        if not html:
+            break
+        cards = re.split(r'<div class="card-wrap"', html)[1:]
+        for card in cards:
+            if len(out) >= max_results:
+                break
+            nm = re.search(r'<a class="name"[^>]*>([^<]+)</a>', card)
+            tx = re.search(r'<p class="txt"[^>]*>([\s\S]*?)</p>', card)
+            if not tx:
+                continue
+            txt = strip_html(tx.group(1))[:300]
+            if not txt:
+                continue
+            out.append({"type": "social", "source": "Weibo", "title": txt[:80],
+                        "authors": strip_html(nm.group(1)) if nm else "", "year": None,
+                        "abstract": txt, "doi": "", "pmid": "",
+                        "url": (re.search(r'href="(//weibo\.com/\d+/[^"]+)"', card).group(1) if re.search(r'href="(//weibo\.com/\d+/[^"]+)"', card) else ""),
+                        "stats": ""})
         time.sleep(RATE_DELAY)
     log(f"微博: 获取 {len(out)} 条")
     return out
 
+
 def crawl_douban(topic, max_results):
-    """豆瓣小组/日记搜索（开放，HTML 解析）"""
+    """豆瓣讨论/小组搜索（开放页面，HTML 解析）"""
     log(f"豆瓣: 检索 '{topic}' ...")
-    q = urllib.parse.quote(topic)
+    cands = [topic]
+    if re.search(r"[\u4e00-\u9fff]", topic) and len(topic) > 3:
+        cands += [topic[-3:], topic[-2:]]
+    html, used = None, topic
+    for q in cands:
+        html = http_get("https://www.douban.com/search?cat=1019&q=" + urllib.parse.quote(q),
+                        headers={"Referer": "https://www.douban.com/"}, timeout=25, retries=1)
+        if html and '<div class="result">' in html:
+            used = q
+            break
+        time.sleep(RATE_DELAY)
     out = []
-    hdr = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Referer": "https://www.douban.com/",
-    }
-    url = f"https://www.douban.com/search?cat=1019&q={q}"
-    try:
-        req = urllib.request.Request(url, headers=hdr)
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            html = resp.read().decode("utf-8", "replace")
-        # 解析搜索结果
-        results = re.findall(r'<div class="result">(.*?)</div>\s*</div>\s*</div>', html, re.DOTALL)
-        for r in results[:max_results]:
-            title_m = re.search(r'<a[^>]*class="[^"]*title[^"]*"[^>]*>(.*?)</a>', r, re.DOTALL)
-            if not title_m:
-                title_m = re.search(r'<h3>.*?<a[^>]*>(.*?)</a>', r, re.DOTALL)
-            title = re.sub(r"<[^>]+>", "", title_m.group(1)).strip() if title_m else ""
-            if not title: continue
-            desc_m = re.search(r'<span class="subject-cast">(.*?)</span>', r, re.DOTALL)
-            desc = re.sub(r"<[^>]+>", "", desc_m.group(1)).strip()[:300] if desc_m else ""
-            link_m = re.search(r'href="(https?://[^"]+)"', r)
-            out.append({
-                "type": "social", "source": "Douban",
-                "title": title[:100],
-                "authors": "",
-                "year": None,
-                "abstract": desc,
-                "doi": "", "pmid": "",
-                "url": link_m.group(1) if link_m else "",
-                "stats": "",
-            })
-    except Exception as e:
-        log(f"豆瓣异常: {e}", "WARN")
+    if not html:
+        return []
+    if used != topic:
+        log(f"  改用更宽泛的词 '{used}' 检索")
+    chunks = html.split('<div class="result">')[1:]
+    for c in chunks[:max_results]:
+        tm = re.search(r'<div class="title">\s*<h3>([\s\S]*?)</h3>', c)
+        if not tm:
+            continue
+        title = strip_html(re.sub(r"^\[[^\]]*\]", "", strip_html(tm.group(1)))).strip()
+        if not title:
+            continue
+        info = re.search(r'<div class="info">\s*([\s\S]*?)\s*</div>', c)
+        desc = re.search(r'<p>([\s\S]*?)</p>', c)
+        link = re.search(r'<a[^>]+href="([^"]+)"', c)
+        out.append({"type": "social", "source": "Douban", "title": title[:120],
+                    "authors": strip_html(info.group(1))[:40] if info else "",
+                    "year": None, "abstract": strip_html(desc.group(1))[:300] if desc else "",
+                    "doi": "", "pmid": "",
+                    "url": link.group(1).replace("&amp;", "&") if link else "", "stats": ""})
     log(f"豆瓣: 获取 {len(out)} 条")
     return out
+
 
 # ============================================================
 # LLM 摘要分类
 # ============================================================
 
 def llm_summarize(topic, items):
-    """用 DeepSeek LLM 生成分类摘要"""
     if not CONFIG.get("deepseek_key"):
         log("LLM: 未配置 DeepSeek API Key，跳过摘要生成", "WARN")
         return {"category_summary": {}, "overall": "（未配置 LLM Key，跳过摘要）"}
-    log(f"LLM: 调用 DeepSeek {CONFIG['llm_model']} 生成摘要 ...")
-    # 构建 prompt
-    lit = [i for i in items if i["type"]=="literature"][:50]
-    ds = [i for i in items if i["type"]=="dataset"][:30]
-    soc = [i for i in items if i["type"]=="social"][:40]
+    log(f"LLM: 调用 DeepSeek {CONFIG.get('llm_model', 'deepseek-chat')} 生成摘要 ...")
+    lit = [i for i in items if i["type"] == "literature"][:50]
+    ds = [i for i in items if i["type"] == "dataset"][:30]
+    soc = [i for i in items if i["type"] == "social"][:40]
     prompt = f"主题：{topic}\n\n文献（{len(lit)}条）：\n"
     for i, x in enumerate(lit, 1):
-        prompt += f"{i}. {x['title']} ({x.get('year','')}, {x['source']})\n"
+        prompt += f"{i}. {x['title']} ({x.get('year', '')}, {x['source']})\n"
     prompt += f"\n数据集（{len(ds)}条）：\n"
     for i, x in enumerate(ds, 1):
-        prompt += f"{i}. {x['title']} ({x.get('year','')}, {x['source']})\n"
+        prompt += f"{i}. {x['title']} ({x.get('year', '')}, {x['source']})\n"
     if soc:
         prompt += f"\n社交媒体讨论（{len(soc)}条）：\n"
         for i, x in enumerate(soc, 1):
             prompt += f"{i}. [{x['source']}] {x['title'][:60]}\n"
     prompt += "\n请生成：1) 按主题分类的摘要（每类3-5句话）；2) 整体研究趋势与热点；3) 社交媒体公众讨论的情绪倾向与关注点。用中文回答。"
-
-    body = json.dumps({
-        "model": CONFIG["llm_model"],
-        "messages": [{"role":"user","content":prompt}],
-        "temperature": 0.3, "max_tokens": 4096
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://api.deepseek.com/chat/completions",
-        data=body,
-        headers={"Authorization": f"Bearer {CONFIG['deepseek_key']}",
-                 "Content-Type": "application/json"}
-    )
+    body = json.dumps({"model": CONFIG.get("llm_model", "deepseek-chat"),
+                       "messages": [{"role": "user", "content": prompt}],
+                       "temperature": 0.3, "max_tokens": 4096}).encode("utf-8")
+    req = urllib.request.Request("https://api.deepseek.com/chat/completions", data=body,
+                                 headers={"Authorization": f"Bearer {CONFIG['deepseek_key']}",
+                                          "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=180) as resp:
             j = json.loads(resp.read().decode("utf-8"))
             content = j["choices"][0]["message"]["content"]
             log(f"LLM: 摘要生成完成（{len(content)} 字符）")
             return {"category_summary": {}, "overall": content}
     except Exception as e:
-        log(f"LLM: 调用失败 - {e}", "WARN")
-        return {"category_summary": {}, "overall": f"（LLM 调用失败：{e}）"}
+        log(f"LLM: 调用失败 - {type(e).__name__}", "WARN")
+        return {"category_summary": {}, "overall": f"（LLM 调用失败：{type(e).__name__}）"}
+
 
 # ============================================================
 # 分类逻辑（无 LLM 时的兜底）
 # ============================================================
 
 CATEGORY_KEYWORDS = {
-    "流行病学/患病率": ["prevalence","epidemiolog","incidence","survey","cohort","患病率","流行病学"],
-    "神经科学/脑影像": ["brain","fmri","eeg","mri","neuroimaging","connectome","脑","神经","影像"],
-    "干预/治疗": ["intervention","treatment","therapy","trial","randomized","干预","治疗","试验"],
-    "量表/评估": ["scale","questionnaire","assessment","ces-d","phq","gad","量表","评估","问卷"],
-    "遗传/基因组": ["genetic","genome","gene","polygenic","遗传","基因"],
-    "公共卫生/政策": ["policy","public health","healthcare","service","公共卫生","政策","卫生服务"],
-    "儿童/青少年": ["child","adolescent","youth","student","儿童","青少年","学生"],
-    "老年/认知": ["aging","elderly","dementia","cognitive","老年","认知","痴呆"],
-    "数据资源": ["dataset","database","registry","open data","数据","数据库","注册"],
+    "流行病学/患病率": ["prevalence", "epidemiolog", "incidence", "survey", "cohort", "患病率", "流行病学"],
+    "神经科学/脑影像": ["brain", "fmri", "eeg", "mri", "neuroimaging", "connectome", "脑", "神经", "影像"],
+    "干预/治疗": ["intervention", "treatment", "therapy", "trial", "randomized", "干预", "治疗", "试验"],
+    "量表/评估": ["scale", "questionnaire", "assessment", "ces-d", "phq", "gad", "量表", "评估", "问卷"],
+    "遗传/基因组": ["genetic", "genome", "gene", "polygenic", "遗传", "基因"],
+    "公共卫生/政策": ["policy", "public health", "healthcare", "service", "公共卫生", "政策", "卫生服务"],
+    "儿童/青少年": ["child", "adolescent", "youth", "student", "儿童", "青少年", "学生"],
+    "老年/认知": ["aging", "elderly", "dementia", "cognitive", "老年", "认知", "痴呆"],
+    "数据资源": ["dataset", "database", "registry", "open data", "数据", "数据库", "注册"],
 }
 
+
 def auto_categorize(items):
-    """基于关键词自动分类"""
     cats = {k: [] for k in CATEGORY_KEYWORDS}
     cats["其他"] = []
     for it in items:
-        text = (it.get("title","") + " " + it.get("abstract","") + " " + it.get("journal","")).lower()
+        text = (str(it.get("title", "")) + " " + str(it.get("abstract", "")) + " " + str(it.get("journal", ""))).lower()
         placed = False
         for cat, kws in CATEGORY_KEYWORDS.items():
             if any(k.lower() in text for k in kws):
@@ -18404,6 +18583,7 @@ def auto_categorize(items):
             cats["其他"].append(it)
     return {k: v for k, v in cats.items() if v}
 
+
 # ============================================================
 # 输出模块
 # ============================================================
@@ -18413,36 +18593,37 @@ def save_json(data, path):
         json.dump(data, f, ensure_ascii=False, indent=2)
     log(f"JSON 已保存: {path}")
 
+
 def save_csv(items, path):
     if not items:
         log(f"CSV 跳过（无数据）: {path}")
         return
-    keys = ["type","source","title","authors","journal","year","doi","pmid","abstract","url","file_count","files","stats"]
+    keys = ["type", "source", "title", "authors", "journal", "year", "doi", "pmid",
+            "abstract", "url", "file_count", "files", "stats", "relevance"]
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
         w.writeheader()
         for it in items:
             row = dict(it)
-            # 将文件列表转为可读字符串
             fl = it.get("files") or []
-            row["files"] = "; ".join([f.get("name","") + (f" -> {f['local_path']}" if f.get("local_path") else "") for f in fl]) if fl else ""
+            row["files"] = "; ".join([f.get("name", "") + (f" -> {f['local_path']}" if f.get("local_path") else "") for f in fl]) if fl else ""
             w.writerow(row)
     log(f"CSV 已保存: {path}")
 
-def save_docx(topic, items, categories, llm_result, path):
+
+def save_docx(topic, items, categories, llm_result, path, src_stats):
     try:
         from docx import Document
-        from docx.shared import Pt, RGBColor
     except ImportError:
-        log("Word 输出需要 python-docx，请 pip install python-docx", "WARN")
-        # 降级为 txt
+        log("Word 输出需要 python-docx，请 pip install python-docx（本次降级为 txt）", "WARN")
         path = path.replace(".docx", ".txt")
         with open(path, "w", encoding="utf-8") as f:
-            f.write(f"主题: {topic}\n文献: {len([i for i in items if i['type']=='literature'])} 条\n数据集: {len([i for i in items if i['type']=='dataset'])} 条\n\n")
+            f.write(f"主题: {topic}\n文献: {len([i for i in items if i['type'] == 'literature'])} 条\n"
+                    f"数据集: {len([i for i in items if i['type'] == 'dataset'])} 条\n\n")
             for cat, lst in categories.items():
                 f.write(f"\n=== {cat} ({len(lst)}条) ===\n")
                 for it in lst:
-                    f.write(f"- {it['title']} ({it.get('year','')}, {it['source']})\n")
+                    f.write(f"- {it['title']} ({it.get('year', '')}, {it['source']})\n")
             if llm_result.get("overall"):
                 f.write(f"\n=== LLM 摘要 ===\n{llm_result['overall']}\n")
         log(f"TXT 已保存: {path}")
@@ -18450,9 +18631,21 @@ def save_docx(topic, items, categories, llm_result, path):
     doc = Document()
     doc.add_heading(f"主题研究数据报告：{topic}", level=0)
     doc.add_paragraph(f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M')}")
-    lit = [i for i in items if i["type"]=="literature"]
-    ds = [i for i in items if i["type"]=="dataset"]
-    doc.add_paragraph(f"共检索到 文献 {len(lit)} 条，数据集 {len(ds)} 条，去重后 {len(items)} 条。")
+    lit = [i for i in items if i["type"] == "literature"]
+    ds = [i for i in items if i["type"] == "dataset"]
+    soc = [i for i in items if i["type"] == "social"]
+    doc.add_paragraph(f"共检索到 文献 {len(lit)} 条，数据集 {len(ds)} 条，社交媒体 {len(soc)} 条，合计 {len(items)} 条。")
+
+    doc.add_heading("零、各数据源命中情况", level=1)
+    t = doc.add_table(rows=1, cols=3)
+    t.style = "Table Grid"
+    for i, v in enumerate(["数据源", "命中条数", "状态"]):
+        t.rows[0].cells[i].text = v
+    for s, st in src_stats.items():
+        r = t.add_row().cells
+        r[0].text = s
+        r[1].text = str(st["count"])
+        r[2].text = "正常" if st["count"] > 0 else (st.get("note") or "无结果")
 
     if llm_result.get("overall"):
         doc.add_heading("一、AI 摘要与趋势分析", level=1)
@@ -18465,8 +18658,9 @@ def save_docx(topic, items, categories, llm_result, path):
             p = doc.add_paragraph()
             run = p.add_run(f"{i}. {it['title']}")
             run.bold = True
-            meta = f"  ({it.get('year','')} · {it['source']}"
-            if it.get("authors"): meta += f" · {it['authors'][:50]}"
+            meta = f"  ({it.get('year', '')} · {it['source']}"
+            if it.get("authors"):
+                meta += f" · {it['authors'][:50]}"
             meta += ")"
             doc.add_paragraph(meta)
             if it.get("abstract"):
@@ -18476,149 +18670,122 @@ def save_docx(topic, items, categories, llm_result, path):
 
     doc.add_heading("三、文献明细", level=1)
     for i, it in enumerate(lit, 1):
-        doc.add_paragraph(f"{i}. {it['title']} ({it.get('year','')}, {it['source']}) — {it.get('url','')}")
+        doc.add_paragraph(f"{i}. {it['title']} ({it.get('year', '')}, {it['source']}) — {it.get('url', '')}")
 
     doc.add_heading("四、数据集明细", level=1)
     for i, it in enumerate(ds, 1):
-        doc.add_paragraph(f"{i}. {it['title']} ({it.get('year','')}, {it['source']}) — {it.get('url','')}")
+        doc.add_paragraph(f"{i}. {it['title']} ({it.get('year', '')}, {it['source']}) — {it.get('url', '')}")
+
+    if soc:
+        doc.add_heading("五、社交媒体讨论", level=1)
+        for i, it in enumerate(soc, 1):
+            doc.add_paragraph(f"{i}. [{it['source']}] {it['title']} — {it.get('url', '')}")
 
     doc.save(path)
     log(f"Word 报告已保存: {path}")
+
 
 # ============================================================
 # 主流程
 # ============================================================
 
+SRC_LABELS = [
+    ("pubmed", "PubMed"), ("crossref", "Crossref"), ("semantic_scholar", "Semantic Scholar"),
+    ("openalex", "OpenAlex"), ("doaj", "DOAJ"), ("arxiv", "arXiv"), ("google_scholar", "Google Scholar"),
+    ("openaire", "OpenAIRE"), ("europepmc", "Europe PMC"), ("biorxiv", "medRxiv/bioRxiv"),
+    ("cnki", "CNKI 知网"), ("wanfang", "万方"),
+    ("harvard_dataverse", "Harvard Dataverse"), ("zenodo", "Zenodo"), ("who", "WHO"),
+    ("dryad", "Dryad"), ("figshare", "Figshare"), ("osf", "OSF"), ("dataone", "DataONE"),
+    ("huggingface", "HuggingFace"), ("worldbank", "World Bank"), ("github", "GitHub"),
+    ("datacite", "DataCite"), ("kaggle", "Kaggle"),
+    ("bilibili", "B站"), ("douban", "豆瓣"), ("weibo", "微博"),
+]
+
+
 def main():
-    topic = CONFIG["topic"].strip()
+    topic = (CONFIG.get("topic") or "").strip()
     if not topic:
         log("错误：未配置主题", "ERROR")
         sys.exit(1)
 
-    log("=" * 60)
-    log(f"开始全面爬取，主题：{topic}")
-    log("=" * 60)
+    # 中文主题 → 用网页提取的英文检索词去检索英文库（这是很多源“爬不到”的主因）
+    kws = [k.strip() for k in (CONFIG.get("keywords") or []) if k.strip()]
+    if re.search(r"[\u4e00-\u9fff]", topic) and kws:
+        q_simple = kws[0]
+        q_bool = " OR ".join(kws[:4])
+        log(f"中文主题 → 英文检索词: {q_bool}")
+    else:
+        q_simple = q_bool = topic
 
-    # 时间戳 + 输出目录
+    log("=" * 64)
+    log(f"开始全面爬取，主题：{topic}")
+    log("=" * 64)
+
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_topic = re.sub(r"[^\w\u4e00-\u9fff]", "_", topic)[:30]
-    out_dir = os.path.join(CONFIG["output_dir"], f"{safe_topic}_{ts}")
+    out_dir = os.path.join(CONFIG.get("output_dir", "./crawl_output"), f"{safe_topic}_{ts}")
     os.makedirs(out_dir, exist_ok=True)
 
-    src = CONFIG["sources"]
-    creds = CONFIG["credentials"]
-    all_items = []
+    src = CONFIG.get("sources") or {}
+    creds = CONFIG.get("credentials") or {}
+    n = CONFIG.get("max_per_source", 30)
+    all_items, src_stats = [], {}
 
-    # ---- 文献源 ----
-    if src.get("pubmed"):
-        try: all_items += crawl_pubmed(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"PubMed 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("crossref"):
-        try: all_items += crawl_crossref(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"Crossref 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("semantic_scholar"):
-        try: all_items += crawl_semantic_scholar(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"S2 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("arxiv"):
-        try: all_items += crawl_arxiv(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"arXiv 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("cnki"):
-        try: all_items += crawl_cnki(topic, CONFIG["max_per_source"], creds.get("cnki"))
-        except Exception as e: log(f"CNKI 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("wanfang"):
-        try: all_items += crawl_wanfang(topic, CONFIG["max_per_source"], creds.get("wanfang"))
-        except Exception as e: log(f"Wanfang 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("google_scholar"):
-        try: all_items += crawl_google_scholar(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"GS 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("openaire"):
-        try: all_items += crawl_openaire(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"OpenAIRE 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("europepmc"):
-        try: all_items += crawl_europepmc(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"EuropePMC 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("biorxiv"):
-        try: all_items += crawl_biorxiv(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"bioRxiv 异常: {e}", "WARN")
+    def run(key, label, fn, query, *args):
+        if not src.get(key):
+            return
+        t0 = time.time()
+        try:
+            got = fn(query, n, *args) or []
+            src_stats[label] = {"count": len(got), "elapsed": round(time.time() - t0, 1),
+                                "note": "" if got else "无结果 / 源不可用"}
+            all_items.extend(got)
+        except Exception as e:
+            src_stats[label] = {"count": 0, "elapsed": round(time.time() - t0, 1),
+                                "note": f"异常 {type(e).__name__}: {str(e)[:60]}"}
+            log(f"{label} 异常: {type(e).__name__} {e}", "WARN")
         time.sleep(RATE_DELAY)
 
-    # ---- 数据集源 ----
-    if src.get("harvard_dataverse"):
-        try: all_items += crawl_harvard_dataverse(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"Dataverse 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("zenodo"):
-        try: all_items += crawl_zenodo(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"Zenodo 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("kaggle"):
-        try: all_items += crawl_kaggle(topic, CONFIG["max_per_source"], creds.get("kaggle"))
-        except Exception as e: log(f"Kaggle 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("who"):
-        try: all_items += crawl_who(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"WHO 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("dryad"):
-        try: all_items += crawl_dryad(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"Dryad 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("figshare"):
-        try: all_items += crawl_figshare(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"Figshare 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("osf"):
-        try: all_items += crawl_osf(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"OSF 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("dataone"):
-        try: all_items += crawl_dataone(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"DataONE 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("huggingface"):
-        try: all_items += crawl_huggingface(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"HuggingFace 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("worldbank"):
-        try: all_items += crawl_worldbank(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"WorldBank 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("github"):
-        try: all_items += crawl_github(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"GitHub 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("datacite"):
-        try: all_items += crawl_datacite(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"DataCite 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
+    run("pubmed", "PubMed", crawl_pubmed, q_bool)
+    run("crossref", "Crossref", crawl_crossref, q_simple)
+    run("semantic_scholar", "Semantic Scholar", crawl_semantic_scholar, q_simple, (creds.get("s2") or {}).get("api_key", ""))
+    run("openalex", "OpenAlex", crawl_openalex, q_bool)
+    run("doaj", "DOAJ", crawl_doaj, q_simple)
+    run("arxiv", "arXiv", crawl_arxiv, q_simple)
+    run("google_scholar", "Google Scholar", crawl_google_scholar, q_simple)
+    run("europepmc", "Europe PMC", crawl_europepmc, q_bool)
+    run("biorxiv", "medRxiv/bioRxiv", crawl_preprints, q_bool)
+    run("openaire", "OpenAIRE", crawl_openaire, q_simple)
+    run("cnki", "CNKI 知网", crawl_cnki, topic, creds.get("cnki"))
+    run("wanfang", "万方", crawl_wanfang, topic, creds.get("wanfang"))
 
-    # ---- 社交媒体源 ----
-    if src.get("bilibili"):
-        try: all_items += crawl_bilibili(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"B站 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("weibo"):
-        try: all_items += crawl_weibo(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"微博 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
-    if src.get("douban"):
-        try: all_items += crawl_douban(topic, CONFIG["max_per_source"])
-        except Exception as e: log(f"豆瓣 异常: {e}", "WARN")
-        time.sleep(RATE_DELAY)
+    run("harvard_dataverse", "Harvard Dataverse", crawl_harvard_dataverse, q_simple)
+    run("zenodo", "Zenodo", crawl_zenodo, q_simple)
+    run("who", "WHO", crawl_who, q_simple)
+    run("dryad", "Dryad", crawl_dryad, q_simple)
+    run("figshare", "Figshare", crawl_figshare, q_simple)
+    run("osf", "OSF", crawl_osf, q_simple)
+    run("dataone", "DataONE", crawl_dataone, q_simple)
+    run("huggingface", "HuggingFace", crawl_huggingface, q_simple)
+    run("worldbank", "World Bank", crawl_worldbank, q_simple)
+    run("github", "GitHub", crawl_github, q_simple)
+    run("datacite", "DataCite", crawl_datacite, q_simple)
+    run("kaggle", "Kaggle", crawl_kaggle, q_simple, creds.get("kaggle"))
 
-    # ---- 去重 ----
+    run("bilibili", "B站", crawl_bilibili, topic)
+    run("douban", "豆瓣", crawl_douban, topic)
+    run("weibo", "微博", crawl_weibo, topic)
+
+    log("-" * 64)
+    log("各源命中统计：")
+    for _, label in SRC_LABELS:
+        if label in src_stats:
+            st = src_stats[label]
+            log(f"  {label:18s} {st['count']:4d} 条  {st['elapsed']:5.1f}s  {st['note']}")
+    log("-" * 64)
+
     log(f"去重前: {len(all_items)} 条")
-    seen = set()
-    deduped = []
+    seen, deduped = set(), []
     for it in all_items:
         k = dedup_key(it)
         if k not in seen:
@@ -18626,58 +18793,48 @@ def main():
             deduped.append(it)
     log(f"去重后: {len(deduped)} 条")
 
-    # ---- 心理健康相关性过滤 ----
-    related = [it for it in deduped if is_mental_related(it.get("title","") + " " + it.get("abstract",""))]
-    log(f"心理健康相关: {len(related)} / {len(deduped)}")
+    related = mark_relevance(deduped)
+    related.sort(key=lambda x: 0 if x.get("relevance") == "high" else 1)
 
-    # ---- 下载实际数据文件 ----
     dl_stat = {"downloaded": 0, "skipped": 0}
     if CONFIG.get("download_data_files"):
         ds_items = [i for i in related if i["type"] == "dataset"]
         log(f"开始下载 {len(ds_items)} 个数据集的实际文件 ...")
         dl_stat = download_dataset_files(related, out_dir)
 
-    # ---- 自动分类 ----
     categories = auto_categorize(related)
     for cat, lst in categories.items():
         log(f"  分类 [{cat}]: {len(lst)} 条")
 
-    # ---- LLM 摘要 ----
     llm_result = {"overall": ""}
     if CONFIG.get("use_llm_summary") and related:
         llm_result = llm_summarize(topic, related)
 
-    # ---- 输出 ----
-    lit = [i for i in related if i["type"]=="literature"]
-    ds = [i for i in related if i["type"]=="dataset"]
+    lit = [i for i in related if i["type"] == "literature"]
+    ds = [i for i in related if i["type"] == "dataset"]
+    soc = [i for i in related if i["type"] == "social"]
 
-    if "json" in CONFIG["output_format"]:
-        save_json({
-            "topic": topic, "timestamp": ts,
-            "counts": {"literature": len(lit), "datasets": len(ds), "total": len(related)},
-            "categories": {k: len(v) for k,v in categories.items()},
-            "items": related, "llm_summary": llm_result.get("overall","")
-        }, os.path.join(out_dir, "raw_data.json"))
-
-    if "csv" in CONFIG["output_format"]:
+    if "json" in CONFIG.get("output_format", []):
+        save_json({"topic": topic, "timestamp": ts,
+                   "counts": {"literature": len(lit), "datasets": len(ds), "social": len(soc), "total": len(related)},
+                   "by_source": src_stats,
+                   "categories": {k: len(v) for k, v in categories.items()},
+                   "items": related, "llm_summary": llm_result.get("overall", "")},
+                  os.path.join(out_dir, "raw_data.json"))
+    if "csv" in CONFIG.get("output_format", []):
         save_csv(lit, os.path.join(out_dir, "literature.csv"))
         save_csv(ds, os.path.join(out_dir, "datasets.csv"))
-        social = [i for i in related if i["type"]=="social"]
-        if social:
-            save_csv(social, os.path.join(out_dir, "social_media.csv"))
+        save_csv(soc, os.path.join(out_dir, "social_media.csv"))
+    if "docx" in CONFIG.get("output_format", []):
+        save_docx(topic, related, categories, llm_result, os.path.join(out_dir, "report.docx"), src_stats)
 
-    if "docx" in CONFIG["output_format"]:
-        save_docx(topic, related, categories, llm_result, os.path.join(out_dir, "report.docx"))
-
-    log("=" * 60)
+    log("=" * 64)
     log(f"爬取完成！输出目录: {os.path.abspath(out_dir)}")
-    social = [i for i in related if i["type"]=="social"]
-    log(f"  文献: {len(lit)} 条 | 数据集: {len(ds)} 条 | 社交媒体: {len(social)} 条")
-    log(f"  分类数: {len(categories)}")
+    log(f"  文献: {len(lit)} 条 | 数据集: {len(ds)} 条 | 社交媒体: {len(soc)} 条")
     if CONFIG.get("download_data_files"):
         log(f"  数据文件下载: 成功 {dl_stat['downloaded']} 个，跳过/失败 {dl_stat['skipped']} 个")
-        log(f"  数据文件目录: {os.path.join(os.path.abspath(out_dir), 'data_files')}")
-    log("=" * 60)
+    log("=" * 64)
+
 
 if __name__ == "__main__":
     main()
