@@ -375,6 +375,26 @@ select{cursor:pointer}
 .cat-toolbar select{max-width:210px}
 .cat-count{font-size:12.5px;color:var(--muted);margin:0 0 12px}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+/* ===== 数据集页左侧分面栏 ===== */
+.ds-layout{display:flex;gap:18px;align-items:flex-start}
+.ds-side{flex:0 0 212px;width:212px;position:sticky;top:80px;display:flex;flex-direction:column;gap:12px}
+.ds-main{flex:1;min-width:0}
+.side-sec{border:1px solid var(--line);border-radius:10px;background:var(--bg-card);padding:10px 10px 12px}
+.side-t{font-size:11.5px;font-weight:600;color:var(--ink2);letter-spacing:.4px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between}
+.side-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border:none;background:transparent;color:var(--ink2);font-size:12.5px;padding:6px 8px;border-radius:6px;cursor:pointer;text-align:left;transition:background .15s,color .15s}
+.side-btn:hover{background:var(--line);color:var(--ink)}
+.side-btn.active{background:var(--chip);color:#a78bfa;font-weight:600}
+.side-btn .n{color:var(--muted);font-size:11px;font-weight:400}
+.side-btn.active .n{color:#a78bfa}
+@media(max-width:880px){
+  .ds-layout{flex-direction:column}
+  .ds-side{position:static;width:100%;flex:0 0 auto;flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .side-sec{min-width:196px;flex:0 0 auto}
+}
+/* ===== 文献卡片：中文速读 ===== */
+.zh-read{margin:8px 0 4px;padding:9px 12px;border-left:3px solid var(--accent2);background:rgba(6,182,212,.07);border-radius:0 8px 8px 0;font-size:13px;line-height:1.75;color:var(--ink2)}
+.zh-read .zh-tag{font-size:10.5px;color:var(--accent2);border:1px solid rgba(6,182,212,.35);border-radius:999px;padding:1px 7px;margin-right:7px;white-space:nowrap}
+.zh-read .zh-loading{color:var(--muted);font-size:12.5px}
 .cat-card{border:1px solid var(--line);border-radius:10px;background:var(--bg-card);padding:14px 16px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
 .cat-card:hover{border-color:rgba(124,58,237,.55);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .cat-card .cid{position:absolute;top:10px;right:12px;font-size:10.5px;font-family:"Source Code Pro",monospace;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
@@ -4885,6 +4905,7 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
     <span class="chip grey" id="s-doaj">DOAJ (OA 期刊)</span>
     <span id="s-result-count" style="margin-left:auto;color:var(--ink2);font-size:13px"></span>
     <button class="btn sm" onclick="saveAllResults()" id="btn-saveall" disabled="">⭐ 收藏本页结果</button>
+    <button class="btn sm" onclick="zhReadPage()" id="btn-zhpage" title="为当前页每条文献生成中文速读（已生成的会缓存，不重复请求）">中文速读本页</button>
     <button class="btn sm" onclick="exportSavedToCsv()" id="btn-export" disabled="">导出收藏 CSV</button>
     <button class="btn sm violet" onclick="sendResultsToReview()" id="btn-toreview" disabled="" title="把当前检出结果直接送入文献研究智能体，生成 8 章中文综述">📝 送入综述写作</button>
   </div>
@@ -5288,34 +5309,25 @@ else:
 
       <div class="cat-stats" id="cat-stats"></div>
 
-      <div class="cat-toolbar">
-        <input class="input" id="pub-q" placeholder="搜索数据集名称 / 主题 / 地区 / 关键词…" oninput="pubSearch(this.value)">
-        <button class="btn sm" onclick="pubReset()">重置</button>
-        <button class="btn sm teal" onclick="catExport()">导出 CSV</button>
+      <div class="ds-layout">
+        <aside class="ds-side" id="pub-side">
+          <div class="side-sec"><div class="side-t">数据来源</div><div id="pub-kind"></div></div>
+          <div class="side-sec"><div class="side-t">主题分类</div><div id="pub-cats"></div></div>
+          <div class="side-sec"><div class="side-t"><span>共享等级</span><a href="javascript:accInfo()" style="color:#a78bfa;font-size:11px;font-weight:400">说明</a></div><div id="pub-acc"></div></div>
+          <div class="side-sec"><div class="side-t">地区</div><div id="pub-region"></div></div>
+          <div class="side-sec"><div class="side-t">人群 / 专题</div><div id="pub-pop"></div></div>
+        </aside>
+        <div class="ds-main">
+          <div class="cat-toolbar">
+            <input class="input" id="pub-q" placeholder="搜索数据集名称 / 主题 / 地区 / 关键词…" oninput="pubSearch(this.value)">
+            <button class="btn sm" onclick="pubReset()">重置</button>
+            <button class="btn sm teal" onclick="catExport()">导出 CSV</button>
+          </div>
+          <div class="cat-count" id="cat-count">载入中…</div>
+          <div class="cat-grid" id="pub-grid"></div>
+          <div class="cat-pager" id="pub-pager"></div>
+        </div>
       </div>
-
-      <div id="pub-cats" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
-        <button class="dset-cat-btn active" data-c="all" onclick="pubSetCat('all')">全部</button>
-        <button class="dset-cat-btn" data-c="m1" onclick="pubSetCat('m1')">中国国内</button>
-        <button class="dset-cat-btn" data-c="m2" onclick="pubSetCat('m2')">国际数据</button>
-        <button class="dset-cat-btn" data-c="m3" onclick="pubSetCat('m3')">脑科学</button>
-        <button class="dset-cat-btn" data-c="policy" onclick="pubSetCat('policy')">政策/监测</button>
-        <button class="dset-cat-btn" data-c="survey" onclick="pubSetCat('survey')">调查/队列</button>
-      </div>
-
-      <div id="pub-acc" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-        <span style="font-size:11.5px;color:var(--muted);margin-right:2px">共享等级</span>
-        <button class="dset-cat-btn active" data-a="all" onclick="pubSetAcc('all')">全部</button>
-        <button class="dset-cat-btn" data-a="L0" onclick="pubSetAcc('L0')">L0 公开</button>
-        <button class="dset-cat-btn" data-a="L1" onclick="pubSetAcc('L1')">L1 注册可用</button>
-        <button class="dset-cat-btn" data-a="L2" onclick="pubSetAcc('L2')">L2 申请审批</button>
-        <button class="dset-cat-btn" data-a="L3" onclick="pubSetAcc('L3')">L3 内部使用</button>
-        <a href="javascript:accInfo()" style="font-size:11.5px;color:#a78bfa;margin-left:4px">等级如何划分？</a>
-      </div>
-
-      <div class="cat-count" id="cat-count">载入中…</div>
-      <div class="cat-grid" id="pub-grid"></div>
-      <div class="cat-pager" id="pub-pager"></div>
     </div>
   </div>
 
@@ -6325,14 +6337,122 @@ function hlText(s){
   try{ return t.replace(new RegExp('('+parts.join('|')+')','gi'),'<mark class="hl">$1</mark>'); }catch(e){ return t; }
 }
 
+/* ===== 检索词归一化：中文术语 → 英文检索组（解决中文直塞英文库导致的不匹配） ===== */
+var SEARCH_LEX=[
+  ['产后抑郁',['postpartum depression','postnatal depression']],
+  ['孕产妇',['perinatal women','pregnant and postpartum women','maternal']],
+  ['孕产妇心理',['perinatal mental health','maternal mental health']],
+  ['心理健康',['mental health','psychological well-being']],
+  ['心理干预',['psychological intervention']],
+  ['认知行为',['cognitive behavioral therapy']],
+  ['系统综述',['systematic review']],
+  ['随机对照',['randomized controlled trial']],
+  ['横断面',['cross-sectional']],
+  ['疾病负担',['burden of disease']],
+  ['影响因素',['associated factors','risk factors','determinants']],
+  ['社会支持',['social support']],
+  ['青少年',['adolescent','adolescents','teenager','youth']],
+  ['大学生',['college students','university students']],
+  ['儿童',['children','child']],
+  ['老年人',['older adults','elderly','aged']],
+  ['孕妇',['pregnant women','pregnancy']],
+  ['产后',['postpartum','postnatal']],
+  ['围产期',['perinatal']],
+  ['妊娠',['pregnancy','gestation']],
+  ['抑郁',['depression','depressive']],
+  ['焦虑',['anxiety']],
+  ['压力',['stress']],
+  ['孤独',['loneliness']],
+  ['睡眠',['sleep']],
+  ['自杀',['suicide','suicidal']],
+  ['筛查',['screening']],
+  ['干预',['intervention']],
+  ['治疗',['treatment']],
+  ['预防',['prevention']],
+  ['量表',['scale','questionnaire','instrument']],
+  ['患病率',['prevalence']],
+  ['队列',['cohort']],
+  ['随访',['follow-up','longitudinal']],
+  ['元分析',['meta-analysis']],
+  ['质性研究',['qualitative study']],
+  ['政策',['policy']],
+  ['服务',['service','services']],
+  ['基层',['primary care']],
+  ['医院',['hospital']],
+  ['学校',['school']],
+  ['家庭',['family']],
+  ['母亲',['mother','maternal']],
+  ['父亲',['father','paternal']],
+  ['婴儿',['infant']],
+  ['母乳',['breastfeeding']],
+  ['早产',['preterm']],
+  ['疫情',['COVID-19','pandemic']],
+  ['数字',['digital']],
+  ['正念',['mindfulness']],
+  ['心理治疗',['psychotherapy']],
+  ['热线',['hotline','helpline']],
+  ['农村',['rural']],
+  ['城市',['urban']],
+  ['性别',['gender']],
+  ['女性',['women','female']],
+  ['男性',['men','male']],
+  ['污名',['stigma']],
+  ['依从性',['adherence']],
+  ['创伤',['trauma']],
+  ['灾后',['post-disaster']],
+  ['孤独症',['autism']],
+  ['注意缺陷',['ADHD']],
+  ['网络成瘾',['internet addiction']],
+  ['手机',['smartphone']],
+  ['睡眠质量',['sleep quality']]
+];
+function lexExpand(text){
+  var s=String(text||''), left=s, groups=[], used=false;
+  SEARCH_LEX.slice().sort(function(a,b){return b[0].length-a[0].length}).forEach(function(p){
+    if(left.indexOf(p[0])>=0){
+      groups.push(p[1]); left=left.split(p[0]).join(' '); used=true;
+    }
+  });
+  var enWords=left.replace(/[^\x00-\x7F]/g,' ').replace(/[^A-Za-z0-9\-\s]/g,' ').split(/\s+/).filter(function(w){return w.length>1});
+  if(enWords.length) groups.push(enWords);
+  var leftover=(left.match(/[\u4e00-\u9fa5]+/g)||[]).filter(function(x){return x.length>1});
+  return {
+    used:used, groups:groups, raw:s,
+    pm:groups.length?groups.map(function(g){return '('+g.join(' OR ')+')'}).join(' AND '):'',
+    free:groups.map(function(g){return g[0]}).join(' '),
+    terms:groups.reduce(function(a,g){return a.concat(g)},[]),
+    leftoverCn:leftover
+  };
+}
+/* 词命中打分：标题命中权重高，摘要次之；返回命中的词组数与分数 */
+function scoreHit(r,groups){
+  var t=String(r.title||'').toLowerCase(), a=String(r.abstract||'').toLowerCase();
+  var gh=0, sc=0;
+  groups.forEach(function(g){
+    var hitT=false, hitA=false;
+    g.forEach(function(w){
+      var wl=String(w).toLowerCase().replace(/\*/g,'');
+      if(!wl) return;
+      if(t.indexOf(wl)>=0) hitT=true;
+      if(a.indexOf(wl)>=0) hitA=true;
+    });
+    if(hitT){ gh++; sc+=3 } else if(hitA){ gh++; sc+=1 }
+  });
+  return {groups:gh, score:sc};
+}
+
 /* ========= SEARCH: Tri-source ========= */
 async function doSearch(){
   var adv=(typeof advBuild==='function')?advBuild():{pm:'',plain:'',terms:[]};
   var q=(adv.plain||'').trim() || document.getElementById('q').value.trim();
   if(!q){ alert('请先输入关键词');return; }
-  var pmQ=(adv.pm||'').trim()||q;
+  /* 中文/混合关键词 → 英文检索组，避免把中文串直接丢给英文库 */
+  var lex=lexExpand(q);
+  var hasFieldTags=/\[[a-z]+\]/.test(adv.pm||'');
+  var pmQ=hasFieldTags?adv.pm:((lex.used&&lex.pm)?lex.pm:((adv.pm||'').trim()||q));
+  var qFree=(lex.used&&lex.free)?lex.free:q;
   SEARCH_LAST_Q=q;
-  HL_TERMS=(adv.terms&&adv.terms.length)?adv.terms:q.split(/[\s,，、;；]+/).filter(function(t){return t.length>1});
+  HL_TERMS=(lex.used&&lex.terms.length)?lex.terms.concat(q.split(/[\s,，、;；]+/).filter(function(t){return t.length>1})):((adv.terms&&adv.terms.length)?adv.terms:q.split(/[\s,，、;；]+/).filter(function(t){return t.length>1}));
   var yMin=document.getElementById('q-year').value;
   var sort=document.getElementById('q-sort').value;
   var elSt=document.getElementById('search-status');
@@ -6350,23 +6470,23 @@ async function doSearch(){
     RESULTS=RESULTS.concat(pub);document.getElementById('s-pubmed').className='chip ok';ret+=pub.length;
   }catch(e){document.getElementById('s-pubmed').className='chip bad';document.getElementById('s-pubmed').title=e.message;console.error('PubMed',e)}
   try{
-    var ep=await fetchEuropePmc(q,yMin);
+    var ep=await fetchEuropePmc(qFree,yMin);
     RESULTS=RESULTS.concat(ep);document.getElementById('s-epmc').className='chip ok';ret+=ep.length;
   }catch(e){document.getElementById('s-epmc').className='chip bad';document.getElementById('s-epmc').title=e.message;console.error('EuropePMC',e)}
   try{
-    var cr=await fetchCrossref(q,yMin);
+    var cr=await fetchCrossref(qFree,yMin);
     RESULTS=RESULTS.concat(cr);document.getElementById('s-crossref').className='chip ok';ret+=cr.length;
   }catch(e){document.getElementById('s-crossref').className='chip bad';document.getElementById('s-crossref').title=e.message;console.error('Crossref',e)}
   try{
-    var oa=await fetchOpenAlex(q,yMin);
+    var oa=await fetchOpenAlex(qFree,yMin);
     RESULTS=RESULTS.concat(oa);document.getElementById('s-openalex').className='chip ok';ret+=oa.length;
   }catch(e){document.getElementById('s-openalex').className='chip bad';document.getElementById('s-openalex').title=e.message;console.error('OpenAlex',e)}
   try{
-    var s2=await fetchS2(q,yMin);
+    var s2=await fetchS2(qFree,yMin);
     RESULTS=RESULTS.concat(s2);document.getElementById('s-s2').className='chip ok';ret+=s2.length;
   }catch(e){document.getElementById('s-s2').className='chip bad';document.getElementById('s-s2').title=e.message;console.error('S2',e)}
   try{
-    var dj=await fetchDoaj(q,yMin);
+    var dj=await fetchDoaj(qFree,yMin);
     RESULTS=RESULTS.concat(dj);document.getElementById('s-doaj').className='chip ok';ret+=dj.length;
   }catch(e){document.getElementById('s-doaj').className='chip bad';document.getElementById('s-doaj').title=e.message;console.error('DOAJ',e)}
 
@@ -6384,6 +6504,19 @@ async function doSearch(){
     if(t) seenT.add(t);
     uniq.push(r);
   });
+  // 相关性打分：按标题/摘要命中检索词组计算匹配度，并剔除完全无关的结果
+  var relDropped=0;
+  if(lex.groups.length){
+    uniq.forEach(function(r){
+      var h=scoreHit(r,lex.groups);
+      /* PubMed 端已按 AND 组检索命中，但 esummary 不含摘要，标题未含词时不算无关 */
+      if(!h.groups && r.source==='PubMed'){ h.groups=1; h.score=1; }
+      r.relGroups=h.groups; r.relScore=h.score; r.relTotal=lex.groups.length;
+      r.relevance=h.score;
+    });
+    var kept=uniq.filter(function(r){return r.relGroups>=1});
+    if(kept.length>=Math.min(6,uniq.length)){ relDropped=uniq.length-kept.length; uniq=kept; }
+  }
   // 高级检索：本地后筛（年份区间 / 类型 / 语言 / 仅 OA）
   var cutBefore=uniq.length;
   try{ uniq=applyAdvFilters(uniq); }catch(e){ console.warn('adv filter',e); }
@@ -6394,7 +6527,11 @@ async function doSearch(){
   else uniq.sort(function(a,b){return (b.relevance||0)-(a.relevance||0) || (b.year||0)-(a.year||0)});
   RESULTS=uniq;
 
-  SEARCH_BASE='共 '+RESULTS.length+' 条结果（合并去重前 '+ret+' 条'+(cutN?('，后筛移除 '+cutN+' 条'):'')+'）';
+  var qNote='';
+  if(lex.used) qNote='检索式：'+lex.free;
+  if(lex.leftoverCn&&lex.leftoverCn.length) qNote+=(qNote?'；':'')+'未识别中文词「'+lex.leftoverCn.join('、')+'」';
+  if(relDropped) qNote+=(qNote?'；':'')+'按匹配度移除 '+relDropped+' 条无关结果';
+  SEARCH_BASE='共 '+RESULTS.length+' 条结果（合并去重前 '+ret+' 条'+(cutN?('，后筛移除 '+cutN+' 条'):'')+'）'+(qNote?('　'+qNote):'');
   document.getElementById('s-result-count').textContent=SEARCH_BASE;
   document.getElementById('btn-saveall').disabled=RESULTS.length===0;
   document.getElementById('btn-export').disabled=libGet().length===0;
@@ -6644,6 +6781,10 @@ function renderResults(){
     var ptLabel={journal:'期刊论文',review:'综述/Meta',preprint:'预印本',dataset:'数据集'}[ptype]||'';
     var typeBadge=isDataset?'<span class="chip warn"> 数据集</span>':'<span class="chip ok">'+ptLabel+'</span>';
     var badges=[typeBadge,'<span class="chip '+srcClass+'">'+r.source+'</span>', r.year?r.year+'年':'', (r.oa===true?'<span class="chip ok" title="开放获取">OA</span>':'')].filter(Boolean).join(' ');
+    if(r.relGroups&&r.relTotal){
+      var lvl=r.relGroups>=r.relTotal?'高':(r.relGroups>=Math.ceil(r.relTotal/2)?'中':'低');
+      badges+=' <span class="chip '+(lvl==='低'?'grey':'ok')+'" title="标题/摘要命中检索词组 '+r.relGroups+'/'+r.relTotal+'">匹配度 '+lvl+'</span>';
+    }
     var cites=r.citations?('<span class="chip">引用 '+r.citations+'</span>'):'';
     var datasetMeta=isDataset
       ?('<div style="margin-top:4px">'
@@ -6662,8 +6803,10 @@ function renderResults(){
       +(r.rid?('<span>Record ID: '+catEsc(String(r.rid))+'</span>'):'')
       +'</div>'
       +datasetMeta
+      +'<div class="zh-read" id="zh-'+idx+'" style="display:none"></div>'
       +'<div class="ractions">'
       +'<button class="btn sm" data-title="'+catEsc(r.title||'').replace(/"/g,'&quot;')+'" data-type="'+(isDataset?'dataset':'paper')+'" data-source="'+catEsc(r.source||'')+'" data-year="'+(r.year||'')+'" data-url="'+catEsc(r.url||'')+'" data-doi="'+catEsc(r.doi||'')+'" onclick="libAddPaper(this)">⭐ 收藏</button>'
+      +'<button class="btn sm" onclick="zhRead(this,'+idx+')">中文速读</button>'
       +'<button class="btn sm" onclick="loadSearchResultsToAnalyze()">全部结果载入分析台</button>'
       +(r.url?('<a class="btn sm" href="'+catEsc(r.url)+'" target="_blank">↗ 原始页面</a>'):'')
       +'</div>'
@@ -6681,6 +6824,103 @@ function renderResults(){
     }
   }
 }
+/* ===== 中文速读：优先用已配置的 LLM 生成中文摘要，否则退回免费机翻并缓存 ===== */
+var ZHREAD_KEY='zhread_v1';
+function zhCacheAll(){ try{return JSON.parse(localStorage.getItem(ZHREAD_KEY)||'{}')}catch(e){return {}} }
+function zhCacheGet(k){ var m=zhCacheAll(); return m[k]||null }
+function zhCacheSet(k,v){
+  var m=zhCacheAll(); m[k]=v;
+  var ks=Object.keys(m);
+  if(ks.length>240){ ks.slice(0,80).forEach(function(x){delete m[x]}); }
+  try{ localStorage.setItem(ZHREAD_KEY,JSON.stringify(m)) }catch(e){}
+}
+function zhKeyOf(r){ return String(r.doi||'')+'|'+String(r.pmid||'')+'|'+String(r.title||'').slice(0,70) }
+function zhPaint(box,rec){
+  box.style.display='block';
+  box.innerHTML='<span class="zh-tag">'+(rec.kind==='ai'?'AI 速读':'机翻参考')+'</span>'+catEsc(rec.t).replace(/\n/g,'<br>');
+}
+async function zhRead(btn,idx){
+  var r=RESULTS[idx]; if(!r) return;
+  var host=btn.closest('.result');
+  var box=host?host.querySelector('.zh-read'):document.getElementById('zh-'+idx);
+  if(!box) return;
+  if(box.dataset.done==='1'){ box.style.display=(box.style.display==='none'?'block':'none'); return }
+  var key=zhKeyOf(r), cached=zhCacheGet(key);
+  if(cached){ box.dataset.done='1'; zhPaint(box,cached); return }
+  box.style.display='block'; box.innerHTML='<span class="zh-loading">正在生成中文速读…</span>';
+  btn.disabled=true;
+  var rec=null;
+  try{ rec=await zhMake(r) }catch(e){ console.warn('zh',e) }
+  btn.disabled=false;
+  if(rec){ box.dataset.done='1'; zhPaint(box,rec); zhCacheSet(key,rec); }
+  else{ box.innerHTML='<span class="zh-loading">暂时无法生成（免费翻译额度用尽或网络受限）。可在「文献研究智能体 → LLM 配置」填入 API 后重试。</span>' }
+}
+async function zhReadPage(){
+  var start=RPAGE*RPAGESIZE, list=RESULTS.slice(start,start+RPAGESIZE), n=0;
+  for(var i=0;i<list.length;i++){
+    var idx=start+i, box=document.getElementById('zh-'+idx);
+    if(!box||box.dataset.done==='1') continue;
+    var key=zhKeyOf(list[i]), cached=zhCacheGet(key);
+    if(cached){ box.dataset.done='1'; zhPaint(box,cached); continue }
+    box.style.display='block'; box.innerHTML='<span class="zh-loading">正在生成中文速读…</span>';
+    var rec=null;
+    try{ rec=await zhMake(list[i]) }catch(e){}
+    if(rec){ box.dataset.done='1'; zhPaint(box,rec); zhCacheSet(key,rec); n++ }
+    else{ box.style.display='none'; box.innerHTML='' }
+    await new Promise(function(rs){setTimeout(rs,250)});
+  }
+  if(n===0) alert('本页已全部生成过中文速读，或免费翻译额度暂时用尽。');
+}
+async function zhMake(r){
+  var text=(String(r.title||'').trim()+'. '+String(r.abstract||'').replace(/\s+/g,' ').trim()).slice(0,1500);
+  if(!text.replace(/[.\s]/g,'')) return null;
+  var cfg=(typeof qaLoadApi==='function')?qaLoadApi():null;
+  if(cfg&&cfg.base&&cfg.key&&cfg.model){
+    var ai=await zhLlmSummary(cfg,text);
+    if(ai) return {t:ai,kind:'ai'};
+  }
+  var mt=await zhTranslateEn2Zh(text);
+  return mt?{t:mt,kind:'mt'}:null;
+}
+async function zhLlmSummary(cfg,text){
+  var body={
+    model:cfg.model, temperature:0.3, max_tokens:320,
+    messages:[
+      {role:'system',content:'你是心理健康领域的中文文献导读助手。只依据用户给出的英文标题与摘要，用中文写 2-3 句速读：研究对象与问题、数据与方法、主要发现（有数字才写数字，没有就不要编）。不要寒暄，不要重复原文语言。'},
+      {role:'user',content:text}
+    ]
+  };
+  try{
+    var r=await fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+      body:JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var j=await r.json();
+    var ans=((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();
+    return ans||null;
+  }catch(e){ console.warn('zh llm',e); return null }
+}
+async function zhTranslateEn2Zh(text){
+  var chunks=[];
+  for(var i=0;i<text.length && chunks.length<4;i+=450) chunks.push(text.slice(i,i+450));
+  var out='';
+  for(var k=0;k<chunks.length;k++){
+    var u='https://api.mymemory.translated.net/get?q='+encodeURIComponent(chunks[k])+'&langpair=en|zh-CN';
+    try{
+      var r=await fetch(u,{cache:'no-store'});
+      if(!r.ok) break;
+      var j=await r.json();
+      var t=(j.responseData&&j.responseData.translatedText)||'';
+      if(!t||/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)) break;
+      out+=(out?' ':'')+t;
+    }catch(e){ break }
+    await new Promise(function(rs){setTimeout(rs,320)});
+  }
+  return out.trim()||null;
+}
+
 function libAddPaper(btn){
   var d=btn.dataset;
   libAdd({type:d.type||'paper',title:d.title,source:d.source,year:d.year,url:d.url,doi:d.doi});
@@ -9516,7 +9756,7 @@ function catTitle(d){
 }
 
 /* ---- 公开数据集：90 条精选 + 294 条全量目录，合并浏览 ---- */
-var pubState={cat:'all',q:'',page:0,size:24,acc:'all'};
+var pubState={cat:'all',q:'',page:0,size:24,acc:'all',kind:'all',region:'all',pop:'all'};
 
 /* ===== 数据共享分级（L0 公开 / L1 注册可用 / L2 申请审批 / L3 内部使用） ===== */
 var ACC_LEVELS={
@@ -9552,11 +9792,7 @@ function accBadge(lv){
   return '<span class="acc-badge" style="color:'+L.color+';border-color:'+L.color+'55;background:'+L.color+'1a" title="'
     +catEsc('共享等级 '+lv+' '+L.name+'：'+L.who+'，可获取'+L.can+'，授权方式：'+L.how)+'">'+lv+' '+L.name+'</span>';
 }
-function pubSetAcc(a){
-  pubState.acc=a; pubState.page=0;
-  document.querySelectorAll('#pub-acc .dset-cat-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.a===a); });
-  pubRender();
-}
+function pubSetAcc(a){ pubSetFacet('acc',a); }
 function accInfo(){
   var bg=document.getElementById('acc-modal');
   if(!bg) return;
@@ -9596,6 +9832,101 @@ function pubCatsOf(d){
   return out.length?out:['m2'];
 }
 
+/* 地区归一：把目录里五花八门的 region 文本收成 8 个大区 */
+var PUB_REGIONS=[['all','全部地区'],['cn','中国'],['us','美国'],['eu','欧洲'],['oce','大洋洲'],['asia','亚洲其他'],['africa','非洲'],['global','全球/多国'],['other','其他/未标注']];
+function pubRegionOf(it){
+  if(it.k==='cur'){
+    var tg=String(it.raw.tag||'');
+    if(/全球|国际/.test(tg)) return 'global';
+    if(/中国国内/.test(tg)) return 'cn';
+    return 'other';
+  }
+  var s=String((it.raw.region||'')+' '+(it.raw.groups&&it.raw.groups.J||'')).toLowerCase();
+  if(!s.trim()) return 'other';
+  if(/全球|多国|个国家|countries|international|跨国|多国样本/.test(s)) return 'global';
+  if(/中国|大陆|china|北京|上海|四川|黑龙江|辽宁|江苏|山东|河南|湖北|湖南|广西|贵州|重庆|农村|乡村/.test(s)) return 'cn';
+  if(/美国|usa|u\.s\.|united states|wisconsin|arizona|california/.test(s)) return 'us';
+  if(/英国|德国|法国|荷兰|瑞典|挪威|瑞士|波兰|爱尔兰|西班牙|意大利|欧洲|europe|england|scotland|great britain|uk\b|germany|poland|norway|sweden|swiss/.test(s)) return 'eu';
+  if(/澳大利亚|新西兰|australia|new zealand/.test(s)) return 'oce';
+  if(/日本|韩国|新加坡|马来西亚|印度尼西亚|印度|孟加拉|泰国|越南|亚洲|asia|korea|japan|singapore|malaysia|india/.test(s)) return 'asia';
+  if(/南非|马拉维|加蓬|突尼斯|非洲|africa|malawi|gabon/.test(s)) return 'africa';
+  return 'other';
+}
+/* 人群 / 专题：目录取 sub_category 冒号后的标签，精选取 tag */
+function pubPopOf(it){
+  if(it.k==='cat'){
+    var sc=String(it.raw.sub_category||'');
+    var m=sc.match(/[:：]\s*([^;；]+)/);
+    var lab=m?m[1].trim():'';
+    if(/一般群体/.test(lab)) lab='一般人群';
+    return lab||'未标注';
+  }
+  var t=String(it.raw.tag||'').trim();
+  return t||'其他';
+}
+function pubHasQuery(it,q){
+  if(!q) return true;
+  if(String(it.id)===q) return true;
+  var hay=[it.title,it.en,it.desc,it.tag,it.id].join(' ').toLowerCase();
+  return hay.indexOf(q)>=0;
+}
+function pubPassOther(it,skip){
+  if(skip!=='kind' && pubState.kind!=='all' && it.k!==pubState.kind) return false;
+  if(skip!=='cat' && pubState.cat!=='all' && it.cats.indexOf(pubState.cat)<0) return false;
+  if(skip!=='acc' && pubState.acc!=='all' && accOf(it)!==pubState.acc) return false;
+  if(skip!=='region' && pubState.region!=='all' && pubRegionOf(it)!==pubState.region) return false;
+  if(skip!=='pop' && pubState.pop!=='all' && pubPopOf(it)!==pubState.pop) return false;
+  return true;
+}
+function pubCountOpt(facet,val){
+  var q=(pubState.q||'').trim().toLowerCase();
+  return pubItems().filter(function(it){
+    if(!pubHasQuery(it,q)) return false;
+    if(!pubPassOther(it,facet)) return false;
+    if(val==='all') return true;
+    if(facet==='kind') return it.k===val;
+    if(facet==='cat') return it.cats.indexOf(val)>=0;
+    if(facet==='acc') return accOf(it)===val;
+    if(facet==='region') return pubRegionOf(it)===val;
+    if(facet==='pop') return pubPopOf(it)===val;
+    return true;
+  }).length;
+}
+function pubSideRender(){
+  var side=document.getElementById('pub-side'); if(!side) return;
+  function btn(facet,val,label,n){
+    var on=(pubState[facet]===val);
+    return '<button class="side-btn'+(on?' active':'')+'" onclick="pubSetFacet(\''+facet+'\',\''+String(val).replace(/'/g,"\\'")+'\')">'
+      +'<span>'+catEsc(label)+'</span><span class="n">'+(n==null?'':n)+'</span></button>';
+  }
+  var h='';
+  [['kind','数据来源',[['all','全部'],['cur','精选条目'],['cat','全量目录']]],
+   ['cat','主题分类',[['all','全部'],['m1','中国国内'],['m2','国际数据'],['m3','脑科学'],['policy','政策/监测'],['survey','调查/队列']]],
+   ['acc','共享等级',[['all','全部'],['L0','L0 公开'],['L1','L1 注册可用'],['L2','L2 申请审批'],['L3','L3 内部使用']]],
+   ['region','地区',PUB_REGIONS]
+  ].forEach(function(g){
+    var box=document.getElementById('pub-'+g[0]); if(!box) return;
+    box.innerHTML=g[2].map(function(o){return btn(g[0],o[0],o[1],pubCountOpt(g[0],o[0]))}).join('');
+  });
+  var popBox=document.getElementById('pub-pop');
+  if(popBox){
+    var cnt={};
+    pubItems().forEach(function(it){var p=pubPopOf(it);cnt[p]=(cnt[p]||0)+1});
+    var opts=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,12);
+    popBox.innerHTML=btn('pop','all','全部',pubCountOpt('pop','all'))
+      +opts.map(function(p){return btn('pop',p,p,pubCountOpt('pop',p))}).join('');
+  }
+}
+function pubSetFacet(facet,val){
+  if(facet==='kind') pubState.kind=val;
+  else if(facet==='cat') pubState.cat=val;
+  else if(facet==='acc') pubState.acc=val;
+  else if(facet==='region') pubState.region=val;
+  else if(facet==='pop') pubState.pop=val;
+  pubState.page=0;
+  pubRender();
+}
+
 function pubItems(){
   var out=[];
   (window.KNOWN_DATASETS||[]).forEach(function(d){
@@ -9610,12 +9941,8 @@ function pubItems(){
 function pubFiltered(){
   var q=(pubState.q||'').trim().toLowerCase();
   return pubItems().filter(function(it){
-    if(pubState.cat!=='all' && it.cats.indexOf(pubState.cat)<0) return false;
-    if(pubState.acc!=='all' && accOf(it)!==pubState.acc) return false;
-    if(!q) return true;
-    if(String(it.id)===q) return true;
-    var hay=[it.title,it.en,it.desc,it.tag,it.id].join(' ').toLowerCase();
-    return hay.indexOf(q)>=0;
+    if(!pubHasQuery(it,q)) return false;
+    return pubPassOther(it,null);
   });
 }
 
@@ -9637,23 +9964,19 @@ function pubRender(){
   var nCur=(window.KNOWN_DATASETS||[]).length, nCat=((window.CATALOG||{}).datasets||[]).length;
   if(cnt) cnt.textContent='共 '+rows.length+' 条（精选 '+nCur+' + 全量目录 '+nCat+'）· 当前 '+(rows.length?((s+1)+'–'+(s+page.length)):'0')+' · 每页 '+pubState.size+' 条';
   grid.innerHTML=page.length?page.map(pubCard).join('')
-    :'<div class="empty-tip" style="grid-column:1/-1">没有匹配的数据集，试试清空关键词或切换分类</div>';
+    :'<div class="empty-tip" style="grid-column:1/-1">没有匹配的数据集，试试清空关键词或切换左侧筛选</div>';
   if(pager) pager.innerHTML=rows.length>pubState.size?catPagerHtml(pages):'';
+  pubSideRender();
 }
 
-function pubSetCat(c){
-  pubState.cat=c; pubState.page=0;
-  document.querySelectorAll('#pub-cats .dset-cat-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.c===c); });
-  pubRender();
-}
+function pubSetCat(c){ pubSetFacet('cat',c); }
 
 function pubSearch(v){ pubState.q=v||''; pubState.page=0; pubRender(); }
 
 function pubReset(){
   pubState.cat='all'; pubState.q=''; pubState.page=0; pubState.acc='all';
+  pubState.kind='all'; pubState.region='all'; pubState.pop='all';
   var q=document.getElementById('pub-q'); if(q) q.value='';
-  document.querySelectorAll('#pub-cats .dset-cat-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.c==='all'); });
-  document.querySelectorAll('#pub-acc .dset-cat-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.a==='all'); });
   pubRender();
 }
 
