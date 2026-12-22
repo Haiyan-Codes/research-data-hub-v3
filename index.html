@@ -11283,11 +11283,16 @@ function polPassOne(d,skip){
   return hay.indexOf(q)>=0;
 }
 function polCountOpt(facet,val){
-  var bak=polState[facet];
-  polState[facet]=val;
-  var n=polItems().filter(function(d){ return polPassOne(d,facet); }).length;
-  polState[facet]=bak;
-  return n;
+  /* 计算「若选中 val 会有多少条」：其他分面照常生效，本分面按 val 判断 */
+  return polItems().filter(function(d){
+    if(!polPassOne(d,facet)) return false;
+    if(val==='all') return true;
+    if(facet==='cat') return d.category===val;
+    if(facet==='region') return polRegionKey(d)===val;
+    if(facet==='tag') return (d.tags||[]).indexOf(val)>=0;
+    if(facet==='year') return (d.publish_date||'').slice(0,4)===val;
+    return true;
+  }).length;
 }
 function polFiltered(){
   return polItems().filter(function(d){ return polPassOne(d,null); });
@@ -15067,10 +15072,16 @@ function privPassOne(k,skip){
   return true;
 }
 function privCountOpt(facet,val){
-  var bak=privState[facet]; privState[facet]=val;
-  var n=privKeys().filter(function(k){ return privPassOne(k,facet); }).length;
-  privState[facet]=bak;
-  return n;
+  return privKeys().filter(function(k){
+    if(!privPassOne(k,facet)) return false;
+    if(val==='all') return true;
+    var d=H_CAT_DESC[k]||{};
+    if(facet==='cat') return k===val;
+    if(facet==='type') return val==='excel' ? (d.e>0) : (d.p>0);
+    if(facet==='topic') return (d.topics||[]).indexOf(val)>=0;
+    if(facet==='year') return String(d.yr||'')===val;
+    return true;
+  }).length;
 }
 function privSetFacet(facet,val){ privState[facet]=val; hRenderFourCards(); }
 function privReset(){ privState={cat:'all',type:'all',topic:'all',year:'all'}; hRenderFourCards(); }
