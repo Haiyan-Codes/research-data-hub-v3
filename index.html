@@ -5315,7 +5315,7 @@ else:
           <div class="side-sec"><div class="side-t">主题分类</div><div id="pub-cats"></div></div>
           <div class="side-sec"><div class="side-t"><span>共享等级</span><a href="javascript:accInfo()" style="color:#a78bfa;font-size:11px;font-weight:400">说明</a></div><div id="pub-acc"></div></div>
           <div class="side-sec"><div class="side-t">地区</div><div id="pub-region"></div></div>
-          <div class="side-sec"><div class="side-t">人群 / 专题</div><div id="pub-pop"></div></div>
+          <div class="side-sec"><div class="side-t">人群细分</div><div id="pub-pop"></div></div>
         </aside>
         <div class="ds-main">
           <div class="cat-toolbar">
@@ -9852,17 +9852,60 @@ function pubRegionOf(it){
   if(/南非|马拉维|加蓬|突尼斯|非洲|africa|malawi|gabon/.test(s)) return 'africa';
   return 'other';
 }
-/* 人群 / 专题：目录取 sub_category 冒号后的标签，精选取 tag */
-function pubPopOf(it){
-  if(it.k==='cat'){
-    var sc=String(it.raw.sub_category||'');
-    var m=sc.match(/[:：]\s*([^;；]+)/);
-    var lab=m?m[1].trim():'';
-    if(/一般群体/.test(lab)) lab='一般人群';
-    return lab||'未标注';
+/* 人群细分：按标题/描述/元数据关键词把条目归入 10 类人群（可多标签） */
+var POP_CACHE={};
+var PUB_POPS=[
+  ['pregnant','孕产妇 / 育龄女性'],
+  ['child','儿童与婴幼儿'],
+  ['youth','青少年与学生'],
+  ['older','老年人'],
+  ['work','职业人群'],
+  ['patient','患者与临床人群'],
+  ['addict','成瘾行为人群'],
+  ['caregiver','照护者与家属'],
+  ['lgbt','性少数群体'],
+  ['disab','残障 / 特殊需求'],
+  ['migrant','流动与迁移人群'],
+  ['general','一般人群 / 社区'],
+  ['other','其他 / 未标注']
+];
+function pubHayText(it){
+  var d=it.raw||{}, parts=[it.title,it.en,it.desc,it.tag,it.id];
+  if(it.k==='cur'){
+    (d.basic||[]).forEach(function(b){parts.push(b.k+' '+b.v)});
+    (d.struct||[]).forEach(function(b){parts.push(b.k+' '+b.v)});
+  }else{
+    parts.push(d.filename||'',d.sub_category||'',d.notes||'',d.contents||'',d.theme||'');
+    if(d.groups) Object.keys(d.groups).forEach(function(k){parts.push(String(d.groups[k]||''))});
   }
-  var t=String(it.raw.tag||'').trim();
-  return t||'其他';
+  return parts.join(' ').replace(/\s+/g,' ').toLowerCase();
+}
+function pubPopsOf(it){
+  var ck=it.k+':'+it.id;
+  if(POP_CACHE[ck]) return POP_CACHE[ck];
+  var s=pubHayText(it), out=[];
+  function add(k,re){ if(re.test(s)) out.push(k); }
+  add('pregnant',/孕产|孕妇|妊娠|围产|产后|母婴|妇幼|maternal|pregnan|postpartum|postnatal|perinatal|antenatal|obstetric/);
+  add('child',/儿童|婴幼儿|婴儿|学龄前|新生儿|child|infant|pediatric|paediatric|toddler|kindergarten/);
+  add('youth',/青少年|学生|大学生|中学生|高校|adolescen|youth|student|college|university|school/);
+  add('older',/老年|老龄|退休|养老|elderly|older adult|older people|aging|aged|senior|dementia/);
+  add('work',/职业|职工|员工|护士|医师|医生|教师|医护人员|警察|程序员|occupational|worker|nurse|physician|doctor|teacher|staff|employee/);
+  add('patient',/患者|病人|临床|门诊|住院|精神障碍|抑郁障碍|慢病|癌症|糖尿病|patient|clinical|outpatient|inpatient|disorder|survivor|diagnos/);
+  add('addict',/成瘾|物质使用|酒精|烟草|吸烟|毒品|网络游戏|赌博|addict|substance use|alcohol|smok|tobacco|drug use|gambl/);
+  add('caregiver',/照护者|照料者|家属|父母|家长|配偶|caregiver|family member|parent|spouse/);
+  add('lgbt',/性少数|同性恋|跨性别|男男性行为|lgbt|sexual minority|msm|transgender|queer/);
+  add('disab',/残障|残疾|孤独症|自闭症|智力障碍|特殊需求|康复|disab|autism|intellectual disability|special need/);
+  add('migrant',/移民|流动人口|留守|难民|务工|migrant|left-behind|refugee|immigrant|rural-to-urban/);
+  add('general',/一般人群|一般群体|社区|居民|成人|全人群|general population|community|adult|household|national survey/);
+  it._popsCache=(out.length?out:['other']);
+  POP_CACHE[ck]=it._popsCache;
+  return it._popsCache;
+}
+function pubPopsLabel(keys){
+  return keys.map(function(k){
+    var f=PUB_POPS.filter(function(p){return p[0]===k})[0];
+    return f?f[1]:k;
+  }).join('、');
 }
 function pubHasQuery(it,q){
   if(!q) return true;
@@ -9875,7 +9918,7 @@ function pubPassOther(it,skip){
   if(skip!=='cat' && pubState.cat!=='all' && it.cats.indexOf(pubState.cat)<0) return false;
   if(skip!=='acc' && pubState.acc!=='all' && accOf(it)!==pubState.acc) return false;
   if(skip!=='region' && pubState.region!=='all' && pubRegionOf(it)!==pubState.region) return false;
-  if(skip!=='pop' && pubState.pop!=='all' && pubPopOf(it)!==pubState.pop) return false;
+  if(skip!=='pop' && pubState.pop!=='all' && pubPopsOf(it).indexOf(pubState.pop)<0) return false;
   return true;
 }
 function pubCountOpt(facet,val){
@@ -9888,7 +9931,7 @@ function pubCountOpt(facet,val){
     if(facet==='cat') return it.cats.indexOf(val)>=0;
     if(facet==='acc') return accOf(it)===val;
     if(facet==='region') return pubRegionOf(it)===val;
-    if(facet==='pop') return pubPopOf(it)===val;
+    if(facet==='pop') return pubPopsOf(it).indexOf(val)>=0;
     return true;
   }).length;
 }
@@ -9911,11 +9954,14 @@ function pubSideRender(){
   });
   var popBox=document.getElementById('pub-pop');
   if(popBox){
-    var cnt={};
-    pubItems().forEach(function(it){var p=pubPopOf(it);cnt[p]=(cnt[p]||0)+1});
-    var opts=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,12);
-    popBox.innerHTML=btn('pop','all','全部',pubCountOpt('pop','all'))
-      +opts.map(function(p){return btn('pop',p,p,pubCountOpt('pop',p))}).join('');
+    var opts=PUB_POPS.map(function(p){return {k:p[0],t:p[1],n:pubCountOpt('pop',p[0])}});
+    opts.sort(function(a,b){
+      if(a.k==='other') return 1;
+      if(b.k==='other') return -1;
+      return b.n-a.n;
+    });
+    popBox.innerHTML=btn('pop','all','全部人群',pubCountOpt('pop','all'))
+      +opts.map(function(o){return btn('pop',o.k,o.t,o.n)}).join('');
   }
 }
 function pubSetFacet(facet,val){
@@ -9950,9 +9996,10 @@ function pubFiltered(){
 function pubCard(it){
   if(it.k==='cur'){
     var d=it.raw, tc=d.cat==='m1'?'ok':(d.cat==='m3'?'warn':'grey');
-    return '<div class="dset-card" onclick="pubOpenCurated(\''+d.id+'\')"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><h4>'+d.title+'</h4><div style="display:flex;gap:4px;flex-shrink:0;align-items:center"><span class="chip '+tc+'">'+(d.tag||'')+'</span>'+accBadge(accOf(it))+'</div></div><div class="dc-en">'+(d.en||'')+'</div><p>'+(d.summary||'')+'</p><div class="dc-foot"><span>'+(d.footL||'')+'</span><span>'+(d.footR||'')+'</span></div></div>';
+    var pops=pubPopsOf(it).slice(0,2).map(function(k){return '<span class="chip grey" style="font-size:10.5px">'+catEsc(pubPopsLabel([k]))+'</span>'}).join(' ');
+    return '<div class="dset-card" onclick="pubOpenCurated(\''+d.id+'\')"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><h4>'+d.title+'</h4><div style="display:flex;gap:4px;flex-shrink:0;align-items:center"><span class="chip '+tc+'">'+(d.tag||'')+'</span>'+accBadge(accOf(it))+'</div></div><div class="dc-en">'+(d.en||'')+'</div><p>'+(d.summary||'')+'</p><div style="display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 4px">'+pops+'</div><div class="dc-foot"><span>'+(d.footL||'')+'</span><span>'+(d.footR||'')+'</span></div></div>';
   }
-  return catCard(it.raw);
+  return catCard(it.raw,it);
 }
 
 function pubRender(){
@@ -10018,12 +10065,17 @@ function pubOpenCurated(id){
   bg.querySelector('.modal').scrollTop=0;
 }
 
-function catCard(d){
+function catCard(d,it){
   var chips=accBadge(accOf({k:'cat',id:d.id,raw:d}));
   (d.category_letters||[]).slice(0,3).forEach(function(k){
     var nm=((window.CATALOG.categories||{})[k]||{}).name||'';
     chips+='<span class="cat-chip">'+k+' '+catEsc(nm)+'</span>';
   });
+  if(it && typeof pubPopsOf==='function'){
+    pubPopsOf(it).slice(0,2).forEach(function(k){
+      chips+='<span class="cat-chip">'+catEsc(pubPopsLabel([k]))+'</span>';
+    });
+  }
   var meta='';
   if(d.region) meta+='<span class="cat-chip t">'+catEsc(d.region)+'</span>';
   if(d.sample_size && d.sample_size!=='-') meta+='<span class="cat-chip t">n='+catEsc(d.sample_size)+'</span>';
