@@ -14716,7 +14716,7 @@ function privSideRender(){
   var cb=document.getElementById('priv-cats');
   if(cb){
     cb.innerHTML=btn('cat','all','全部类别',privCountOpt('cat','all'))
-      +privKeys().map(function(k){return btn('cat',k,((H_CAT_DESC[k]||{}).cn||k)+'（'+k.slice(0,1)+'）',privCountOpt('cat',k))}).join('');
+      +privKeys().map(function(k){return btn('cat',k,(H_CAT_DESC[k]||{}).cn||k,privCountOpt('cat',k))}).join('');
   }
   var tb=document.getElementById('priv-type');
   if(tb){
