@@ -469,6 +469,13 @@ select{cursor:pointer}
 .ag-tb th,.ag-tb td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;line-height:1.55}
 .ag-tb th{background:rgba(124,58,237,.12);color:#c4b5fd;font-weight:600;white-space:nowrap}
 .ag-msg code{background:rgba(124,58,237,.14);padding:1px 5px;border-radius:4px;font-size:11px;color:#c4b5fd;word-break:break-all}
+.ag-q2{margin:8px 0 6px;color:#e9e9f0;font-size:12.8px}
+.ag-ctx{font-size:11px;color:var(--muted);margin:0 0 6px;letter-spacing:.1px}
+.ag-ctx b{color:#a78bfa;font-weight:600}
+.ag-ctx i{font-style:normal;color:#67e8f9}
+.ag-chips-in{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 2px}
+.ag-chips-in button{font-size:11.5px;padding:5px 11px;border-radius:999px;border:1px solid rgba(6,182,212,.4);background:rgba(6,182,212,.10);color:#67e8f9;cursor:pointer;transition:all .15s}
+.ag-chips-in button:hover{background:rgba(6,182,212,.24);color:#fff;border-color:#22d3ee}
 .ag-row .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
 @media(max-width:880px){.ag-shell{flex-direction:column}.ag-mascot{flex-direction:row;width:100%;gap:12px}.ag-mascot svg{width:76px;height:76px}.ag-log{max-height:60vh}}
 /* ===== 分享等级设置卡 ===== */
@@ -6204,24 +6211,6 @@ function agFold(d){
   };
   bd.parentNode.insertBefore(b,bd.nextSibling);
 }
-function agAddActs(d,q){
-  if(!d) return;
-  var it=AG_CTX.intent;
-  var sug;
-  if(it==='lit') sug=[['我需要准备哪些数据','我需要准备哪些数据'],['该用什么统计方法','这类数据该用什么统计方法'],['帮我把想法写成假设','帮我把这个想法改写成可检验的研究假设']];
-  else if(it==='method') sug=[['需要准备哪些数据','我需要准备哪些数据'],['怎么在浏览器里分析','怎么在浏览器里直接做分析'],['先确认已有研究','这个题目目前有哪些已有研究']];
-  else if(it==='data') sug=[['该用什么统计方法','这类数据该用什么统计方法'],['怎么设置分享等级','我的数据该怎么设置分享等级'],['怎么用爬虫抓数据','怎么用爬虫脚本抓取这个主题的数据']];
-  else if(it==='hypo') sug=[['该用什么统计方法','这类数据该用什么统计方法'],['需要准备哪些数据','我需要准备哪些数据'],['先确认已有研究','这个题目目前有哪些已有研究']];
-  else if(it==='scale') sug=[['量表结果怎么分析','这类数据该用什么统计方法'],['需要准备哪些数据','我需要准备哪些数据']];
-  else sug=[['这个题目目前有哪些已有研究','这个题目目前有哪些已有研究'],['这类数据该用什么统计方法','这类数据该用什么统计方法'],['我需要准备哪些数据','我需要准备哪些数据']];
-  var acts=document.createElement('div'); acts.className='ag-acts';
-  var h='<span class="lb">继续追问</span>';
-  sug.forEach(function(s){ h+='<button data-q="'+agEsc(s[1])+'" onclick="agAsk(this.getAttribute(\'data-q\'))">'+agEsc(s[0])+'</button>'; });
-  h+='<button onclick="agCopyAnswer(this)">复制回答</button>';
-  acts.innerHTML=h;
-  d.appendChild(acts);
-  var log=document.getElementById('ag-log'); if(log) log.scrollTop=log.scrollHeight;
-}
 function agCopyAnswer(btn){
   var d=btn.closest('.ag-msg'); var bd=d?d.querySelector('.ag-bd'):null;
   var txt=bd?(bd.innerText||bd.textContent||''):'';
@@ -6252,11 +6241,10 @@ function agReset(){
 }
 function agFocus(){ var i=document.getElementById('ag-input'); if(i){ try{i.focus({preventScroll:true})}catch(e){} } }
 function agGreet(){
-  var d=agPush('bot','你好，我是小研 👋 把研究想法说给我（哪怕还很模糊），我会帮你做三件事：'
-    +'<h5>① 把问题问清楚</h5>② 给出一份能落地执行的研究步骤<h5>③ 指出本站哪个模块能直接用</h5>'
-    +'<div class="ag-mods"><button onclick="go(\'taxonomy\')">先看主题图谱</button><button onclick="go(\'datasets\')">先看有哪些数据</button></div>',true);
+  AG_S={pop:'',out:'',qtype:'',data:''};
+  agPush('bot','你好，我是小研。我们一句一句来，先定人群 —— <p class="ag-q2">你打算研究<b>哪个人群</b>？</p>'
+    +agChipsHtml(AG_SLOT_CFG.pop.chips),true);
   var log=document.getElementById('ag-log'); if(log) log.scrollTop=log.scrollHeight;
-  return d;
 }
 function agDetect(q,map){
   for(var i=0;i<map.length;i++){ if(new RegExp(map[i][0]).test(q)) return map[i][1]; }
@@ -6275,8 +6263,13 @@ function agAsk(text){
   if(log){ log.appendChild(t); log.scrollTop=log.scrollHeight; }
   setTimeout(function(){
     var tt=document.getElementById('ag-typing'); if(tt) tt.remove();
-    var d=agPush('bot',agAnswer(q));
-    agAddActs(d,q);
+    var r=agTurn(q);
+    var d=agPush('bot', r.h + (r.chips?agChipsHtml(r.chips):''), /ag-q2|ag-chips-in/.test(r.h));
+    if(d){
+      var acts=document.createElement('div'); acts.className='ag-acts';
+      acts.innerHTML='<button onclick="agCopyAnswer(this)">复制回答</button>';
+      d.appendChild(acts);
+    }
     agSetBusy(false);
     agLlmSupplement(q);
   }, 520);
@@ -6310,7 +6303,7 @@ var AG_LEX=[
 var AG_INTENTS=[
   ['lit','已有研究|别人做过|做过哪些|研究现状|研究进展|做到什么程度|文献综述|有研究吗|被研究过|系统综述|研究缺口|文献多'],
   ['hypo','改写|写成假设|研究假设|研究问题怎么写|帮我写|PICO|PECO'],
-  ['data','准备哪些数据|需要什么数据|要什么数据|有哪些数据|数据集|数据从哪|哪里找数据|数据来源|公开数据|有数据吗'],
+  ['data','准备哪些数据|需要什么数据|需要哪些数据|要什么数据|要哪些数据|哪些数据|数据集|数据从哪|哪里找数据|数据来源|公开数据|有数据吗'],
   ['method','统计方法|怎么分析|如何分析|分析方法|用什么模型|怎么建模|回归|显著性检验|检验方法|怎么算'],
   ['scale','量表|问卷|测量工具|筛查工具|用什么工具'],
   ['share','分享等级|共享等级|L0|L1|L2|L3|申请下载|审批|开放等级'],
@@ -6514,21 +6507,177 @@ function agAnsPlan(q){
   return h;
 }
 
-/* 意图路由 */
-function agAnswer(q){
+/* ---------- 一问一答：槽位式对话（一次只问一件事） ---------- */
+var AG_S={pop:'',out:'',qtype:'',data:''};
+var AG_SLOT_CFG={
+  pop:{q:'先确认第一件事：<b>研究对象是谁</b>？',
+    chips:[['青少年 / 学生','青少年'],['孕产妇 / 围产期','孕产妇'],['老年人群','老年人'],['职业人群（医护、教师）','职业人群'],['临床患者','患者']]},
+  out:{q:'这个人群里，你关心的<b>结局</b>是哪个？',
+    chips:[['抑郁','抑郁'],['焦虑','焦虑'],['睡眠问题','睡眠'],['压力 / 职业倦怠','压力'],['孤独感','孤独'],['服务利用 / 就诊','服务利用']]},
+  qtype:{q:'你想回答<b>哪一类研究问题</b>？',
+    chips:[['什么因素影响它','影响因素'],['干预有没有效果','干预效果'],['发生率有多高','患病率'],['政策 / 项目实施效果','政策评估'],['机制（脑、基因、炎症）','机制'],['量表是否可靠','量表验证']]},
+  data:{q:'最后一个问题：<b>你手上有没有数据</b>？',
+    chips:[['已经有数据','已经有数据'],['还没有数据','还没有数据'],['不确定','不确定']]}
+};
+function agMissing(){
+  if(!AG_S.pop) return 'pop';
+  if(!AG_S.out) return 'out';
+  if(!AG_S.qtype) return 'qtype';
+  if(!AG_S.data) return 'data';
+  return '';
+}
+function agChipsHtml(chips){
+  if(!chips||!chips.length) return '';
+  return '<div class="ag-chips-in">'+chips.map(function(c){
+    if(c.length>2 && c[2]) return '<button onclick="go(\''+c[2]+'\')">'+agEsc(c[0])+'</button>';
+    var v=c[1]||c[0];
+    return '<button data-q="'+agEsc(v)+'" onclick="agAsk(this.getAttribute(\'data-q\'))">'+agEsc(c[0])+'</button>';
+  }).join('')+'</div>';
+}
+var AG_POP_SHORT={'青少年与学生群体':'青少年','孕产妇与围产期人群':'孕产妇','老年人群':'老年人','职业人群':'职业人群','儿童群体':'儿童','流动与迁移人群':'流动人口','临床患者人群':'患者'};
+function agFillSlots(q,intent){
+  var pop=agDetect(q,AG_POP); if(pop) AG_S.pop=AG_POP_SHORT[pop]||pop;
+  var OM=[[/抑郁/,'抑郁'],[/焦虑/,'焦虑'],[/睡眠|失眠/,'睡眠'],[/压力|倦怠|应激/,'压力'],[/孤独/,'孤独'],[/自杀|自伤/,'自杀风险'],[/成瘾/,'网络成瘾'],[/正念/,'正念'],[/服务利用|就诊|求助/,'服务利用']];
+  for(var i=0;i<OM.length;i++){ if(OM[i][0].test(q)){ AG_S.out=OM[i][1]; break; } }
+  var TM=[[/影响因素|风险因素|相关因素|决定因素/,'影响因素'],[/政策|法规|规划/,'政策评估'],[/干预|疗效|效果/,'干预效果'],[/患病率|流行病|发病率/,'患病率'],[/机制|脑|影像|基因|炎症/,'机制'],[/量表|问卷|信效度/,'量表验证'],[/预测|模型/,'预测建模'],[/质性|访谈/,'质性'],[/成本|经济/,'卫生经济学']];
+  if(!(intent==='scale' && AG_S.qtype)){    // 只是问量表，不该改掉已定的研究问题类型
+    for(var j=0;j<TM.length;j++){ if(TM[j][0].test(q)){ AG_S.qtype=TM[j][1]; break; } }
+  }
+  var noData=/没有数据|没数据|还没有|暂时没有|尚未收集|没有收集|还没收集|无数据|没有/.test(q);
+  var hasData=/已有数据|有数据|已经有|手上有|我有|自己收|已经收/.test(q);
+  if(noData) AG_S.data='没有';
+  else if(hasData) AG_S.data='已有';
+  else if(/不确定|不知道|先看看|说不准/.test(q)) AG_S.data='不确定';
+  if(/青少年|学生/.test(q)) AG_S.pop=AG_S.pop||'青少年';
+}
+function agTerms2(){ var t=agTerms(); return {pop:t.pop||'adolescent',outc:t.outc||'depression'}; }
+function agSlotAsk(slot){
+  var c=AG_SLOT_CFG[slot];
+  return '<p class="ag-q2">'+c.q+'</p>'+agChipsHtml(c.chips);
+}
+/* 一行上下文：让用户看到我确实按他说的在答，而不是自说自话 */
+function agCtxLine(intent){
+  var L={lit:'已有研究',method:'统计方法',data:'需要的数据',hypo:'研究假设',scale:'量表选择',share:'分享等级',analyze:'在线分析'};
+  var parts=[];
+  if(AG_S.pop) parts.push('人群 <i>'+agEsc(AG_S.pop)+'</i>');
+  if(AG_S.out) parts.push('结局 <i>'+agEsc(AG_S.out)+'</i>');
+  if(AG_S.qtype) parts.push('问题 <i>'+agEsc(AG_S.qtype)+'</i>');
+  if(!parts.length && !L[intent]) return '';
+  return '<div class="ag-ctx">'+(L[intent]?'你问的是 <b>'+L[intent]+'</b>':'记下了')
+    +(parts.length?' · '+parts.join(' · '):'')+'</div>';
+}
+/* 短答：每条只回答一个问题，3~5 行；详细版放「展开」按钮里 */
+function agShortLit(){
+  var t=agTerms2();
+  var base=t.pop+' AND '+t.outc;
+  var rev='('+base+') AND (systematic review OR meta-analysis)';
+  return '<p>用这一组检索式就能判断有没有人做过：</p><p><code>'+agEsc(rev)+'</code></p>'
+    +'<p>近 3 年有系统综述 → 题目已基本做完，要换角度（人群／结局／政策落地）；只有零星横断面 → 可做。</p>'
+    +'<div class="ag-mods"><button onclick="agSearchJump(\''+agEsc(base).replace(/'/g,'')+'\')">就在本站检索</button>'
+    +'<a class="ag-link" href="'+agPubmedUrl(rev)+'" target="_blank" rel="noopener">PubMed ↗</a>'
+    +'<button onclick="agAsk(\'展开已有研究\')">看详细判断标准</button></div>';
+}
+function agShortMethod(){
+  var M={'影响因素':'多因素 Logistic 或线性回归：先单因素筛 p&lt;0.1，再看 VIF&lt;5 与共线性。',
+    '干预效果':'ITT 分析 + 重复测量混合模型，报告效应量 Cohen d 与 95%CI。',
+    '患病率':'加权患病率与 95%CI（复杂抽样要用 svyset 标抽样权重）。',
+    '政策评估':'DID 双重差分，先做平行趋势检验，再控制省份/年份固定效应。',
+    '机制':'中介/调节分析，Bootstrap 5000 次给间接效应置信区间。',
+    '量表验证':'Cronbach α（&gt;0.8）+ CFA 拟合（CFI/TLI&gt;0.9，RMSEA&lt;0.08）+ ROC/AUC。',
+    '预测建模':'Logistic/Cox + 交叉验证，报 AUC、校准曲线与决策曲线。',
+    '质性':'主题分析或扎根理论，双人编码到饱和，报 Kappa。',
+    '卫生经济学':'ICER 成本-效果比 + 单因素与概率敏感性分析。'};
+  return '<p>你选的是<b>'+(AG_S.qtype||'未明确')+'</b>，主分析建议：</p><p>'+(M[AG_S.qtype]||'先定设计再选模型：横断面→回归；纵向→GEE/混合模型；政策→DID。')+'</p>'
+    +'<div class="ag-mods"><button onclick="go(\'crawl\')">在浏览器里直接跑</button>'
+    +'<button onclick="agAsk(\'展开统计方法\')">看完整对照表</button></div>';
+}
+function agShortData(){
+  var t=agTerms2();
+  return '<p>这个题目最少需要三类变量：</p><ul>'
+    +'<li>结局：'+agEsc(AG_S.out||'抑郁')+' 的标准化量表分（PHQ-9 / GAD-7 / PSQI 等）</li>'
+    +'<li>核心暴露：'+(AG_S.qtype==='干预效果'?'是否接受干预 / 干预剂量':agEsc(AG_S.qtype==='政策评估'?'政策实施地区与年份':'个体·家庭·学校/机构三层因素'))+'</li>'
+    +'<li>协变量与标识：年龄、性别、教育、收入、城乡、年份、个体 ID（做纵向必需）</li></ul>'
+    +'<div class="ag-mods"><button onclick="go(\'datasets\')">去数据集收录找现成的</button>'
+    +'<button onclick="agAsk(\'展开公开数据\')">看公开数据清单</button></div>';
+}
+function agShortHypo(){
+  var t=agTerms2();
+  return '<p>按 PECO 骨架写成一句话：</p>'
+    +'<p>在 <b>'+(AG_S.pop||'目标人群')+'</b> 中，<b>X</b> 是否与 <b>'+(AG_S.out||'心理健康结局')+'</b> 相关，控制混杂 C，观察期 T。</p>'
+    +'<p>可检验假设 H1：X 水平越高，'+(AG_S.out||'结局')+' 越差（β&gt;0，p&lt;0.05）。</p>'
+    +'<div class="ag-mods"><button onclick="go(\'agent\')">让智能体写研究现状</button>'
+    +'<button onclick="agAsk(\'展开研究假设\')">看调节/中介假设写法</button></div>';
+}
+function agShortScale(){
+  return '<p>按结局直接选（都有中文版、信效度可查）：</p><ul>'
+    +'<li>抑郁 → <b>PHQ-9</b>（9 题，≥10 中度）；青少年可用 PHQ-A</li>'
+    +'<li>焦虑 → <b>GAD-7</b>（7 题，≥10 需评估）</li>'
+    +'<li>'+(AG_S.pop==='孕产妇'?'孕产妇 → <b>EPDS</b>（10 题，≥13 提示风险）':'睡眠 → <b>PSQI</b>（&gt;7 分睡眠差）')+'</li></ul>'
+    +'<div class="ag-mods"><button onclick="go(\'datasets\')">量表索引</button>'
+    +'<button onclick="agAsk(\'展开量表\')">看完整量表表</button></div>';
+}
+function agShortShare(){
+  return '<p>规则很简单：公开爬取的数据自动 <b>L0 公开</b>；你上传的数据由你在「数据集收录」里自己设 L0–L3；'
+    +'<b>L2 需要贡献者 + 管理员双重审批</b>才发限时链接。</p>'
+    +'<div class="ag-mods"><button onclick="go(\'datasets\')">去设置分享等级</button></div>';
+}
+function agShortAnalyze(){
+  return '<p>到「数据爬取与智能分析 → 浏览器内分析」拖入 CSV/Excel 即可，数据不上传服务器。先看描述统计与缺失率，再跑回归。</p>'
+    +'<div class="ag-mods"><button onclick="go(\'crawl\')">打开浏览器内分析</button></div>';
+}
+function agPlanShort(){
+  var t=agTerms2();
+  var base=t.pop+' AND '+t.outc;
+  var dataLine=AG_S.data==='已有'?'用你手上的数据先做描述统计与缺失检查':(AG_S.data==='没有'?'去「数据集收录」找公开数据（CFPS/CHARLS 等），不够再用爬虫抓年鉴':'先确认数据可得性，再决定用现成数据还是自建问卷');
+  var M={'影响因素':'Logistic / 线性回归（先单因素后多因素）','干预效果':'ITT + 混合模型 + 效应量','患病率':'加权患病率 + 95%CI','政策评估':'DID + 平行趋势检验','机制':'中介分析（Bootstrap）','量表验证':'α + CFA + ROC','预测建模':'Logistic/Cox + 交叉验证','质性':'主题分析','卫生经济学':'ICER + 敏感性分析'};
+  return '<p>信息够了：<b>'+AG_S.pop+' · '+AG_S.out+' · '+AG_S.qtype+' · 数据：'+AG_S.data+'</b>。精简方案四步：</p><ol>'
+    +'<li>检索式 <code>'+agEsc(base)+'</code>，先确认是否已有人做过</li>'
+    +'<li>数据：'+dataLine+'</li>'
+    +'<li>主分析：'+(M[AG_S.qtype]||'按设计选模型')+'</li>'
+    +'<li>报告：按 STROBE 清单写，做 2 项稳健性检验</li></ol>'
+    +'<div class="ag-mods"><button onclick="agSearchJump(\''+agEsc(base).replace(/'/g,'')+'\')">开始检索</button>'
+    +'<button onclick="go(\'datasets\')">找数据</button><button onclick="agAsk(\'重来\')">换个题目</button></div>';
+}
+/* 对话主循环：一次只处理一件事，回答完再问下一个空位 */
+function agTurn(q){
+  if(/重来|重新开始|换个题目|换个问题|清空/.test(q)){
+    AG_S={pop:'',out:'',qtype:'',data:''};
+    return {h:'好，我们重新开始。<p class="ag-q2">这次想研究<b>哪个人群</b>？</p>'+agChipsHtml(AG_SLOT_CFG.pop.chips)};
+  }
   var intent=agIntent(q);
-  agUpdateCtx(q,intent);
-  if(intent==='share') return agAnsShare();
-  if(intent==='analyze') return agAnsAnalyze();
-  if(!AG_CTX.en.length && !AG_CTX.topic) return agAnsNeedTopic(q);
-  var body='';
-  if(intent==='lit') body=agAnsLit(q);
-  else if(intent==='method') body=agAnsMethod(q);
-  else if(intent==='data') body=agAnsData(q);
-  else if(intent==='hypo') body=agAnsHypo(q);
-  else if(intent==='scale') body=agAnsScale(q);
-  else body=agAnsPlan(q);
-  return agEcho(q)+body;
+  agFillSlots(q,intent);
+  var lex=agLex(q);
+  if(lex.en.length){ AG_CTX.en=lex.en; AG_CTX.zh=lex.zh; }
+  if(lex.pop){ AG_CTX.pop=lex.pop; }
+  AG_CTX.intent=intent;
+
+  var detail=/展开|详细|完整|看更多|全部/.test(q);
+  if(/精简方案|给我方案|出个方案/.test(q)) return {h:agPlanShort()};
+  if(detail){
+    if(/已有研究|文献/.test(q)) return {h:agAnsLit(q)};
+    if(/统计|方法/.test(q)) return {h:agAnsMethod(q)};
+    if(/公开数据|数据清单/.test(q)) return {h:agAnsData(q)};
+    if(/假设/.test(q)) return {h:agAnsHypo(q)};
+    if(/量表/.test(q)) return {h:agAnsScale(q)};
+  }
+  var h='', chips=null;
+  if(intent==='lit') h=agShortLit();
+  else if(intent==='method') h=agShortMethod();
+  else if(intent==='data') h=agShortData();
+  else if(intent==='hypo') h=agShortHypo();
+  else if(intent==='scale') h=agShortScale();
+  else if(intent==='share') return {h:agShortShare()};
+  else if(intent==='analyze') return {h:agShortAnalyze()};
+
+  if(!h){                                  // 没识别出明确问题：只问下一个空位
+    var miss0=agMissing();
+    if(miss0) return {h:agCtxLine('')+agSlotAsk(miss0)};
+    return {h:agCtxLine('')+'<p>四件事都齐了，要我把它变成一份四步方案吗？</p>'
+      +agChipsHtml([['看精简方案','给我精简方案'],['先问已有研究','这个题目目前有哪些已有研究'],['先问需要什么数据','需要哪些数据']])};
+  }
+  var miss=agMissing();
+  if(!miss) return {h:agCtxLine(intent)+h+'<div class="ag-mods"><button onclick="agAsk(\'给我精简方案\')">看精简方案</button></div>'};
+  return {h:agCtxLine(intent)+h+'<p class="ag-q2">下一个问题：'+AG_SLOT_CFG[miss].q.replace(/^先确认第一件事：|^最后一个问题：/,'')+'</p>'+agChipsHtml(AG_SLOT_CFG[miss].chips)};
 }
 
 async function agLlmSupplement(q){
