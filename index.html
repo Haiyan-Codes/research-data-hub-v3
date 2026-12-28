@@ -5762,16 +5762,87 @@ else:
 <!-- ============ PAGE 5: ABOUT ============ -->
 <!-- ============ PAGE CRAWL: 数据爬取与智能分析 ============ -->
 <section id="p-crawl" class="page">
-  <div class="page-title"><h2>数据爬取与智能分析</h2><div class="meta">多源聚合 · 中文政策与讲话 · 自动分类摘要 · 本地输出 · 文档转数据 · Pyodide 智能分析</div></div>
+<style id="cz-style">
+/* ===== 数据爬取与智能分析 · 分区工作台 ===== */
+#p-crawl .cz-nav{position:sticky;top:58px;z-index:30;display:flex;flex-wrap:wrap;gap:8px;
+  margin:14px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(12,14,22,.92);backdrop-filter:blur(10px);box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#p-crawl .cz-nav a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);background:var(--bg-elev);white-space:nowrap}
+#p-crawl .cz-nav a:hover{color:var(--ink);border-color:var(--accent2);transform:translateY(-1px)}
+#p-crawl .cz-zone{margin-top:26px;scroll-margin-top:120px}
+#p-crawl .cz-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 2px 10px;
+  border-bottom:1px dashed var(--line);margin-bottom:4px}
+#p-crawl .cz-badge{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;flex:0 0 auto;color:#fff}
+#p-crawl .cz-title{font-size:17px;font-weight:700;color:var(--ink);margin:0}
+#p-crawl .cz-desc{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6}
+#p-crawl .cz-tag{font-size:11.5px;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+#p-crawl .cz-tag.local{color:#fbbf24;background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35)}
+#p-crawl .cz-tag.browser{color:#34d399;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
+#p-crawl .cz-tag.ref{color:var(--muted);background:rgba(148,163,184,.1);border-color:var(--line)}
+#p-crawl .cz-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;
+  padding:20px 22px;margin-top:14px;box-shadow:0 2px 16px rgba(0,0,0,.18)}
+#p-crawl .cz-card>h3:first-child{margin-top:0;font-size:15.5px}
+#p-crawl .cz-zone[data-c="violet"] .cz-badge{background:linear-gradient(135deg,#7c3aed,#6366f1)}
+#p-crawl .cz-zone[data-c="violet"] .cz-card{border-left:3px solid rgba(124,58,237,.55)}
+#p-crawl .cz-zone[data-c="amber"] .cz-badge{background:linear-gradient(135deg,#f59e0b,#f472b6)}
+#p-crawl .cz-zone[data-c="amber"] .cz-card{border-left:3px solid rgba(244,114,182,.5)}
+#p-crawl .cz-zone[data-c="cyan"] .cz-badge{background:linear-gradient(135deg,#0891b2,#22d3ee)}
+#p-crawl .cz-zone[data-c="cyan"] .cz-card{border-left:3px solid rgba(34,211,238,.5)}
+#p-crawl .cz-zone[data-c="green"] .cz-badge{background:linear-gradient(135deg,#059669,#34d399)}
+#p-crawl .cz-zone[data-c="green"] .cz-card{border-left:3px solid rgba(52,211,153,.45)}
+#p-crawl .cz-zone[data-c="grey"] .cz-badge{background:linear-gradient(135deg,#475569,#64748b)}
+#p-crawl .cz-zone[data-c="grey"] .cz-card{border-left:3px solid rgba(148,163,184,.35)}
+/* 勾选列表：从散乱的 flex 换行改成规整网格 */
+#p-crawl .cz-grid{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px !important}
+/* 三个步骤卡内部节奏 */
+#p-crawl .cz-card .toolbar{margin-top:8px}
+#p-crawl .cz-card .toolbar:first-of-type{margin-top:0}
+#p-crawl .cz-step-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.7}
+/* 表单：带标签的规整网格 */
+#p-crawl .cz-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 16px;margin-top:4px}
+#p-crawl .cz-f{display:flex;flex-direction:column;gap:6px}
+#p-crawl .cz-f>span:first-child{font-size:12px;font-weight:600;color:var(--ink2)}
+#p-crawl .cz-f .input,#p-crawl .cz-f select{width:100%;box-sizing:border-box}
+#p-crawl .cz-inline{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);min-height:44px;
+  padding:0 12px;border:1px dashed var(--line);border-radius:8px}
+#p-crawl .cz-checks{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px;
+  padding-top:14px;border-top:1px dashed var(--line)}
+#p-crawl .cz-checks-label{font-size:12px;font-weight:600;color:var(--ink2)}
+#p-crawl .cz-hint{color:var(--muted);font-size:12px;margin:10px 0 0;line-height:1.75}
+@media (max-width:720px){
+  #p-crawl .cz-card{padding:16px 14px}
+  #p-crawl .cz-nav{top:52px;gap:6px;padding:8px}
+}
+</style>
 
-  <div class="about-card" style="background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(6,182,212,.05));border:1px solid rgba(124,58,237,.3)">
+  <div class="page-title"><h2>数据爬取与智能分析</h2><div class="meta">多源聚合 · 中文政策与讲话 · 自动分类摘要 · 本地输出 · 文档转数据 · Pyodide 智能分析</div></div>
+  <div class="cz-nav">
+    <a href="#cz-a" onclick="return czGo('cz-a',event)">🧭 A 采集数据（爬虫脚本）</a>
+    <a href="#cz-b" onclick="return czGo('cz-b',event)">🧾 B 文档转编码数据</a>
+    <a href="#cz-c" onclick="return czGo('cz-c',event)">📚 C 主题一键汇编</a>
+    <a href="#cz-d" onclick="return czGo('cz-d',event)">🤖 D AI 智能分析</a>
+    <a href="#cz-e" onclick="return czGo('cz-e',event)">📖 E 附录：密钥 / Python / 运行</a>
+  </div>
+
+  <div class="cz-zone" id="cz-a" data-c="violet">
+    <div class="cz-head">
+      <div class="cz-badge">A</div>
+      <div style="flex:1;min-width:220px">
+        <p class="cz-title">采集数据：生成并下载爬虫脚本</p>
+        <p class="cz-desc">选定主题与数据源 → 页面把配置写进 Python 脚本 → 本机运行脚本，把文献/政策/讲话/数据集抓到本地。</p>
+      </div>
+      <span class="cz-tag local">需本机运行 Python</span>
+    </div>
+    <div class="about-card cz-card">
     <h3 style="margin-top:0">工作原理</h3>
     <p style="color:var(--ink2);line-height:1.7;margin:4px 0">输入研究主题 → 本页生成一个<b>定制化 Python 爬虫脚本</b>（已嵌入你的配置）→ 下载后在本地运行 → 脚本自动爬取多个公开学术数据源（含中国政府网政策文件库、人民网、领导人讲话库），去重、分类、AI 摘要后输出 Word/CSV/JSON 到本机。</p>
     <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">⚠ 由于 GitHub Pages 为静态托管、无法运行长时爬虫，爬取需在你本机执行。脚本已内置重试、去重、限流，遇到需账号的网站会使用你填写的凭证。</p>
   </div>
 
   <!-- 步骤 1：主题 -->
-  <div class="about-card" style="margin-top:18px">
+  <div class="about-card cz-card">
     <h3 style="margin-top:0">① 研究主题</h3>
     <div class="toolbar">
       <input class="input wide" id="crawl-topic" placeholder="例如：depression / mental health cohort / 青少年焦虑障碍" value="depression" oninput="crawlTopicInput(this.value)">
@@ -5805,11 +5876,11 @@ else:
   </div>
 
   <!-- 步骤 2：数据源 -->
-  <div class="about-card" style="margin-top:18px">
+  <div class="about-card cz-card">
     <h3 style="margin-top:0">② 选择数据源（可多选）</h3>
 
     <h4 style="margin:12px 0 6px;color:var(--accent2)">📚 开放文献源（无需账号）</h4>
-    <div id="src-open-lit" style="display:flex;flex-wrap:wrap;gap:10px">
+    <div id="src-open-lit" class="cz-grid">
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="pubmed" checked> PubMed</label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="crossref" checked> Crossref</label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="openalex" checked> OpenAlex</label>
@@ -5839,7 +5910,7 @@ else:
     </div>
 
     <h4 style="margin:18px 0 6px;color:var(--ok)">🗂️ 开放数据集源</h4>
-    <div style="display:flex;flex-wrap:wrap;gap:10px">
+    <div class="cz-grid">
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="harvard_dataverse" checked> Harvard Dataverse</label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="zenodo" checked> Zenodo<span style="color:var(--muted);font-size:11px">（经 DataCite）</span></label>
       <label class="src-chk"><input type="checkbox" class="c-src" data-s="who" checked> WHO GHO</label>
@@ -5880,7 +5951,7 @@ else:
   </div>
 
   <!-- 步骤 3：输出与 LLM -->
-  <div class="about-card" style="margin-top:18px">
+  <div class="about-card cz-card">
     <h3 style="margin-top:0">③ 输出设置</h3>
     <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
       <span style="color:var(--ink2)">输出格式：</span>
@@ -5914,8 +5985,19 @@ else:
     <div id="crawl-msg" style="margin-top:8px;color:var(--muted);font-size:13px;min-height:20px"></div>
   </div>
 
+  </div>
+
+  <div class="cz-zone" id="cz-d" data-c="green">
+    <div class="cz-head">
+      <div class="cz-badge">D</div>
+      <div style="flex:1;min-width:220px">
+        <p class="cz-title">AI 智能分析：把数据变成结论</p>
+        <p class="cz-desc">已抓到 CSV / 编码表后，用 LAMBDA 在线版或站内 Pyodide + DeepSeek 做统计建模与对话式分析。</p>
+      </div>
+      <span class="cz-tag browser">浏览器内 / 在线平台</span>
+    </div>
   <!-- ④ LAMBDA AI 智能分析引导 -->
-  <div class="about-card" id="data-analysis-chat" style="margin-top:24px;border:1px solid rgba(124,58,237,.35);background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(6,182,212,.06))">
+  <div class="about-card cz-card" id="data-analysis-chat">
     <h3 style="margin:0 0 6px;color:var(--accent2);font-size:18px">④ 🚀 LAMBDA AI 智能分析</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 14px;line-height:1.7">
       需要强大的 AI 智能体数据分析能力（XGBoost / rstan / CaDENCE / 完整统计建模）？
@@ -5950,9 +6032,20 @@ else:
     </p>
   </div>
 
+  </div>
+
+  <div class="cz-zone" id="cz-b" data-c="cyan">
+    <div class="cz-head">
+      <div class="cz-badge">B</div>
+      <div style="flex:1;min-width:220px">
+        <p class="cz-title">文档转编码数据：把已有 Word / PDF 变成可统计的表格</p>
+        <p class="cz-desc">上传政策文件、讲话稿、报告 → 按「历史时期·讲话场合·涉及人群·核心议题」四维自动编码 → 导出 CSV。全程本地，不上传服务器。</p>
+      </div>
+      <span class="cz-tag browser">浏览器内完成</span>
+    </div>
   <!-- ⑤ 文档 → 数据：政策/讲话文本编码 -->
-  <div class="about-card" id="doc2data" style="margin-top:24px;border:1px solid rgba(6,182,212,.35);background:linear-gradient(135deg,rgba(6,182,212,.05),rgba(124,58,237,.05))">
-    <h3 style="margin:0 0 6px;color:var(--accent2);font-size:18px">⑤ 文档 → 数据：政策 / 讲话文本按规则编码</h3>
+  <div class="about-card cz-card" id="doc2data">
+    <h3 style="margin:0 0 6px;color:var(--accent2);font-size:16px">⑤ 上传文件 · 四维自动编码</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px;line-height:1.7">
       上传 Word（.docx）或 PDF 的政策文件、讲话稿、报告 → 自动切成段落/句子 →
       按 <b>历史时期 · 讲话场合 · 涉及人群 · 核心议题</b> 四个维度打编码 →
@@ -5989,9 +6082,20 @@ else:
     </details>
   </div>
 
+  </div>
+
+  <div class="cz-zone" id="cz-c" data-c="amber">
+    <div class="cz-head">
+      <div class="cz-badge">C</div>
+      <div style="flex:1;min-width:220px">
+        <p class="cz-title">主题一键汇编：输入研究主题，产出证据单元汇编</p>
+        <p class="cz-desc">自动检索讲话库 / 政策库 / 中文文献 → 抓取原文中含检索词的段落 → 生成带编印说明·凡例·分编·PID·证据等级的汇编（.docx/.md/CSV）。</p>
+      </div>
+      <span class="cz-tag local">讲话原文需本机脚本</span>
+    </div>
   <!-- ⑥ 资料汇编生成器：研究主题 → 证据单元汇编 -->
-  <div class="about-card" id="assemble" style="margin-top:24px;border:1px solid rgba(244,114,182,.45);background:linear-gradient(135deg,rgba(244,114,182,.07),rgba(124,58,237,.05))">
-    <h3 style="margin:0 0 6px;color:#f472b6;font-size:18px">⑥ 资料汇编生成器：研究主题 → 证据单元汇编</h3>
+  <div class="about-card cz-card" id="assemble">
+    <h3 style="margin:0 0 6px;color:#f472b6;font-size:16px">⑥ 配置 · 生成汇编</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px;line-height:1.7">
       输入研究主题与检索词 → 自动检索 <b>人民网·重要讲话库</b>、<b>国务院/部委政策文件库</b>、<b>中文期刊文献</b> →
       抓取原文中真正含检索词的段落 → 输出与正式汇编同结构的文档：
@@ -6003,50 +6107,55 @@ else:
       <b>②浏览器内直接生成</b>（仅政策库 + 开放文献库，讲话条目受限，适合快速试跑）。
     </p>
 
-    <div class="toolbar" style="flex-wrap:wrap;gap:8px">
-      <input class="input wide" id="asm-topic" placeholder="研究主题，例如：心理健康 / 青少年抑郁 / 老龄照护" value="心理健康">
-      <input class="input" id="asm-kw" style="flex:1;min-width:320px" placeholder="检索词（可留空：会按主题自动拆分并扩展同义词；多个词用逗号或空格分隔）">
+    <div class="cz-form">
+      <label class="cz-f"><span>研究主题</span>
+        <input class="input" id="asm-topic" placeholder="例如：心理健康 / 青少年抑郁 / 老龄照护" value="心理健康"></label>
+      <label class="cz-f"><span>检索词（留空＝按主题自动拆分并扩展同义词）</span>
+        <input class="input" id="asm-kw" placeholder="可用逗号或空格分隔，如：心理健康 心理疏导"></label>
+      <label class="cz-f"><span>汇编标题（留空自动生成）</span>
+        <input class="input" id="asm-title" placeholder="&lt;主题&gt;资料汇编"></label>
+      <label class="cz-f"><span>证据编号前缀（PID）</span>
+        <input class="input" id="asm-pid" value="ASM" title="如 MH → MH-2013-001"></label>
+      <label class="cz-f"><span>分编方式</span>
+        <select id="asm-periods">
+          <option value="hist" selected>按历史时期（5 编）</option>
+          <option value="year">按年份分编</option>
+          <option value="none">不分编（单一编）</option>
+        </select></label>
+      <label class="cz-f"><span>年份下限</span>
+        <select id="asm-year-min">
+          <option value="0" selected>不限年份</option>
+          <option value="2012">2012 年起</option>
+          <option value="2017">2017 年起</option>
+          <option value="2020">2020 年起</option>
+        </select></label>
+      <label class="cz-f"><span>条数上限</span>
+        <select id="asm-max-records">
+          <option value="50">最多 50 条</option>
+          <option value="120" selected>最多 120 条（推荐）</option>
+          <option value="200">最多 200 条</option>
+          <option value="400">最多 400 条（较慢）</option>
+        </select></label>
+      <label class="cz-f"><span>匹配方式</span>
+        <span class="cz-inline"><input type="checkbox" id="asm-fuzzy"> 模糊匹配检索词（更全但噪声大）</span></label>
+      <label class="cz-f"><span>DeepSeek API Key（可选）</span>
+        <input class="input" id="asm-key" type="password" placeholder="留空则用规则生成字段"></label>
+      <label class="cz-f"><span>模型</span>
+        <input class="input" id="asm-model" value="deepseek-chat"></label>
     </div>
-    <p style="color:var(--muted);font-size:12px;margin:6px 0 0;line-height:1.7">
-      ⚠ 讲话库/政策库只认<b>单词精确检索</b>（整句主题会返回 0 条）。所以系统会把主题句自动拆成检索词，
-      再按领域词表扩展（心理健康 → 精神卫生/心理疏导/心理服务/社会心理服务/心理健康教育/心理危机干预…），
-      生成后可在下方提示里看到实际使用的检索词。
-    </p>
-    <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:8px">
-      <input class="input" id="asm-title" style="flex:1;min-width:300px" placeholder="汇编标题（留空自动：<主题>资料汇编）">
-      <input class="input" id="asm-pid" style="max-width:140px" value="ASM" title="证据编号前缀，如 MH → MH-2013-001">
-      <select id="asm-periods" title="分编方式">
-        <option value="hist" selected>分编：按历史时期（5 编）</option>
-        <option value="year">分编：按年份</option>
-        <option value="none">不分编（单一编）</option>
-      </select>
-    </div>
-    <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:8px">
-      <select id="asm-year-min">
-        <option value="0" selected>不限年份</option>
-        <option value="2012">2012 年起</option>
-        <option value="2017">2017 年起</option>
-        <option value="2020">2020 年起</option>
-      </select>
-      <select id="asm-max-records">
-        <option value="50">最多 50 条证据单元</option>
-        <option value="120" selected>最多 120 条（推荐）</option>
-        <option value="200">最多 200 条</option>
-        <option value="400">最多 400 条（慢）</option>
-      </select>
-      <label class="src-chk"><input type="checkbox" id="asm-fuzzy"> 模糊匹配检索词</label>
-    </div>
-    <div class="toolbar" style="flex-wrap:wrap;gap:10px;margin-top:8px">
-      <span style="font-size:12.5px;color:var(--muted)">检索范围：</span>
+
+    <div class="cz-checks">
+      <span class="cz-checks-label">检索范围</span>
       <label class="src-chk"><input type="checkbox" id="asm-src-jhsjk" checked> 重要讲话库（本地脚本）</label>
       <label class="src-chk"><input type="checkbox" id="asm-src-gov" checked> 政策文件库</label>
-      <label class="src-chk"><input type="checkbox" id="asm-src-lit" checked> 中文文献（Crossref/OpenAlex/EuropePMC/DOAJ）</label>
-    </div>
-    <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+      <label class="src-chk"><input type="checkbox" id="asm-src-lit" checked> 中文文献（Crossref / OpenAlex / Europe PMC / DOAJ）</label>
       <label class="src-chk"><input type="checkbox" id="asm-use-llm"> 用 DeepSeek 撰写「对象/要点/关键词/编校注」</label>
-      <input class="input" id="asm-key" type="password" style="max-width:260px" placeholder="DeepSeek API Key（可选，留空则用规则）">
-      <input class="input" id="asm-model" style="max-width:150px" value="deepseek-chat">
     </div>
+    <p class="cz-hint">
+      ⚠ 讲话库/政策库只认<b>单词精确检索</b>（整句主题会返回 0 条）。系统会把主题句自动拆成检索词，
+      再按领域词表扩展（心理健康 → 精神卫生 / 心理疏导 / 心理服务 / 社会心理服务 / 心理健康教育 / 心理危机干预…），
+      生成后可在下方提示看到实际使用的检索词。
+    </p>
 
     <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:12px">
       <button class="btn primary" onclick="asmGenScript()">⬇ 下载本地汇编生成器（推荐）</button>
@@ -6058,8 +6167,18 @@ else:
     <div id="asm-preview" style="margin-top:12px"></div>
   </div>
 
-  <!-- ⑦ 补充材料 -->
-  <h3 style="margin:24px 0 8px;color:var(--accent);font-size:18px">⑦ 补充材料</h3>
+  </div>
+
+  <div class="cz-zone" id="cz-e" data-c="grey">
+    <div class="cz-head">
+      <div class="cz-badge">E</div>
+      <div style="flex:1;min-width:220px">
+        <p class="cz-title">附录：密钥、Python 与运行说明</p>
+        <p class="cz-desc">DeepSeek API Key 申请、Python 安装、脚本运行与排错。首次使用建议先看这里。</p>
+      </div>
+      <span class="cz-tag ref">参考</span>
+    </div>
+
 
   <!-- DeepSeek API Key 申请与购买指南 -->
   <details class="about-card" style="margin-top:18px" id="deepseek-guide">
@@ -6243,6 +6362,7 @@ else:
       </ul>
     </div>
   </details>
+  </div>
 </section>
 
 <section id="p-about" class="page">
@@ -23497,5 +23617,32 @@ window.resendVerifyEmail = async function(){
   }
 })();
 
+</script>
+
+<script>
+function czGo(id, ev){
+  if(ev) ev.preventDefault();
+  var el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  try{ history.replaceState(null,'','#'+id); }catch(e){}
+  return false;
+}
+(function(){
+  var nav=document.querySelector('#p-crawl .cz-nav');
+  if(!nav) return;
+  var links=[].slice.call(nav.querySelectorAll('a'));
+  var zones=links.map(function(a){ return document.getElementById(String(a.getAttribute('href')).slice(1)); });
+  function sync(){
+    var y=window.scrollY+160, idx=0;
+    zones.forEach(function(z,i){ if(z && z.offsetTop<=y) idx=i; });
+    links.forEach(function(a,i){
+      if(i===idx){ a.style.borderColor='var(--accent2)'; a.style.color='var(--ink)'; }
+      else { a.style.borderColor='var(--line)'; a.style.color='var(--ink2)'; }
+    });
+  }
+  window.addEventListener('scroll', sync, {passive:true});
+  document.addEventListener('click', function(){ setTimeout(sync, 400); });
+  sync();
+})();
 </script>
 </body></html>
