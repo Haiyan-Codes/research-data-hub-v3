@@ -22204,7 +22204,8 @@ function asmBuildUnits(items, cfg){
   // 同文转载：引文指纹相同则只保留证据等级最高的一条
   var frank={'A':0,'B':1,'D':2,'—':3}, fseen={}, uniq2=[];
   uniq.slice().sort(function(a,b){
-    var ra=frank[asmLevel(a)[0]]||2, rb=frank[asmLevel(b)[0]]||2;
+    var ra=frank[asmLevel(a)[0]], rb=frank[asmLevel(b)[0]];
+    ra=(ra===undefined?2:ra); rb=(rb===undefined?2:rb);
     return (ra-rb) || String(a.date||'').localeCompare(String(b.date||''));
   }).forEach(function(x){
     var q=String(((x.quotes&&x.quotes[0])||x.snippet||'')).replace(/[\W_]+/g,'');
