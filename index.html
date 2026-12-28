@@ -18398,12 +18398,13 @@ function newsReset(){newsPause();newsStart();}
           stMsg('sys',`🔍 检索 ${idx+1}/${Math.min(queries.length,5)}："${q.slice(0,60)}"`);
           try{
             let arr = [];
-            try{
-              const resp = await stFetch('/search',{query:q, limit:10, year_min:2015, keyConcepts: idx===0 ? keyConcepts : []},{timeoutMs:50000});
-              arr = resp && Array.isArray(resp.papers) ? resp.papers : [];
-            }catch(se){
-              stMsg('sys','⚠ 后端检索不可用（'+se.message+'），改用浏览器直连 PubMed / Crossref / OpenAlex…');
-              arr = await stLocalSearch(q, 10);
+            // 先浏览器直连（PubMed/Crossref/OpenAlex，无额度限制），云端检索仅作补充
+            try{ arr = await stLocalSearch(q, 10); }catch(e){}
+            if(!arr.length){
+              try{
+                const resp = await stFetch('/search',{query:q, limit:10, year_min:2015, keyConcepts: idx===0 ? keyConcepts : []},{timeoutMs:50000, retries:0});
+                arr = resp && Array.isArray(resp.papers) ? resp.papers : [];
+              }catch(se){ stMsg('sys','⚠ 云端检索不可用（'+String(se.message||se).slice(0,60)+'），本轮仅用浏览器直连结果'); }
             }
             if(arr.length){
               stAddPapers(arr);
@@ -18453,12 +18454,12 @@ function newsReset(){newsPause();newsStart();}
     try{
       stMsg('sys','🔍 补充检索：'+input);
       let arr=[];
-      try{
-        const resp = await stFetch('/search',{query:input,limit:15,year_min:2015},{timeoutMs:60000});
-        arr = resp && Array.isArray(resp.papers) ? resp.papers : [];
-      }catch(se){
-        stMsg('sys','⚠ 后端检索不可用（'+se.message+'），改用浏览器直连 PubMed / Crossref / OpenAlex…');
-        arr = await stLocalSearch(input, 15);
+      try{ arr = await stLocalSearch(input, 15); }catch(e){}
+      if(!arr.length){
+        try{
+          const resp = await stFetch('/search',{query:input,limit:15,year_min:2015},{timeoutMs:60000, retries:0});
+          arr = resp && Array.isArray(resp.papers) ? resp.papers : [];
+        }catch(se){ stMsg('sys','⚠ 云端检索不可用（'+String(se.message||se).slice(0,60)+'），本轮仅用浏览器直连结果'); }
       }
       if(arr.length){
         stAddPapers(arr);
