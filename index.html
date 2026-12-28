@@ -5384,19 +5384,9 @@ else:
 
     <!-- 后端代理配置 -->
     <div class="st-config" id="st-config">
-      <label>🛰 后端代理 (Cloudflare Worker)：</label>
-      <input id="st-worker-url" type="url" placeholder="例如：https://storm.mentalhealthresearch.top  （不需要加 /api）" value="https://storm.mentalhealthresearch.top">
-      <label style="margin-left:4px">🔑 SiliconFlow API Key：</label>
-      <input id="st-worker-key" type="password" placeholder="填自己的 SiliconFlow API Key (sk-开头) 或 管理员密码。留空则每天每IP享3次免费额度" value="">
-      <button class="btn sm teal" onclick="stSaveConfig()"> 保存到浏览器</button>
-      <button class="btn sm" onclick="stPingWorker()"> 测试连通性</button>
-      <span id="st-ping" style="font-size:12px;color:var(--muted)"></span>
-      <div style="width:100%;margin-top:8px;padding:10px 12px;background:rgba(16,185,129,.08);border-left:3px solid var(--ok);border-radius:6px;font-size:12.5px;line-height:1.65;color:var(--muted)">
-        <b style="color:var(--ok)">不想配服务器？用本地模式直接跑</b>：在下方输入框写主题（或点按钮后弹窗填写）→ 浏览器直接检索真实文献（含中文政策/讲话）→ 自动生成 8 章综述初稿。全程不需要 Worker，也不需要 API Key。
-        <div style="margin-top:6px">
-          <button class="btn primary sm" onclick="stLocalFromInput()">▶ 本地模式运行（无需服务器）</button>
-          <span id="st-local-status" style="margin-left:8px;font-size:12px;color:var(--accent2)"></span>
-        </div>
+      <div id="st-gate" style="width:100%;padding:10px 12px;background:rgba(245,158,11,.10);border-left:3px solid var(--warn);border-radius:6px;font-size:12.5px;line-height:1.7;color:var(--ink2)">
+        <b style="color:var(--warn)">使用前提：必须配置 DeepSeek API Key</b> —— 在下方填入 Key → 点「保存 Key」→ 点「测试」，
+        状态显示 <b>连接成功</b> 之后才能开始研究对话分析。Key 只保存在你自己的浏览器，不会上传本站。
       </div>
 
       <!-- 大模型写综述：用户自带 Key，浏览器直连 -->
@@ -5464,7 +5454,7 @@ else:
       <!-- 左：对话列 -->
       <div class="st-col st-col-chat">
         <div class="st-col-head"><h3>💬 对话与决策</h3><span class="st-count" id="st-chat-count">0 条</span></div>
-        <div class="st-col-body" id="st-chat"><!-- 动态消息流 --><div class="st-empty"><span class="st-emoji">🧑‍🔬</span>请先在上方设置你的 Cloudflare Worker 地址并保存，然后输入你想研究的主题（比如「青少年非自杀性自伤的心理干预」），我会先帮你澄清研究范围。</div></div>
+        <div class="st-col-body" id="st-chat"><!-- 动态消息流 --><div class="st-empty"><span class="st-emoji">🧑‍🔬</span>请先在上方填入 DeepSeek API Key 并点「保存 Key」→「测试」，看到「连接成功」后，输入你想研究的主题（比如「青少年非自杀性自伤的心理干预」），我会先帮你澄清研究范围。</div></div>
         <div class="st-chat-footer">
           <div class="st-actions" id="st-actions"></div>
           <div style="display:flex;gap:6px;margin-bottom:6px">
@@ -17519,7 +17509,7 @@ function newsReset(){newsPause();newsStart();}
     $('agent-classic').style.display = which==='classic'?'':'none';
     $('agent-storm').style.display = which==='storm'?'':'none';
     if(which==='storm'){
-      setTimeout(()=>{ stLoadConfig(); stRenderAll(); },30);
+      setTimeout(()=>{ stRenderAll(); },30);
     }
   };
 
@@ -17534,17 +17524,6 @@ function newsReset(){newsPause();newsStart();}
       url: (o.url || eu || 'https://storm.mentalhealthresearch.top'),
       key: (o.key || ek || '')
     };
-  }
-  window.stSaveConfig = function(){
-    const u = $('st-worker-url').value.trim().replace(/\/+$/,'');
-    const k = $('st-worker-key').value.trim();
-    localStorage.setItem(ST_LS_CFG, JSON.stringify({url:u,key:k}));
-    stMsg('sys','✅ 配置已保存到浏览器 localStorage。');
-    try{ $('st-ping').textContent = '已保存'; }catch(e){}
-  };
-  function stLoadConfig(){
-    const c = cfg();
-    try{ $('st-worker-url').value = c.url; $('st-worker-key').value = c.key; }catch(e){}
   }
   function extractErrMsg(data){
     if(!data) return 'Unknown error';
@@ -17604,45 +17583,6 @@ function newsReset(){newsPause();newsStart();}
       return data;
     }
   }
-  window.stPingWorker = async function(){
-    $('st-ping').textContent = '⏳';
-    $('st-ping').style.color = 'var(--muted)';
-    try{
-      const c = cfg();
-      if(!c.url) throw new Error('请先填写并保存后端地址。');
-      const t0 = Date.now();
-      const fullUrl = c.url.replace(/\/+$/,'') + '/api/health';
-      const headers = {'Content-Type':'application/json'};
-      if(c.key) headers['X-Worker-Key'] = c.key;
-      let resp = null, lastErr = null;
-      // 首次请求可能触发 Worker 冷启动，给 30s 并重试一次
-      for(let attempt=0; attempt<2; attempt++){
-        const ac = new AbortController(); const tm = setTimeout(()=>ac.abort(), 30000);
-        try{
-          resp = await fetch(fullUrl,{method:'POST',headers,body:'{}',signal:ac.signal});
-          lastErr = null;
-          break;
-        }catch(e){
-          lastErr = e;
-          if(attempt===0){ $('st-ping').textContent = '⏳ 首次连接较慢，正在重试…'; continue; }
-        }finally{ clearTimeout(tm); }
-      }
-      if(!resp){
-        const nm = (lastErr && lastErr.name) ? lastErr.name : '';
-        throw new Error((nm==='AbortError'?'请求超时（30 秒）':(lastErr&&lastErr.message)||'连接失败')
-          + '。可能原因：后端冷启动慢、网络受限，或 Worker 地址已失效，可稍后再点一次。');
-      }
-      const ms = Date.now()-t0;
-      const d = await resp.json().catch(()=>({}));
-      if(!d.ok && resp.status>=400) throw new Error(extractErrMsg(d)||('HTTP '+resp.status));
-      $('st-ping').textContent = `✅ 连通性 OK (${ms}ms) · ${d.provider||'?'} · 对话模型 ${d.dialogueModel||'?'} · 综述模型 ${d.synthesizeModel||'?'}`;
-      $('st-ping').style.color = '#16a34a';
-    }catch(e){
-      $('st-ping').textContent = '❌ '+e.message;
-      $('st-ping').style.color = '#dc2626';
-    }
-  };
-
   /* =========================================================
    * 后端契约适配层
    * 把前端 5 个高层调用，翻译成当前 Cloudflare Worker 的实际字段：
@@ -17911,7 +17851,7 @@ function newsReset(){newsPause();newsStart();}
   function stRenderChat(){
     const host = $('st-chat'); if(!host) return;
     if(!state.chat.length){
-      host.innerHTML = `<div class="st-empty"><span class="st-emoji">🧑‍🔬</span>请先在上方设置你的 Cloudflare Worker 地址并保存，然后输入你想研究的主题（比如「青少年非自杀性自伤的心理干预」），我会先帮你澄清研究范围。</div>`;
+      host.innerHTML = `<div class="st-empty"><span class="st-emoji">🧑‍🔬</span>请先在上方填入 DeepSeek API Key，点「保存 Key」→「测试」显示「连接成功」后，再输入研究主题（比如「青少年非自杀性自伤的心理干预」），我会先帮你澄清研究范围。</div>`;
     } else {
       host.innerHTML = state.chat.map(m=>renderOneMsg(m)).join('');
     }
@@ -18659,6 +18599,11 @@ function newsReset(){newsPause();newsStart();}
   /* ======== 对外 send ======== */
   window.stSend = async function(){
     if(state.isBusy){ alert('当前有任务在执行，请等待…'); return; }
+    if(!stLlmVerified()){
+      stMsg('sys','🔑 请先在上方填入 DeepSeek API Key →「保存 Key」→「测试」，状态显示「连接成功」后才能开始研究对话分析。');
+      stSyncGate();
+      return;
+    }
     const txt = ($('st-input').value||'').trim();
     if(!txt){
       if(state.round===2){ stGotoRound3(); }
@@ -18736,7 +18681,6 @@ function newsReset(){newsPause();newsStart();}
 
   /* ======== RenderAll ======== */
   function stRenderAll(){
-    stLoadConfig();
     setRound(state.round||1);
     stRenderChat(); stRenderPapers(); stRenderReview();
     if(state.round===2 && state.questions.length) setTimeout(stRenderQuestions,50);
@@ -18744,8 +18688,8 @@ function newsReset(){newsPause();newsStart();}
     stRenderActions();
   }
 
-  /* ======== 本地模式：不依赖 Worker，直接真实检索 + 生成 8 章初稿 ======== */
-  function stLocalStatus(t){ const e=$('st-local-status'); if(e) e.textContent=t||''; }
+  /* ======== 题录统计与模板兜底（大模型调用失败时用模板补齐章节） ======== */
+  function stLocalStatus(t){ const e=$('st-local-status')||$('st-llm-status'); if(e) e.textContent=t||''; }
   function stLocalTop(obj,n){
     return Object.keys(obj||{}).sort((a,b)=>obj[b]-obj[a]).slice(0,n||8).map(k=>[k,obj[k]]);
   }
@@ -18822,68 +18766,6 @@ function newsReset(){newsPause();newsStart();}
       +'5. **开放材料**：预注册方案、公开检索式与编码表，提升可复现性。'};
     stRenderReview();
   }
-  window.stLocalFromInput = async function(){
-    const inp=$('st-input');
-    let topic=(inp&&inp.value.trim())||state.topic||'';
-    if(!topic){
-      try{ topic=prompt('输入研究主题（例如：青少年非自杀性自伤的心理干预）','')||''; }catch(e){ topic=''; }
-    }
-    if(!topic) return;
-    try{ await stLocalRun(topic); }
-    catch(e){ stMsg('err','本地模式出错：'+(e.message||e)); }
-    finally{ state.isBusy=false; }
-  };
-  async function stLocalRun(topic){
-    state.isBusy=true;   // 本地模式显式接管，不受上一次会话卡死影响
-    state.topic=topic; state.topicSummary=topic; state.round=3;
-    ST_CHAPTERS.forEach(function(c){ state.chapters[c.id]={title:c.title,content:'',role:c.role,status:'idle'}; });
-    state.papers=[];
-    if($('st-papers')) $('st-papers').innerHTML='';
-    stMsg('user', topic);
-    stMsg('sys','🧪 **本地模式**：不经过 Worker。用浏览器直接检索真实文献（PubMed / Crossref / OpenAlex / Europe PMC / 中文政策库 / 讲话库），再用题录生成 8 章初稿。');
-    stRenderAll();
-    stLocalStatus('检索中…');
-    const q=topic;
-    const grab=async function(fn,name){
-      try{
-        const r=await fn(q,'');
-        stMsg('sys','✅ '+name+'：'+((r||[]).length)+' 条');
-        return r||[];
-      }catch(e){ stMsg('sys','⚠ '+name+' 跳过（'+(e.message||e)+'）'); return []; }
-    };
-    let papers=[];
-    papers=papers.concat(await grab(fetchPubmed,'PubMed'));
-    papers=papers.concat(await grab(fetchCrossref,'Crossref'));
-    papers=papers.concat(await grab(fetchOpenAlex,'OpenAlex'));
-    papers=papers.concat(await grab(fetchEuropePmc,'Europe PMC'));
-    let policy=[];
-    try{ const gp=await fetchGovPolicy(q,''); policy=policy.concat(gp); if(gp.length) stMsg('sys','✅ 政策文件库：'+gp.length+' 条'); }catch(e){}
-    try{ const jh=await fetchJhsjk(q,''); policy=policy.concat(jh); if(jh.length) stMsg('sys','✅ 讲话库：'+jh.length+' 条'); }catch(e){}
-    try{ const lp=searchLocalPolicies(q,''); policy=policy.concat(lp); if(lp.length) stMsg('sys','✅ 本站政策库：'+lp.length+' 条'); }catch(e){}
-
-    const seen={}, uniq=[];
-    papers.forEach(function(p){
-      const k=String(p.doi||p.pmid||p.title||'').toLowerCase();
-      if(!k||seen[k]) return;
-      seen[k]=1;
-      p.link=p.link||p.url||'';
-      uniq.push(p);
-    });
-    state.papers=uniq.slice(0,120);
-    state.policy=policy||[];
-    stMsg('sys','📚 去重后文献 **'+state.papers.length+'** 篇'+(policy.length?('；中文政策/讲话 '+policy.length+' 条'):''));
-    stRenderPapers();
-    stLocalStatus('生成综述…');
-    var usedLlm=await stLlmChapters(policy);
-    if(!usedLlm){ stLocalChapters(policy); stRenderAll(); }
-    var mdl=stLlmCfg();
-    stMsg('assistant', usedLlm
-      ? ('✅ 8 章综述已由大模型（'+esc(mdl.model)+'）基于本次 **'+state.papers.length+' 篇真实题录**生成。文中 [n] 对应右侧文献列表编号，参考文献会自动附在导出文件末尾；请核对引用与数字后再使用。')
-      : '✅ 8 章初稿已生成（**模板模式**）。想要真正的大模型撰写，请在上方「🤖 用大模型写 8 章综述」里填 DeepSeek Key 并点「保存 Key」，再点「用大模型重写这 8 章」。');
-    stLocalStatus('完成');
-    state.isBusy=false;
-  }
-
   /* ======== 大模型写综述：用户自带 Key，浏览器直连 OpenAI 兼容接口 ======== */
   /* 给 STORM 对话用：有 Key 且未关闭直连开关时返回配置，否则返回 null（走 Worker） */
   function stLlmDirect(){
@@ -18900,7 +18782,7 @@ function newsReset(){newsPause();newsStart();}
       e.textContent='当前模式：自带 Key 直连（'+d.model+'）—— 澄清 / 问题清单 / 对话 / 8 章都不经 Worker，不会被共享额度限流';
       e.style.color='var(--ok)';
     }else{
-      e.textContent='当前模式：走 Cloudflare Worker（共享额度，可能 429 限流）；填入 Key 并勾选上方选项即可切换为直连';
+      e.textContent='尚未配置 Key：请在上方填入 DeepSeek API Key → 保存 → 测试连通后可开始';
       e.style.color='var(--warn)';
     }
   }
@@ -18909,6 +18791,45 @@ function newsReset(){newsPause();newsStart();}
     stLlmModeBadge();
   }
   window.stLlmSetDirect = function(on){ stLlmSetDirect(on); };
+
+  /* ===== 使用前提：Key 已保存 + 已「测试」连通，才允许开始研究对话 ===== */
+  function stLlmKeyFp(c){
+    if(!c||!c.key) return '';
+    return (c.model||'')+'|'+(c.base||'')+'|'+String(c.key).slice(-8);
+  }
+  function stLlmVerified(){
+    const c=stLlmCfg();
+    if(!c||!c.key) return false;
+    let fp='';
+    try{ fp=localStorage.getItem('st_llm_verified')||''; }catch(e){ return false; }
+    return !!fp && fp===stLlmKeyFp(c);
+  }
+  function stLlmMarkVerified(){
+    const c=stLlmCfg();
+    try{
+      if(c&&c.key) localStorage.setItem('st_llm_verified', stLlmKeyFp(c));
+      else localStorage.removeItem('st_llm_verified');
+    }catch(e){}
+    stSyncGate();
+  }
+  function stLlmClearVerified(){
+    try{ localStorage.removeItem('st_llm_verified'); }catch(e){}
+    stSyncGate();
+  }
+  function stSyncGate(){
+    const ok=stLlmVerified();
+    const box=$('st-input'), send=$('st-send');
+    if(box){
+      box.disabled=!ok;
+      box.placeholder = ok
+        ? '第 1 轮：输入你的研究主题 / 第 2 轮：补充问题 / 第 3 轮：追问 / 第 5 轮：精修指令...'
+        : '⚠ 请先在上方填入 DeepSeek API Key，保存并「测试」连通后再开始对话';
+    }
+    if(send) send.disabled=!ok;
+    const g=$('st-gate');
+    if(g){ g.style.display = ok ? 'none' : 'block'; }
+  }
+  window.stSyncGate = function(){ stSyncGate(); };
   const ST_LLM_PRESET={
     deepseek:{base:'https://api.deepseek.com',model:'deepseek-chat'},
     openrouter:{base:'https://openrouter.ai/api/v1',model:'openai/gpt-4o-mini'},
@@ -18946,6 +18867,7 @@ function newsReset(){newsPause();newsStart();}
       stLlmPreset('deepseek');
     }
     stLlmModeBadge();
+    stSyncGate();
   }
   function stLlmSave(){
     const cfg={
@@ -18960,9 +18882,12 @@ function newsReset(){newsPause();newsStart();}
     try{
       localStorage.setItem('st_llm_cfg',JSON.stringify(cfg));
       localStorage.setItem('qa_api_cfg',JSON.stringify(cfg));
-      stLlmStatus('已保存到本机浏览器（不上传服务器）','var(--ok)');
+      stLlmStatus(stLlmVerified()
+        ? '已保存（该 Key 已验证，可直接开始对话）'
+        : 'Key 已保存。请点「测试」，看到「连接成功」后才能开始研究对话','var(--ok)');
     }catch(e){ stLlmStatus('保存失败：'+e.message,'var(--danger)'); }
     stLlmModeBadge();
+    stSyncGate();
   }
   /* Base URL 规范化：空白/相对地址回落到当前服务商预设，并补齐 /chat/completions */
   function stLlmPresetOf(){
@@ -19015,8 +18940,15 @@ function newsReset(){newsPause();newsStart();}
     stLlmStatus('测试中…');
     try{
       const t=await stLlmCall(cfg,'你是连通性测试助手','只回复 OK 两个字母',8);
-      stLlmStatus('连接成功（返回：'+String(t).slice(0,16)+'）','var(--ok)');
-    }catch(e){ stLlmStatus('连接失败：'+e.message,'var(--danger)'); }
+      // 测试成功即把当前配置固化到本机，保证「已验证」指纹与后续调用一致
+      try{
+        const keep={base:stLlmNormBase(cfg.base).replace(/\/chat\/completions$/,''),model:cfg.model,key:cfg.key};
+        localStorage.setItem('st_llm_cfg',JSON.stringify(keep));
+        localStorage.setItem('qa_api_cfg',JSON.stringify(keep));
+      }catch(e){}
+      stLlmStatus('连接成功（返回：'+String(t).slice(0,16)+'）· 可以开始研究对话了','var(--ok)');
+      stLlmMarkVerified();
+    }catch(e){ stLlmStatus('连接失败：'+e.message,'var(--danger)'); stLlmClearVerified(); }
   }
   function stLlmDigest(policy){
     const P=state.papers||[], S=stLocalStats(P);
@@ -19097,7 +19029,7 @@ function newsReset(){newsPause();newsStart();}
   window.stLlmRewash = async function(){
     const cfg=stLlmCfg();
     if(!cfg){ stLlmStatus('请先填 DeepSeek/兼容接口的 API Key 并保存','var(--warn)'); return; }
-    if(!state.papers || !state.papers.length){ stLlmStatus('还没有题录：先点“本地模式运行”检索一次','var(--warn)'); return; }
+    if(!state.papers || !state.papers.length){ stLlmStatus('还没有题录：请先在对话框输入主题，走到第 3 轮完成文献检索','var(--warn)'); return; }
     if(state.isBusy){ stLlmStatus('正在运行，请稍候…','var(--warn)'); return; }
     state.isBusy=true;
     stMsg('sys','🤖 开始用大模型（'+esc(cfg.model)+'）重写 8 章，基于现有 '+state.papers.length+' 篇题录…');
