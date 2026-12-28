@@ -21415,7 +21415,7 @@ def main():
                              bool(cfg.get("is_fuzzy")), ymin)
     if src.get("gov", True):
         log("② 检索中国政府网政策文件库…")
-        items += crawl_gov(kws[:2], max_rec, int(cfg.get("max_pages_gov") or 3), ymin)
+        items += crawl_gov(kws, max_rec, int(cfg.get("max_pages_gov") or 3), ymin)
     if src.get("cn_lit", False):
         log("③ 检索中文文献（Crossref / OpenAlex）…")
         items += crawl_cn_lit(kws, 40)
@@ -22405,10 +22405,11 @@ async function asmRun(){
     msg.textContent='浏览器内生成至少需要勾选「政策文件库」或「中文文献」；重要讲话库请用上方「下载本地汇编生成器」。';
     return;
   }
-  var pages=2, yMin=cfg.year_min, items=[], logs=[];
+  var pages=3, yMin=cfg.year_min, items=[], logs=[];
   msg.innerHTML='⏳ 正在检索：'+cfg.keywords.join('、')+'（政策库 + 开放文献库）…';
   try{
     if(cfg.sources.gov){
+      msg.innerHTML='⏳ ① 检索中国政府网政策文件库（国务院/部委，3 页 × 每个检索词）…';
       var g=await asmGov(cfg.keywords, yMin, pages, cfg.max_records);
       logs.push('政策库命中（含检索词核验后）：'+g.length+' 条');
       items=items.concat(g);
@@ -22424,20 +22425,24 @@ async function asmRun(){
     }
     if(cfg.sources.cn_lit){
       var fns=[['Crossref',fetchCrossref],['OpenAlex',fetchOpenAlex],['Europe PMC',fetchEuropePmc],['DOAJ',fetchDoaj]];
+      var litKws=cfg.keywords.slice(0,3);
       for(var i=0;i<fns.length;i++){
-        var q=(cfg.keywords[0]||cfg.topic);
-        try{
-          var rs=await fns[i][1](q, yMin, {cn:1});
-          rs=(rs||[]).filter(function(x){ return /[\u4e00-\u9fff]/.test(String(x.title||'')); });
-          rs.forEach(function(x){
-            items.push({kind:'lit', title:x.title, url:x.url, date:String(x.year||''), year:x.year,
-                        origin:[x.journal,x.authors].filter(Boolean).join('｜'),
-                        docno:x.doi?('DOI:'+x.doi):'', snippet:x.abstract||'',
-                        quotes:[String(x.abstract||'').slice(0,600)], kw:cfg.keywords[0]});
-          });
-          logs.push(fns[i][0]+' 中文文献：'+rs.length+' 条');
-        }catch(e){ logs.push(fns[i][0]+' 失败（'+e.message+'）'); }
-        await asmSleep(300);
+        for(var k=0;k<litKws.length;k++){
+          var q=litKws[k];
+          msg.innerHTML='⏳ ② 检索中文文献：'+fns[i][0]+'（检索词 '+q+'，'+(k+1)+'/'+litKws.length+'）…';
+          try{
+            var rs=await fns[i][1](q, yMin, {cn:1});
+            rs=(rs||[]).filter(function(x){ return /[\u4e00-\u9fff]/.test(String(x.title||'')); });
+            rs.forEach(function(x){
+              items.push({kind:'lit', title:x.title, url:x.url, date:String(x.year||''), year:x.year,
+                          origin:[x.journal,x.authors].filter(Boolean).join('｜'),
+                          docno:x.doi?('DOI:'+x.doi):'', snippet:x.abstract||'',
+                          quotes:[String(x.abstract||'').slice(0,600)], kw:q});
+            });
+            logs.push(fns[i][0]+'「'+q+'」中文文献 '+rs.length+' 条');
+          }catch(e){ logs.push(fns[i][0]+'「'+q+'」失败（'+e.message+'）'); }
+          await asmSleep(250);
+        }
       }
     }
     // 文献条目按检索词命中过滤（保留题目/摘要含检索词者），避免相关度噪声
