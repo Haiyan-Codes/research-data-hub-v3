@@ -7529,7 +7529,8 @@ async function doSearch(){
   if(nJh) cnParts.push('讲话库 '+nJh);
   if(nLocal) cnParts.push('本站政策库 '+nLocal);
   if(cnParts.length) qNote+=(qNote?'；':'')+'中文源命中 '+cnParts.join(' / ')+' 条（排在结果最前）';
-  if(lex.leftoverCn&&lex.leftoverCn.length) qNote+=(qNote?'；':'')+'未识别中文词「'+lex.leftoverCn.join('、')+'」';
+  var leftoverCn=(lex.leftoverCn||[]).filter(function(w){ return MUST.indexOf(w)<0; });
+  if(leftoverCn.length) qNote+=(qNote?'；':'')+'未识别中文词「'+leftoverCn.join('、')+'」';
   if(relDropped) qNote+=(qNote?'；':'')+'按匹配度移除 '+relDropped+' 条无关结果';
   SEARCH_BASE='共 '+RESULTS.length+' 条结果（合并去重前 '+ret+' 条'+(cutN?('，后筛移除 '+cutN+' 条'):'')+'）'+(qNote?('　'+qNote):'');
   document.getElementById('s-result-count').textContent=SEARCH_BASE;
@@ -7612,7 +7613,7 @@ async function fetchJhsjk(q, yMin){
     out.push(cnPolicyItem({
       title:title, source:'领导人讲话', year:yr,
       abstract:String(it.content_node||'').replace(/<[^>]+>/g,'').slice(0,600),
-      puborg:it.origin_name||'人民网', pubdate:it.input_date||'', url:it.url, rel:8
+      puborg:it.origin_name||'人民网', pubdate:it.input_date||'', url:it.url, rel:12
     }));
   });
   return out;
