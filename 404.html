@@ -6005,8 +6005,13 @@ else:
 
     <div class="toolbar" style="flex-wrap:wrap;gap:8px">
       <input class="input wide" id="asm-topic" placeholder="研究主题，例如：心理健康 / 青少年抑郁 / 老龄照护" value="心理健康">
-      <input class="input" id="asm-kw" style="flex:1;min-width:320px" placeholder="检索词（逗号分隔，留空则用主题）：心理健康, 心理疏导, 社会心理服务, 身心健康">
+      <input class="input" id="asm-kw" style="flex:1;min-width:320px" placeholder="检索词（可留空：会按主题自动拆分并扩展同义词；多个词用逗号或空格分隔）">
     </div>
+    <p style="color:var(--muted);font-size:12px;margin:6px 0 0;line-height:1.7">
+      ⚠ 讲话库/政策库只认<b>单词精确检索</b>（整句主题会返回 0 条）。所以系统会把主题句自动拆成检索词，
+      再按领域词表扩展（心理健康 → 精神卫生/心理疏导/心理服务/社会心理服务/心理健康教育/心理危机干预…），
+      生成后可在下方提示里看到实际使用的检索词。
+    </p>
     <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:8px">
       <input class="input" id="asm-title" style="flex:1;min-width:300px" placeholder="汇编标题（留空自动：<主题>资料汇编）">
       <input class="input" id="asm-pid" style="max-width:140px" value="ASM" title="证据编号前缀，如 MH → MH-2013-001">
@@ -20888,6 +20893,112 @@ def kw_hit(text, kws):
     return [k for k in kws if k and k in t]
 
 
+# ============================================================
+# 0. 研究主题 → 检索词（自动拆分 + 领域词扩展）
+#    讲话库/政策库都只认单词精确检索：多词短语会返回 0 条，
+#    所以必须把主题句拆成若干"检索词"再逐个检索。
+# ============================================================
+SPLIT_RE = re.compile(r"[，,、；;／/|｜·\s]+")
+ANCHOR_WORDS = set(["习近平", "习近平总书记", "总书记", "党中央", "国务院", "中共中央", "国家", "我国", "新时代"])
+STOP_WORDS = set(["关于", "讲话", "讲话稿", "论述", "摘编", "汇编", "资料", "研究", "分析", "重要",
+                  "相关", "以及", "及其", "的", "总结", "报告", "文献", "政策", "文件", "精神",
+                  "论述摘编", "学习", "贯彻", "解读", "综述", "思考", "探析", "路径", "问题"])
+# 领域词表：命中左侧任一触发词，就把右侧同义/近义词一并纳入检索（提升"全面性"）
+DOMAIN_EXPAND = [
+    (["心理健康", "精神卫生", "心理疏导", "心理服务", "精神健康", "心理危机"],
+     ["心理健康", "精神卫生", "心理疏导", "心理服务", "社会心理服务", "心理健康教育",
+      "精神健康", "心理危机干预", "心理援助", "心理咨询", "心理干预", "心理调适",
+      "严重精神障碍", "精神障碍", "心理健康素养"]),
+    (["青少年", "学生", "儿童", "未成年人", "校园"],
+     ["青少年心理健康", "学生心理健康", "未成年人心理健康", "中小学生心理健康", "校园心理"]),
+    (["老年", "老龄", "养老"],
+     ["老年人心理健康", "老年心理", "老龄心理健康", "老年抑郁"]),
+    (["抑郁", "焦虑", "自杀"],
+     ["抑郁", "抑郁症", "焦虑", "焦虑症", "抑郁症状", "自杀预防"]),
+    (["疫情", "新冠", "突发公共事件"],
+     ["疫情心理", "心理援助", "心理危机干预", "心理疏导"]),
+    (["职业", "职工", "劳动者", "干部"],
+     ["职业心理健康", "职工心理", "干部心理", "心理调适"]),
+    (["护理", "患者", "康复"],
+     ["心理护理", "精神护理", "康复心理"]),
+]
+
+
+TAIL_WORDS = re.compile(r"(讲话稿|讲话|论述摘编|论述|摘编|汇编|资料|研究|报告|工作|问题|政策|文件|解读|综述|评论)$")
+
+
+def _clean_term(x):
+    x = str(x or "").strip()
+    x = re.sub(r"^(习近平总书记|习近平|总书记|中共中央|国务院)", "", x)
+    for _ in range(3):
+        y = TAIL_WORDS.sub("", x)
+        if y == x:
+            break
+        x = y
+    return x.strip()
+
+
+def topic_terms(topic):
+    """把一句研究主题拆成候选词（长句按连接词再拆，并去掉「讲话/研究/政策」等后缀）"""
+    t = re.sub(r"^\s*(关于|试论|浅论|论|基于)", "", str(topic or "")).strip()
+    if not t:
+        return []
+    out = []
+    for part in SPLIT_RE.split(t):
+        part = (part or "").strip()
+        if not part:
+            continue
+        if len(part) <= 8:
+            out.append(_clean_term(part))
+            continue
+        for seg in re.split(r"关于|对于|以及|和|与|及|中的|的|对", part):
+            seg = (seg or "").strip()
+            if seg:
+                out.append(_clean_term(seg))
+    return [x for x in out if x]
+
+
+def expand_terms(terms, limit=12):
+    """候选词 → 检索词表：去停用词/主体词，加领域同义词，去重保序"""
+    out = []
+
+    def add(x):
+        x = str(x or "").strip()
+        if len(x) < 2 or len(x) > 12:
+            return
+        if x in STOP_WORDS or x in ANCHOR_WORDS or x in out:
+            return
+        out.append(x)
+
+    for t in terms:
+        add(t)
+    joined = "｜".join(terms)
+    for keys, exps in DOMAIN_EXPAND:
+        if any(k in joined for k in keys):
+            for e in exps:
+                add(e)
+    if len(out) < 3:      # 领域词表没命中时，做通用后缀扩展
+        for t in list(out):
+            for suf in ("教育", "服务", "政策", "干预"):
+                add(t + suf)
+    return out[:limit]
+
+
+def lit_quality_ok(title, journal, authors, kws, abstract=""):
+    """中文文献题录质量过滤：排除章节标题、无刊名无作者、与检索词无关的条目"""
+    t = str(title or "").strip()
+    if len(t) < 8:
+        return False
+    # 「一、緒論」「（二）檢疫」「第三章……」这类书名章节标题
+    if re.match(r"^[（(\[]?\s*(第?[一二三四五六七八九十百]+[章章节篇讲]?\s*[、.．)）\]]|\d+[、.．)）])", t):
+        return False
+    if re.match(r"^(绪论|緒論|前言|序言|导论|引言|结语|结论|参考文献|附录|目录|后记|索引)\b", t):
+        return False
+    if not (str(journal or "").strip() or str(authors or "").strip()):
+        return False
+    return bool(kw_hit(t + " " + str(abstract or ""), kws))
+
+
 def short_sentence(s, n=60):
     """取首句/前 n 字，尽量在句末断开，避免要点被截成半句"""
     s = re.sub(r"\s+", " ", str(s or "")).strip()
@@ -21081,7 +21192,7 @@ def crawl_gov(kws, max_records, max_pages, year_min):
 # ============================================================
 def crawl_cn_lit(kws, max_records):
     out = []
-    for kw in kws[:2]:
+    for kw in kws[:4]:
         try:
             u = ("https://api.crossref.org/works?rows=40&sort=relevance&query.bibliographic="
                  + urllib.parse.quote(kw))
@@ -21092,13 +21203,19 @@ def crawl_cn_lit(kws, max_records):
                 title = ((it.get("title") or [""])[0] or "").strip()
                 if not has_cjk(title):
                     continue
+                journal = ((it.get("container-title") or [""])[0] or "")
+                authors = ", ".join([(a.get("given", "") + " " + a.get("family", "")).strip()
+                                     for a in (it.get("author") or [])[:3]])
+                abstract = norm(it.get("abstract") or "")
+                if not lit_quality_ok(title, journal, authors, kws, abstract):
+                    continue
                 out.append({
                     "kind": "lit", "title": norm(title),
                     "date": str(((it.get("issued") or {}).get("date-parts") or [[0]])[0][0] or ""),
                     "year": int(((it.get("issued") or {}).get("date-parts") or [[0]])[0][0] or 0),
                     "url": "https://doi.org/" + str(it.get("DOI") or ""),
-                    "origin": ((it.get("container-title") or [""])[0] or ""),
-                    "snippet": norm(it.get("abstract") or ""), "kw": kw, "quotes": [],
+                    "origin": (journal + ("｜" + authors if authors else "")) if journal else authors,
+                    "snippet": abstract, "kw": kw, "quotes": [],
                     "doi": it.get("DOI") or "",
                 })
                 n += 1
@@ -21108,23 +21225,28 @@ def crawl_cn_lit(kws, max_records):
             log("  Crossref 检索失败：%s" % e)
         try:
             u = ("https://api.openalex.org/works?search=" + urllib.parse.quote(kw)
-                 + "&filter=language:zh&per-page=25&sort=relevance_score:desc")
+                 + "&filter=language:zh,type:article&per-page=25&sort=relevance_score:desc")
             j = json.loads(http_get(u))
             for p in (j.get("results") or []):
                 t = p.get("display_name") or ""
                 if not t:
                     continue
+                src = ((p.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
+                names = ", ".join([(a.get("author") or {}).get("display_name") or ""
+                                   for a in (p.get("authorships") or [])[:3]]).strip(", ")
+                if not lit_quality_ok(t, src, names, kws):
+                    continue
                 out.append({
                     "kind": "lit", "title": norm(t), "date": str(p.get("publication_year") or ""),
                     "year": int(p.get("publication_year") or 0),
                     "url": p.get("doi") or ("https://openalex.org/" + str(p.get("id") or "").replace("https://openalex.org/", "")),
-                    "origin": ((p.get("primary_location") or {}).get("source") or {}).get("display_name") or "",
+                    "origin": (src + ("｜" + names if names else "")) if src else names,
                     "snippet": "", "kw": kw, "quotes": [],
                 })
         except Exception as e:
             log("  OpenAlex 检索失败：%s" % e)
     out = dedupe(out, ("title",))
-    log("  中文文献题录 %d 条" % len(out))
+    log("  中文文献题录 %d 条（已剔除章节标题/无刊名/不含检索词的条目）" % len(out))
     return out[:max_records] if max_records else out
 
 
@@ -21182,7 +21304,7 @@ def rule_fields(it, kws):
             obj = cand
             break
     points = short_sentence(quote, 60) if quote else "（原文待补）"
-    note = "本条由关键词「%s」检索获得，原始出处见网址；核验状态：待核（建议核对原文与版本）。" % (it.get("kw") or "")
+    note = "本条由检索词「%s」检索获得，原始出处见网址；核验状态：待核（建议核对原文与版本）。" % ((hits[0] if hits else it.get("kw")) or "")
     return {"obj": obj, "points": points, "keywords": "；".join(hits[:6]) or (it.get("kw") or ""),
             "note": note}
 
@@ -21319,8 +21441,8 @@ def build_blocks(cfg, units, stats):
     b.append(("h1", "编印说明"))
     b.append(("body", "本汇编按研究主题「%s」自动检索整理，收录证据单元 %d 条：讲话/论述 %d 条、政策文件 %d 条、学术文献 %d 条。"
                      % (topic, len(units), stats["n_speech"], stats["n_policy"], stats["n_lit"])))
-    b.append(("body", "检索词：%s。检索源：人民网·习近平系列重要讲话数据库、中国政府网政策文件库%s。"
-                     % ("、".join(cfg.get("keywords") or []),
+    b.append(("body", "检索词（由研究主题自动拆分并做领域扩展，共 %d 个）：%s。检索源：人民网·习近平系列重要讲话数据库、中国政府网政策文件库%s。"
+                     % (len(cfg.get("keywords") or []), "、".join(cfg.get("keywords") or []),
                         "、Crossref/OpenAlex（中文文献）" if stats["n_lit"] else "")))
     b.append(("body", "全文按事件日期编排，每条设永久编号（PID），并列示原始出处网址；网址仅作回溯入口，不替代规范著录。"))
     b.append(("h1", "凡例"))
@@ -21409,14 +21531,23 @@ def build_csv(units):
 # ============================================================
 def main():
     cfg = CONFIG
-    kws = [k for k in (cfg.get("keywords") or []) if k.strip()] or [cfg.get("topic") or ""]
+    raw = [k for k in (cfg.get("keywords") or []) if str(k).strip()]
+    cand = []
+    for r in raw:
+        cand += topic_terms(r)
+    if not cand:
+        cand = topic_terms(cfg.get("topic") or "")
+    kws = expand_terms(cand, int(cfg.get("max_terms") or 12))
+    if not kws:
+        kws = [str(cfg.get("topic") or "").strip()] or ["心理健康"]
+    cfg["keywords"] = kws
     outdir = cfg.get("output_dir") or "./汇编输出"
     if not os.path.isabs(outdir):
         outdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), outdir)
     os.makedirs(outdir, exist_ok=True)
     t0 = time.time()
     log("主题：%s" % cfg.get("topic"))
-    log("检索词：%s" % "、".join(kws))
+    log("检索词（自动拆分+领域扩展，共 %d 个）：%s" % (len(kws), "、".join(kws)))
     log("输出目录：%s" % outdir)
 
     src = cfg.get("sources") or {}
@@ -21430,10 +21561,18 @@ def main():
                              bool(cfg.get("is_fuzzy")), ymin)
     if src.get("gov", True):
         log("② 检索中国政府网政策文件库…")
-        items += crawl_gov(kws, max_rec, int(cfg.get("max_pages_gov") or 3), ymin)
+        items += crawl_gov(kws[:6], max_rec, int(cfg.get("max_pages_gov") or 3), ymin)
     if src.get("cn_lit", False):
         log("③ 检索中文文献（Crossref / OpenAlex）…")
-        items += crawl_cn_lit(kws, 40)
+        items += crawl_cn_lit(kws, 60)
+
+    n_sp = len([x for x in items if x["kind"] == "speech"])
+    n_po = len([x for x in items if x["kind"] == "policy"])
+    n_li = len([x for x in items if x["kind"] == "lit"])
+    log("  分源命中：讲话 %d / 政策 %d / 文献 %d" % (n_sp, n_po, n_li))
+    if n_sp + n_po == 0:
+        log("  ⚠ 讲话库与政策库均为 0 条：多为检索词过长（如整句主题）。"
+            "脚本已自动拆词扩展，若仍为 0 请缩短主题或手工填 2–4 个字的中文检索词。")
 
     items = dedupe(items)
     log("合并去重后 %d 条，开始补全原文段落…" % len(items))
@@ -22129,13 +22268,93 @@ function asmEsc(s){
   return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 function asmSleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+var ASM_ANCHOR={'习近平':1,'习近平总书记':1,'总书记':1,'党中央':1,'国务院':1,'中共中央':1,'国家':1,'我国':1,'新时代':1};
+var ASM_STOP={'关于':1,'讲话':1,'讲话稿':1,'论述':1,'摘编':1,'汇编':1,'资料':1,'研究':1,'分析':1,'重要':1,
+  '相关':1,'以及':1,'及其':1,'的':1,'总结':1,'报告':1,'文献':1,'政策':1,'文件':1,'精神':1,
+  '学习':1,'贯彻':1,'解读':1,'综述':1,'思考':1,'探析':1,'路径':1,'问题':1};
+var ASM_DOMAIN=[
+  [['心理健康','精神卫生','心理疏导','心理服务','精神健康','心理危机'],
+   ['心理健康','精神卫生','心理疏导','心理服务','社会心理服务','心理健康教育','精神健康',
+    '心理危机干预','心理援助','心理咨询','心理干预','心理调适','严重精神障碍','精神障碍','心理健康素养']],
+  [['青少年','学生','儿童','未成年人','校园'],
+   ['青少年心理健康','学生心理健康','未成年人心理健康','中小学生心理健康','校园心理']],
+  [['老年','老龄','养老'],['老年人心理健康','老年心理','老龄心理健康','老年抑郁']],
+  [['抑郁','焦虑','自杀'],['抑郁','抑郁症','焦虑','焦虑症','抑郁症状','自杀预防']],
+  [['疫情','新冠','突发公共事件'],['疫情心理','心理援助','心理危机干预','心理疏导']],
+  [['职业','职工','劳动者','干部'],['职业心理健康','职工心理','干部心理','心理调适']],
+  [['护理','患者','康复'],['心理护理','精神护理','康复心理']]
+];
+function asmCleanTerm(x){
+  x=String(x||'').trim().replace(/^(习近平总书记|习近平|总书记|中共中央|国务院)/,'');
+  for(var i=0;i<3;i++){
+    var y=x.replace(/(讲话稿|讲话|论述摘编|论述|摘编|汇编|资料|研究|报告|工作|问题|政策|文件|解读|综述|评论)$/,'');
+    if(y===x) break;
+    x=y;
+  }
+  return x.trim();
+}
+function asmTopicTerms(t){
+  t=String(t||'').replace(/^\s*(关于|试论|浅论|论|基于)/,'').trim();
+  if(!t) return [];
+  var out=[];
+  t.split(/[，,、；;／\/|｜·\s]+/).forEach(function(part){
+    part=(part||'').trim();
+    if(!part) return;
+    if(part.length<=8){ out.push(asmCleanTerm(part)); return; }
+    part.split(/关于|对于|以及|和|与|及|中的|的|对/).forEach(function(seg){
+      seg=(seg||'').trim();
+      if(seg) out.push(asmCleanTerm(seg));
+    });
+  });
+  return out.filter(Boolean);
+}
+function asmExpand(terms, limit){
+  var out=[];
+  function add(x){
+    x=String(x||'').trim();
+    if(x.length<2||x.length>12) return;
+    if(ASM_STOP[x]===1||ASM_ANCHOR[x]===1||out.indexOf(x)>=0) return;
+    out.push(x);
+  }
+  terms.forEach(add);
+  var joined=terms.join('｜');
+  ASM_DOMAIN.forEach(function(g){
+    if(g[0].some(function(k){ return joined.indexOf(k)>=0; })) g[1].forEach(add);
+  });
+  if(out.length<3){
+    out.slice().forEach(function(t){
+      ['教育','服务','政策','干预'].forEach(function(s){ add(t+s); });
+    });
+  }
+  return out.slice(0, limit||12);
+}
+/* 主题 → 检索词：自动拆句 + 领域同义词扩展（讲话库/政策库只认单词精确检索，
+   整句主题会返回 0 条，这是"检索为空/不全"的主要原因） */
 function asmKws(topic){
-  var raw=document.getElementById('asm-kw').value||'';
-  var list=raw.split(/[,，;；\n]/).map(function(x){return x.trim();}).filter(Boolean);
-  if(!list.length) list=cnTokens(topic);
-  var seen={}, out=[];
-  list.forEach(function(k){ if(!seen[k]){ seen[k]=1; out.push(k); } });
-  return out.slice(0,8);
+  var raw=String(document.getElementById('asm-kw').value||'').trim();
+  var cand=[];
+  if(raw){
+    raw.split(/[,，、；;／\/|｜\s]+/).forEach(function(x){
+      if(!x) return;
+      cand=cand.concat(asmTopicTerms(x));
+    });
+    if(!cand.length) cand=[asmCleanTerm(raw)];
+  }else{
+    cand=asmTopicTerms(topic);
+  }
+  var kws=asmExpand(cand, 12);
+  if(!kws.length) kws=[String(topic||'').trim()||'心理健康'];
+  return kws;
+}
+/* 中文文献题录质量：剔除章节标题、无刊名无作者、与检索词无关的条目 */
+function asmLitOk(title, journal, authors, kws, abstract){
+  var t=String(title||'').trim();
+  if(t.length<8) return false;
+  if(/^[（(\[]?\s*(第?[一二三四五六七八九十百]+[章章节篇讲]?\s*[、.．)）\]]|\d+[、.．)）])/.test(t)) return false;
+  if(/^(绪论|緒論|前言|序言|导论|引言|结语|结论|参考文献|附录|目录|后记|索引)/.test(t)) return false;
+  if(!String(journal||'').trim() && !String(authors||'').trim()) return false;
+  var hay=t+' '+String(abstract||'');
+  return kws.some(function(k){ return hay.indexOf(k)>=0; });
 }
 function asmPeriods(mode, units){
   if(mode==='none') return [['第一编  全部记录',0,2999]];
@@ -22397,7 +22616,7 @@ function asmGenScript(){
     '    "keywords": ['+cfg.keywords.map(pyStr).join(', ')+'],',
     '    "year_min": '+cfg.year_min+',',
     '    "max_records": '+cfg.max_records+',',
-    '    "max_pages_jhsjk": '+Math.max(6, Math.ceil(cfg.max_records/8))+',',
+    '    "max_pages_jhsjk": '+Math.max(3, Math.min(8, Math.ceil(cfg.max_records/20)))+',',
     '    "max_pages_gov": 3,',
     '    "sources": {"jhsjk": '+(cfg.sources.jhsjk?'True':'False')+', "gov": '+(cfg.sources.gov?'True':'False')+', "cn_lit": '+(cfg.sources.cn_lit?'True':'False')+'},',
     '    "is_fuzzy": '+(cfg.is_fuzzy?'True':'False')+',',
@@ -22470,11 +22689,11 @@ async function asmRun(){
     return;
   }
   var pages=3, yMin=cfg.year_min, items=[], logs=[];
-  msg.innerHTML='⏳ 正在检索：'+cfg.keywords.join('、')+'（政策库 + 开放文献库）…';
+  msg.innerHTML='⏳ 检索词已自动拆分并扩展为 '+cfg.keywords.length+' 个：'+cfg.keywords.join('、')+'<br>正在检索政策库与开放文献库…';
   try{
     if(cfg.sources.gov){
-      msg.innerHTML='⏳ ① 检索中国政府网政策文件库（国务院/部委，3 页 × 每个检索词）…';
-      var g=await asmGov(cfg.keywords, yMin, pages, cfg.max_records);
+      msg.innerHTML='⏳ ① 检索中国政府网政策文件库（国务院/部委，多个检索词）…';
+      var g=await asmGov(cfg.keywords.slice(0,6), yMin, pages, cfg.max_records);
       logs.push('政策库命中（含检索词核验后）：'+g.length+' 条');
       items=items.concat(g);
       var loc=searchLocalPolicies(cfg.topic+' '+cfg.keywords.join(' '), yMin);
@@ -22496,7 +22715,10 @@ async function asmRun(){
           msg.innerHTML='⏳ ② 检索中文文献：'+fns[i][0]+'（检索词 '+q+'，'+(k+1)+'/'+litKws.length+'）…';
           try{
             var rs=await fns[i][1](q, yMin, {cn:1});
-            rs=(rs||[]).filter(function(x){ return /[\u4e00-\u9fff]/.test(String(x.title||'')); });
+            rs=(rs||[]).filter(function(x){
+              return /[\u4e00-\u9fff]/.test(String(x.title||'')) &&
+                     asmLitOk(x.title, x.journal, x.authors, cfg.keywords, x.abstract);
+            });
             rs.forEach(function(x){
               items.push({kind:'lit', title:x.title, url:x.url, date:String(x.year||''), year:x.year,
                           origin:[x.journal,x.authors].filter(Boolean).join('｜'),
