@@ -7289,7 +7289,7 @@ async function doSearch(){
   elSt.className='empty-tip'; elSt.innerHTML=' 正在从真实数据源检索…<br><small style="color:var(--muted)">PubMed · Europe PMC · Crossref · OpenAlex · Semantic Scholar · DOAJ · 中文政策文件库 · 领导人讲话库 · 本站政策库</small>';
   ['s-pubmed','s-epmc','s-crossref','s-openalex','s-s2','s-doaj','s-gov','s-jhsjk','s-local'].forEach(function(id){var e=document.getElementById(id); if(e) e.className='chip grey'});
 
-  var ret=0;
+  var ret=0, nGov=0, nJh=0, nLocal=0;
   try{
     var pub=await fetchPubmed(pmQ,yMin);
     RESULTS=RESULTS.concat(pub);document.getElementById('s-pubmed').className='chip ok';ret+=pub.length;
@@ -7318,15 +7318,15 @@ async function doSearch(){
   /* 中文政策 / 讲话（三项互不影响，任一失败不影响其它） */
   try{
     var gp=await fetchGovPolicy(q,yMin);
-    RESULTS=RESULTS.concat(gp);document.getElementById('s-gov').className='chip ok';ret+=gp.length;
+    RESULTS=RESULTS.concat(gp);document.getElementById('s-gov').className='chip ok';ret+=gp.length;nGov=gp.length;
   }catch(e){document.getElementById('s-gov').className='chip bad';document.getElementById('s-gov').title=e.message;console.error('政策文件库',e)}
   try{
     var jh=await fetchJhsjk(q,yMin);
-    RESULTS=RESULTS.concat(jh);document.getElementById('s-jhsjk').className='chip ok';ret+=jh.length;
+    RESULTS=RESULTS.concat(jh);document.getElementById('s-jhsjk').className='chip ok';ret+=jh.length;nJh=jh.length;
   }catch(e){document.getElementById('s-jhsjk').className='chip bad';document.getElementById('s-jhsjk').title=e.message;console.error('讲话库',e)}
   try{
     var lp=searchLocalPolicies(q,yMin);
-    RESULTS=RESULTS.concat(lp);document.getElementById('s-local').className='chip ok';ret+=lp.length;
+    RESULTS=RESULTS.concat(lp);document.getElementById('s-local').className='chip ok';ret+=lp.length;nLocal=lp.length;
   }catch(e){document.getElementById('s-local').className='chip bad';document.getElementById('s-local').title=e.message;console.error('本站政策库',e)}
 
   // Dedupe by DOI / PMID / exact title
@@ -7347,6 +7347,7 @@ async function doSearch(){
   var relDropped=0;
   if(lex.groups.length){
     uniq.forEach(function(r){
+      if(r.cn){ r.relGroups=0; r.relTotal=0; return; }   // 中文政策/讲话不参与英文词组匹配打分
       var h=scoreHit(r,lex.groups);
       /* PubMed 端已按 AND 组检索命中，但 esummary 不含摘要，标题未含词时不算无关 */
       if(!h.groups && r.source==='PubMed'){ h.groups=1; h.score=1; }
@@ -7368,6 +7369,11 @@ async function doSearch(){
 
   var qNote='';
   if(lex.used) qNote='检索式：'+lex.free;
+  var cnParts=[];
+  if(nGov) cnParts.push('政策文件库 '+nGov);
+  if(nJh) cnParts.push('讲话库 '+nJh);
+  if(nLocal) cnParts.push('本站政策库 '+nLocal);
+  if(cnParts.length) qNote+=(qNote?'；':'')+'中文源命中 '+cnParts.join(' / ')+' 条（排在结果最前）';
   if(lex.leftoverCn&&lex.leftoverCn.length) qNote+=(qNote?'；':'')+'未识别中文词「'+lex.leftoverCn.join('、')+'」';
   if(relDropped) qNote+=(qNote?'；':'')+'按匹配度移除 '+relDropped+' 条无关结果';
   SEARCH_BASE='共 '+RESULTS.length+' 条结果（合并去重前 '+ret+' 条'+(cutN?('，后筛移除 '+cutN+' 条'):'')+'）'+(qNote?('　'+qNote):'');
@@ -7404,7 +7410,7 @@ function cnPolicyItem(o){
     journal:'', year:o.year||null, citations:0, oa:true,
     source:o.source, kind:'policy', cn:true, docNo:o.docNo||'',
     puborg:o.puborg||'', pubdate:o.pubdate||'', tags:o.tags||[],
-    url:o.url||'', relGroups:1, relTotal:1, relevance:o.rel||3
+    url:o.url||'', relGroups:1, relTotal:1, relevance:o.rel||8
   };
 }
 async function fetchGovPolicy(q, yMin){
@@ -7429,7 +7435,7 @@ async function fetchGovPolicy(q, yMin){
       out.push(cnPolicyItem({
         title:title, source:kinds[i][1],
         abstract:String(it.summary||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0,700),
-        year:yr, puborg:it.puborg||'', docNo:it.pcode||'', url:it.url, rel:3
+        year:yr, puborg:it.puborg||'', docNo:it.pcode||'', url:it.url, rel:8
       }));
     });
   }
@@ -7451,7 +7457,7 @@ async function fetchJhsjk(q, yMin){
     out.push(cnPolicyItem({
       title:title, source:'领导人讲话', year:yr,
       abstract:String(it.content_node||'').replace(/<[^>]+>/g,'').slice(0,600),
-      puborg:it.origin_name||'人民网', pubdate:it.input_date||'', url:it.url, rel:3
+      puborg:it.origin_name||'人民网', pubdate:it.input_date||'', url:it.url, rel:8
     }));
   });
   return out;
@@ -7472,7 +7478,7 @@ function searchLocalPolicies(q, yMin){
     out.push(cnPolicyItem({
       title:d.title, source:'本站政策库·'+(d.category==='local'?'地方':(d.category==='national'?'国家':'部委')),
       abstract:d.summary||'', year:yr, puborg:d.issuer||'', docNo:d.doc_no||'',
-      pubdate:d.publish_date||'', url:d.source_url||'', tags:d.tags||[], rel:2+hit
+      pubdate:d.publish_date||'', url:d.source_url||'', tags:d.tags||[], rel:10+hit
     }));
   });
   out.sort(function(a,b){return b.relevance-a.relevance});
