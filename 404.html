@@ -5417,6 +5417,11 @@ else:
           <button class="btn sm primary" onclick="stLlmRewash()">用大模型重写这 8 章</button>
           <span id="st-llm-status" style="font-size:12px;color:var(--muted)"></span>
         </div>
+        <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink2);margin-top:8px;cursor:pointer">
+          <input type="checkbox" id="st-llm-direct" checked onchange="stLlmSetDirect(this.checked)">
+          对话与 8 章综述也走我的 Key（不经 Cloudflare Worker，可绕过共享额度 429 限流）
+        </label>
+        <div id="st-llm-mode" style="font-size:11.5px;color:var(--muted);margin-top:4px"></div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6">
           Key 只保存在你自己的浏览器（localStorage），不会上传到本站；调用费用由 Key 所属账号承担，每位访问者填自己的 Key 即可。
           DeepSeek 控制台：<a href="https://platform.deepseek.com/api_keys" target="_blank" style="color:var(--accent2)">platform.deepseek.com/api_keys</a>（新账号有赠送额度）。
@@ -17585,9 +17590,12 @@ function newsReset(){newsPause();newsStart();}
       // 429 限流：等待后重试一次
       if(resp.status===429 && attempt<retries){
         const wait = 8000 * (attempt+1);
-        stMsg && stMsg('sys','⏳ 后端限流（429），'+(wait/1000)+'秒后自动重试...');
+        stMsg && stMsg('sys','⏳ 后端限流（429），'+(wait/1000)+'秒后自动重试...（共享 Worker 额度已用尽，可在上方勾选「走我的 Key」彻底绕开）');
         await new Promise(r=>setTimeout(r, wait));
         continue;
+      }
+      if(!resp.ok && resp.status===429){
+        throw new Error('后端限流（429）：该 Cloudflare Worker 为共享额度，已被限流。请在上方「用大模型写 8 章综述」处填入自己的 API Key 并保存，勾选「对话与 8 章综述也走我的 Key」，即可改为浏览器直连、不再受限。');
       }
       if(!resp.ok){
         throw new Error('HTTP '+resp.status+': '+extractErrMsg(data));
@@ -17670,10 +17678,60 @@ function newsReset(){newsPause();newsStart();}
     return [...idxs];
   }
 
+  /* 从 LLM 回复里解析问题清单：优先行首数字，其次 Q:/问题：前缀，最后按句子兜底 */
+  function stParseQuestionList(reply){
+    let qs=[];
+    if(reply){
+      const lines=String(reply).split(/\n/).map(s=>s.trim()).filter(Boolean);
+      for(const l of lines){
+        const m=l.match(/^\s*(?:\d+[\.\)、]|[（(]\d+[)）])\s*(.+)$/);
+        if(m) qs.push(m[1]);
+        else if(/^[Qq][:\d]/.test(l)) qs.push(l.replace(/^[Qq][:\d]+\s*/,''));
+        else if(/^(问题|核心问题|研究问题)[:：]/.test(l)) qs.push(l.replace(/^(问题|核心问题|研究问题)[:：]\s*/,''));
+      }
+    }
+    if(qs.length<4){
+      const alt=(reply||'').split(/(?<=[。？!?\n])/).map(s=>s.trim()).filter(s=>s.length>10 && s.length<220).slice(0,8);
+      if(alt.length) qs=alt;
+    }
+    return qs;
+  }
+
+  /* 后端不可用（429/离线）时的兜底：浏览器直连多源检索并去重 */
+  async function stLocalSearch(q, n){
+    const srcs=[fetchPubmed, fetchCrossref, fetchOpenAlex];
+    let out=[];
+    for(const fn of srcs){
+      try{ const r=await fn(q,''); if(r&&r.length) out=out.concat(r); }catch(e){}
+    }
+    const seen={}, uniq=[];
+    out.forEach(function(p){
+      const k=String(p.doi||p.pmid||p.title||'').toLowerCase();
+      if(!k||seen[k]) return;
+      seen[k]=1; uniq.push(p);
+    });
+    return uniq.slice(0, n||10);
+  }
+
   const STORM = {
     async clarify(userText){
       const topic = state.topic || state.topicSummary || userText;
       const purpose = historyPurpose();
+      /* 自带 Key 直连：不经 Worker，避免共享额度 429 */
+      const d = stLlmDirect();
+      if(d){
+        const sys = '你是心理健康与精神卫生领域的资深研究设计顾问。用中文回答：先用一句话复述你理解的研究主题，'+
+          '再用编号列表（1. 2. 3.）提出 3 个最关键的澄清问题（涉及人群、核心结局、时间范围、研究设计等），'+
+          '用户可直接回答。不要解释、不要寒暄，全文不超过 280 字。';
+        const usr = '【研究主题】'+topic+'\n【背景与已答澄清】\n'+((historyClarify()||'（暂无）').slice(-1500))+'\n【用户本轮输入】'+userText;
+        const reply = await stLlmCall(d,sys,usr,700);
+        let topic_summary = state.topicSummary;
+        if(!topic_summary){
+          topic_summary = userText || topic;
+          state.topicSummary = topic_summary;
+        }
+        return { reply: reply || '（无返回）', topic_summary };
+      }
       const resp = await stFetch('/chat',{
         phase:'clarify', topic, purpose,
         clarifyAnswers: historyClarify(),
@@ -17692,6 +17750,26 @@ function newsReset(){newsPause();newsStart();}
     async generateQuestions(){
       // 必须用用户原始输入作为主题，不能用 LLM 澄清回复（那是问题而非主题）
       const topic = state.topic || state.topicSummary || historyPurpose();
+      const d = stLlmDirect();
+      if(d){
+        const sys = '你是研究选题专家。基于给定主题输出 8 个可实证研究的核心问题，用「1. 」到「8. 」编号，'+
+          '每条 15–45 字，覆盖研究现状、机制/影响因素、测量工具、人群差异、干预效果、方法学、数据缺口等。'+
+          '只输出编号清单，不要标题、不要解释。';
+        const usr = '【研究主题】'+topic+'\n【背景与已答澄清】\n'+((historyClarify()||'').slice(-1200));
+        const reply = await stLlmCall(d,sys,usr,900);
+        let qs = stParseQuestionList(reply);
+        if(!qs.length) qs = [
+          '该主题的当前研究现状如何？有哪些代表性工作？',
+          '核心概念的操作定义与测量工具是什么？',
+          '影响因素/相关变量有哪些？',
+          '常用的研究设计与统计方法有哪些？',
+          '有哪些干预或治疗方案？效果如何？',
+          '存在哪些研究局限、争议或文化/人群差异？',
+          '近年研究的热点趋势与方法论演进是怎样的？',
+          '未来值得重点探索的方向和数据缺口有哪些？'
+        ];
+        return { questions: qs.slice(0,10), reply };
+      }
       const resp = await stFetch('/chat',{
         phase:'questions',
         topic, purpose: historyPurpose(),
@@ -17701,21 +17779,8 @@ function newsReset(){newsPause();newsStart();}
       },{timeoutMs:120000});
       const reply = (resp&&resp.reply) || '';
       // 解析问题清单：优先看回复中的行首数字
-      let qs = [];
-      if(reply){
-        const lines = reply.split(/\n/).map(s=>s.trim()).filter(Boolean);
-        for(const l of lines){
-          const m = l.match(/^\s*(?:\d+[\.\)、]|[（(]\d+[)）])\s*(.+)$/);
-          if(m) qs.push(m[1]);
-          else if(/^[Qq][:\d]/.test(l)) qs.push(l.replace(/^[Qq][:\d]+\s*/,''));
-          else if(/^(问题|核心问题|研究问题)[:：]/.test(l)) qs.push(l.replace(/^(问题|核心问题|研究问题)[:：]\s*/,''));
-        }
-      }
+      let qs = stParseQuestionList(reply);
       // 如没解析出，按句号/问号拆分取前 8
-      if(qs.length<4){
-        const alt = (reply||'').split(/(?<=[。？!?\n])/).map(s=>s.trim()).filter(s=>s.length>10 && s.length<220).slice(0,8);
-        if(alt.length) qs = alt;
-      }
       if(!qs.length) qs = [
         '该主题的当前研究现状如何？有哪些代表性工作？',
         '核心概念的操作定义与测量工具是什么？',
@@ -17731,6 +17796,20 @@ function newsReset(){newsPause();newsStart();}
 
     async round3Ask({questions, followup, papers, history}){
       const q = followup || (questions && questions[0]) || state.topic || '';
+      const d = stLlmDirect();
+      if(d){
+        const list = papers.slice(0,20).map(function(p,i){
+          const au=String(p.authors||'佚名').split(/[,;，]/).slice(0,3).join(', ');
+          const ab=String(p.abstract||'').replace(/\s+/g,' ').slice(0,200);
+          return '['+(i+1)+'] '+au+'. '+(p.title||'')+'. '+(p.journal||'')+' '+((p.year)||'')+'.'+(ab?('\n    摘要：'+ab):'');
+        }).join('\n');
+        const sys = '你是心理健康与精神卫生领域的文献综述助手。仅依据给出的【文献题录】作答，'+
+          '引用必须写成 [n] 形式对应题录编号；题录不足以回答时明确写"现有题录未覆盖该点"。'+
+          '用中文，可用小标题与要点，不超过 700 字。';
+        const usr = '【研究主题】'+(state.topic||state.topicSummary||'')+'\n【子问题】'+q+'\n【文献题录】\n'+list;
+        const reply = await stLlmCall(d,sys,usr,1500);
+        return { reply: reply || '（无返回）', citation_indexes: respToCitationIndexes({reply:reply},papers), extraPapers: [] };
+      }
       const resp = await stFetch('/chat',{
         phase:'dialogue',
         topic: state.topic || state.topicSummary,
@@ -17748,6 +17827,12 @@ function newsReset(){newsPause();newsStart();}
     },
 
     async extractMethods(papers){
+      const d = stLlmDirect();
+      if(d){
+        // 直达模式下用本地规则抽取（不额外消耗额度），字段与 Worker 返回一致
+        const arr = papers.slice(0,10).map(function(p){ try{ return studyExtractMethods(p)||{}; }catch(e){ return {}; } });
+        return { methods: arr.map((m,i)=>({ paper_index: i, ...(m||{}) })) };
+      }
       const resp = await stFetch('/extract-methods',{papers:papers.slice(0,10)},{timeoutMs:120000});
       const arr = (resp && resp.extracted) || [];
       return { methods: arr.map((m,i)=>({ paper_index: i, ...(m||{}) })) };
@@ -17757,6 +17842,17 @@ function newsReset(){newsPause();newsStart();}
       const topic = state.topic || state.topicSummary || '';
       const purpose = historyPurpose();
       const clarifyAnswers = historyClarify();
+      const d = stLlmDirect();
+      if(d){
+        // 直达模式：逐章用自带 Key 生成，进度显示在右侧「系统综述」面板
+        await stLlmChapters(state.policy||[]);
+        const mapped = {};
+        ST_CHAPTERS.forEach(function(c,i){
+          const cur = state.chapters[c.id] || {};
+          mapped[c.id] = { id:c.id, title:cur.title||c.title, content:cur.content||'（本章节未生成）', backendIndex:i };
+        });
+        return { chapters: mapped, fullMarkdown: null, failures: [] };
+      }
       // 如果有精修要求，拼到 purpose 末尾
       const extras = [];
       if(refine_focus_by_id){
@@ -18301,8 +18397,14 @@ function newsReset(){newsPause();newsStart();}
         for(const q of queries.slice(0,5)){
           stMsg('sys',`🔍 检索 ${idx+1}/${Math.min(queries.length,5)}："${q.slice(0,60)}"`);
           try{
-            const resp = await stFetch('/search',{query:q, limit:10, year_min:2015, keyConcepts: idx===0 ? keyConcepts : []},{timeoutMs:50000});
-            const arr = resp && Array.isArray(resp.papers) ? resp.papers : [];
+            let arr = [];
+            try{
+              const resp = await stFetch('/search',{query:q, limit:10, year_min:2015, keyConcepts: idx===0 ? keyConcepts : []},{timeoutMs:50000});
+              arr = resp && Array.isArray(resp.papers) ? resp.papers : [];
+            }catch(se){
+              stMsg('sys','⚠ 后端检索不可用（'+se.message+'），改用浏览器直连 PubMed / Crossref / OpenAlex…');
+              arr = await stLocalSearch(q, 10);
+            }
             if(arr.length){
               stAddPapers(arr);
               try{
@@ -18350,8 +18452,14 @@ function newsReset(){newsPause();newsStart();}
     $('st-input').value='';
     try{
       stMsg('sys','🔍 补充检索：'+input);
-      const resp = await stFetch('/search',{query:input,limit:15,year_min:2015},{timeoutMs:60000});
-      const arr = resp && Array.isArray(resp.papers) ? resp.papers : [];
+      let arr=[];
+      try{
+        const resp = await stFetch('/search',{query:input,limit:15,year_min:2015},{timeoutMs:60000});
+        arr = resp && Array.isArray(resp.papers) ? resp.papers : [];
+      }catch(se){
+        stMsg('sys','⚠ 后端检索不可用（'+se.message+'），改用浏览器直连 PubMed / Crossref / OpenAlex…');
+        arr = await stLocalSearch(input, 15);
+      }
       if(arr.length){
         stAddPapers(arr);
         try{
@@ -18561,8 +18669,19 @@ function newsReset(){newsPause();newsStart();}
       if(hasChinese(txt) && !state.englishKeywords.length){
         stMsg('sys','🔤 检测到中文主题，正在自动提取英文检索词以提升学术数据库召回率…',{round:1});
         try{
-          const resp = await stFetch('/extract-keywords',{ topic: txt },{timeoutMs:60000});
-          const kws = (resp && resp.keywords) || [];
+          let kws=[];
+          const _d=stLlmDirect();
+          if(_d){
+            // 自带 Key 直连：用大模型提取，不经过 Worker
+            const t=await stLlmCall(_d,
+              '你是学术文献检索专家。把中文研究主题翻译成英文检索概念，只输出 6 个英文检索词或短语，用英文逗号分隔，不要编号、不要解释。',
+              '研究主题：'+txt, 200);
+            kws=String(t||'').split(/[,，;；\n]/).map(function(s){ return s.replace(/^[\s\-*·\d.、]+/,'').trim(); })
+              .filter(function(s){ return s && /^[A-Za-z][A-Za-z\s\-]*$/.test(s); }).slice(0,8);
+          }else{
+            const resp = await stFetch('/extract-keywords',{ topic: txt },{timeoutMs:60000});
+            kws = (resp && resp.keywords) || [];
+          }
           if(kws.length){
             state.englishKeywords = kws;
             stMsg('sys',
@@ -18765,6 +18884,30 @@ function newsReset(){newsPause();newsStart();}
   }
 
   /* ======== 大模型写综述：用户自带 Key，浏览器直连 OpenAI 兼容接口 ======== */
+  /* 给 STORM 对话用：有 Key 且未关闭直连开关时返回配置，否则返回 null（走 Worker） */
+  function stLlmDirect(){
+    try{ if(localStorage.getItem('st_llm_chat_direct')==='0') return null; }catch(e){}
+    const c=stLlmCfg();
+    return (c && c.key) ? c : null;
+  }
+  function stLlmModeBadge(){
+    const e=$('st-llm-mode'), cb=$('st-llm-direct');
+    const d=stLlmDirect();
+    if(cb) cb.checked = !!d;
+    if(!e) return;
+    if(d){
+      e.textContent='当前模式：自带 Key 直连（'+d.model+'）—— 澄清 / 问题清单 / 对话 / 8 章都不经 Worker，不会被共享额度限流';
+      e.style.color='var(--ok)';
+    }else{
+      e.textContent='当前模式：走 Cloudflare Worker（共享额度，可能 429 限流）；填入 Key 并勾选上方选项即可切换为直连';
+      e.style.color='var(--warn)';
+    }
+  }
+  function stLlmSetDirect(on){
+    try{ localStorage.setItem('st_llm_chat_direct', on?'1':'0'); }catch(e){}
+    stLlmModeBadge();
+  }
+  window.stLlmSetDirect = function(on){ stLlmSetDirect(on); };
   const ST_LLM_PRESET={
     deepseek:{base:'https://api.deepseek.com',model:'deepseek-chat'},
     openrouter:{base:'https://openrouter.ai/api/v1',model:'openai/gpt-4o-mini'},
@@ -18801,6 +18944,7 @@ function newsReset(){newsPause();newsStart();}
     }else{
       stLlmPreset('deepseek');
     }
+    stLlmModeBadge();
   }
   function stLlmSave(){
     const cfg={
@@ -18817,6 +18961,7 @@ function newsReset(){newsPause();newsStart();}
       localStorage.setItem('qa_api_cfg',JSON.stringify(cfg));
       stLlmStatus('已保存到本机浏览器（不上传服务器）','var(--ok)');
     }catch(e){ stLlmStatus('保存失败：'+e.message,'var(--danger)'); }
+    stLlmModeBadge();
   }
   /* Base URL 规范化：空白/相对地址回落到当前服务商预设，并补齐 /chat/completions */
   function stLlmPresetOf(){
