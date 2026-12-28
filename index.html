@@ -5003,7 +5003,6 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
   <div class="toolbar" style="gap:8px;flex-wrap:wrap;margin-top:-4px">
     <input class="input" id="q-must" placeholder="强限定词：必须同时包含（空格分隔），如 习近平 讲话" style="width:280px" title="标题或摘要必须包含这些词，否则直接丢弃">
     <label class="src-chk" title="开启后严格丢弃不含限定词的结果；关闭则只做排序加权"><input type="checkbox" id="q-must-on" checked> 硬过滤</label>
-    <span style="color:var(--muted);font-size:11.5px">（查“习近平讲话”时填「习近平」，结果里绝不会出现不带这三个字的内容）</span>
   </div>
   <div class="toolbar" style="gap:6px;flex-wrap:wrap;margin-top:6px">
     <span style="color:var(--muted);font-size:12.5px">中文库站外检索：</span>
@@ -5087,9 +5086,9 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
     <span class="chip grey" id="s-openalex">OpenAlex (文献)</span>
     <span class="chip grey" id="s-s2">S2 (文献)</span>
     <span class="chip grey" id="s-doaj">DOAJ (OA 期刊)</span>
-    <span class="chip grey" id="s-gov" title="中国政府网政策文件库（国务院文件 + 部委文件）">政策文件库 (中文政策)</span>
-    <span class="chip grey" id="s-jhsjk" title="习近平系列重要讲话数据库（人民网）">讲话库 (领导人讲话)</span>
-    <span class="chip grey" id="s-local" title="本站已收录的政策法规库（255 条，离线可检索）">本站政策库 (255 条)</span>
+    <span class="chip grey" id="s-gov">政策文件库 (中文政策)</span>
+    <span class="chip grey" id="s-jhsjk">讲话库 (领导人讲话)</span>
+    <span class="chip grey" id="s-local">本站政策库 (255 条)</span>
     <span id="s-result-count" style="margin-left:auto;color:var(--ink2);font-size:13px"></span>
     <button class="btn sm" onclick="saveAllResults()" id="btn-saveall" disabled="">⭐ 收藏本页结果</button>
     <button class="btn sm" onclick="zhReadPage()" id="btn-zhpage" title="为当前页每条文献生成中文速读（已生成的会缓存，不重复请求）">中文速读本页</button>
