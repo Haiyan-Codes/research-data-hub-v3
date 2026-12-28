@@ -5086,6 +5086,7 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
     <span class="chip grey" id="s-openalex">OpenAlex (文献)</span>
     <span class="chip grey" id="s-s2">S2 (文献)</span>
     <span class="chip grey" id="s-doaj">DOAJ (OA 期刊)</span>
+    <span class="chip grey" id="s-cnlit">中文文献</span>
     <span class="chip grey" id="s-gov">政策文件库 (中文政策)</span>
     <span class="chip grey" id="s-jhsjk">讲话库 (领导人讲话)</span>
     <span class="chip grey" id="s-local">本站政策库 (255 条)</span>
@@ -7448,10 +7449,10 @@ async function doSearch(){
   RESULTS=[]; RPAGE=0;
   elRe.style.display='none';elPg.style.display='none';
   elSt.style.display='block';
-  elSt.className='empty-tip'; elSt.innerHTML=' 正在从真实数据源检索…<br><small style="color:var(--muted)">PubMed · Europe PMC · Crossref · OpenAlex · Semantic Scholar · DOAJ · 中文政策文件库 · 领导人讲话库 · 本站政策库</small>';
-  ['s-pubmed','s-epmc','s-crossref','s-openalex','s-s2','s-doaj','s-gov','s-jhsjk','s-local'].forEach(function(id){var e=document.getElementById(id); if(e) e.className='chip grey'});
+  elSt.className='empty-tip'; elSt.innerHTML=' 正在从真实数据源检索…<br><small style="color:var(--muted)">PubMed · Europe PMC · Crossref · OpenAlex · Semantic Scholar · DOAJ · 中文文献通道 · 中文政策文件库 · 领导人讲话库 · 本站政策库</small>';
+  ['s-pubmed','s-epmc','s-crossref','s-openalex','s-s2','s-doaj','s-cnlit','s-gov','s-jhsjk','s-local'].forEach(function(id){var e=document.getElementById(id); if(e) e.className='chip grey'});
 
-  var ret=0, nGov=0, nJh=0, nLocal=0;
+  var ret=0, nGov=0, nJh=0, nLocal=0, nCnLit=0;
   try{
     var pub=await fetchPubmed(pmQ,yMin);
     RESULTS=RESULTS.concat(pub);document.getElementById('s-pubmed').className='chip ok';ret+=pub.length;
@@ -7491,6 +7492,34 @@ async function doSearch(){
     RESULTS=RESULTS.concat(lp);document.getElementById('s-local').className='chip ok';ret+=lp.length;nLocal=lp.length;
   }catch(e){document.getElementById('s-local').className='chip bad';document.getElementById('s-local').title=e.message;console.error('本站政策库',e)}
 
+  /* 中文文献通道：用原始中文词再并行检索一遍国际库，专收中文期刊文献
+   * （英文库对中文题名/摘要同样建了索引，之前只用英文扩展词检索，中文文献几乎被漏掉） */
+  try{
+    if(/[\u4e00-\u9fff]/.test(q)){
+      var cnJobs=[
+        ['Crossref中文', fetchCrossref(q,yMin,{cn:1})],
+        ['OpenAlex中文', fetchOpenAlex(q,yMin,{cn:1})],
+        ['EuropePMC中文', fetchEuropePmc(q,yMin,{cn:1})],
+        ['DOAJ中文', fetchDoaj(q,yMin,{cn:1})],
+        ['PubMed中文', fetchPubmed(pmQ,yMin,{cn:1})]
+      ];
+      var cnRs=await Promise.all(cnJobs.map(function(j){ return j[1].catch(function(){ return [] }); }));
+      var cnLit=[], cnBreak=[];
+      cnRs.forEach(function(a,i){
+        (a||[]).forEach(function(r){ r.cnLit=1; });
+        cnLit=cnLit.concat(a||[]);
+        cnBreak.push(cnJobs[i][0]+' '+((a||[]).length));
+      });
+      RESULTS=RESULTS.concat(cnLit); nCnLit=cnLit.length;
+      var elCn=document.getElementById('s-cnlit');
+      elCn.className=nCnLit?'chip ok':'chip grey';
+      elCn.title='中文文献通道：'+cnBreak.join(' · ');
+    }else{
+      document.getElementById('s-cnlit').className='chip grey';
+      document.getElementById('s-cnlit').title='用中文关键词检索时自动开启：Crossref / OpenAlex / Europe PMC / DOAJ / PubMed 各再跑一遍中文通道，专收中文期刊文献';
+    }
+  }catch(e){document.getElementById('s-cnlit').className='chip bad';document.getElementById('s-cnlit').title=e.message;console.error('中文文献',e)}
+
   // Dedupe by DOI / PMID / exact title
   var seenD=new Set(),seenP=new Set(),seenT=new Set(),seenR=new Set(), uniq=[];
   RESULTS.forEach(function(r){
@@ -7521,13 +7550,14 @@ async function doSearch(){
   if(lex.groups.length){
     uniq.forEach(function(r){
       if(r.cn){ r.relGroups=0; r.relTotal=0; return; }   // 中文政策/讲话不参与英文词组匹配打分
+      if(r.cnLit){ r.relevance=6+Math.min(3,cnHitCount(r,q)); return; }  // 中文文献按中文词命中数给分，且不参与英文剔除
       var h=scoreHit(r,lex.groups);
       /* PubMed 端已按 AND 组检索命中，但 esummary 不含摘要，标题未含词时不算无关 */
       if(!h.groups && r.source==='PubMed'){ h.groups=1; h.score=1; }
       r.relGroups=h.groups; r.relScore=h.score; r.relTotal=lex.groups.length;
       r.relevance=h.score;
     });
-    var kept=uniq.filter(function(r){return r.cn || r.relGroups>=1});
+    var kept=uniq.filter(function(r){return r.cn || r.cnLit || r.relGroups>=1});
     if(kept.length>=Math.min(6,uniq.length)){ relDropped=uniq.length-kept.length; uniq=kept; }
   }
   // 高级检索：本地后筛（年份区间 / 类型 / 语言 / 仅 OA）
@@ -7551,6 +7581,7 @@ async function doSearch(){
   if(nGov) cnParts.push('政策文件库 '+nGov);
   if(nJh) cnParts.push('讲话库 '+nJh);
   if(nLocal) cnParts.push('本站政策库 '+nLocal);
+  if(nCnLit) cnParts.push('中文文献 '+nCnLit);
   if(cnParts.length) qNote+=(qNote?'；':'')+'中文源命中 '+cnParts.join(' / ')+' 条（排在结果最前）';
   var leftoverCn=(lex.leftoverCn||[]).filter(function(w){ return MUST.indexOf(w)<0; });
   if(leftoverCn.length) qNote+=(qNote?'；':'')+'未识别中文词「'+leftoverCn.join('、')+'」';
@@ -7583,6 +7614,12 @@ function cnTokens(q){
   var t=String(q||'').replace(/[，,。；;、\/\|\(\)（）"“”]/g,' ').split(/\s+/).filter(function(x){return x.length>=2});
   return t.length?t:[String(q||'').trim()].filter(Boolean);
 }
+/* 中文文献：统计检索词在标题/摘要中的命中个数，用于排序 */
+function cnHitCount(r,q){
+  var toks=cnTokens(q), hay=String(r.title||'')+' '+String(r.abstract||''), n=0;
+  toks.forEach(function(t){ if(hay.indexOf(t)>=0) n++; });
+  return n;
+}
 function cnPolicyItem(o){
   return {
     title:o.title||'(无标题)', abstract:o.abstract||'', authors:o.puborg||'',
@@ -7596,27 +7633,31 @@ async function fetchGovPolicy(q, yMin){
   var query=(q||'').trim();
   if(!/[\u4e00-\u9fff]/.test(query)) return [];   // 政策库只认中文检索词
   var word=cnTokens(query).sort(function(a,b){return b.length-a.length})[0];
-  var out=[], kinds=[['zhengcelibrary_gw','国务院文件'],['zhengcelibrary_bm','部委文件']];
+  var out=[], kinds=[['zhengcelibrary_gw','国务院文件'],['zhengcelibrary_bm','部委文件']], seenU={};
   for(var i=0;i<kinds.length;i++){
-    var p=new URLSearchParams();
-    p.set('t',kinds[i][0]); p.set('q',word); p.set('timetype','timeqb');
-    p.set('sort','score'); p.set('sortType','1'); p.set('searchfield','');
-    p.set('p','1'); p.set('n','10'); p.set('type','gwyzcwjk');
-    var r=await fetch('https://sousuo.www.gov.cn/search-gov/data?'+p.toString(),{cache:'no-store'});
-    if(!r.ok) throw new Error('gov HTTP '+r.status);
-    var j=await r.json();
-    var lst=(((j||{}).searchVO||{}).listVO)||[];
-    lst.forEach(function(it){
-      var title=String(it.title||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
-      if(!title||!it.url) return;
-      var yr=cnYearOf(it.pubtimeStr)||cnYearOf(String(it.url).slice(-22));
-      if(yMin&&yr&&yr<parseInt(yMin,10)) return;
-      out.push(cnPolicyItem({
-        title:title, source:kinds[i][1],
-        abstract:String(it.summary||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0,700),
-        year:yr, puborg:it.puborg||'', docNo:it.pcode||'', url:it.url, rel:8
-      }));
-    });
+    for(var pg=1; pg<=2; pg++){
+      var p=new URLSearchParams();
+      p.set('t',kinds[i][0]); p.set('q',word); p.set('timetype','timeqb');
+      p.set('sort','score'); p.set('sortType','1'); p.set('searchfield','');
+      p.set('p',String(pg)); p.set('n','20'); p.set('type','gwyzcwjk');
+      var r=await fetch('https://sousuo.www.gov.cn/search-gov/data?'+p.toString(),{cache:'no-store'});
+      if(!r.ok) throw new Error('gov HTTP '+r.status);
+      var j=await r.json();
+      var lst=(((j||{}).searchVO||{}).listVO)||[];
+      if(!lst.length) break;
+      lst.forEach(function(it){
+        var title=String(it.title||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+        if(!title||!it.url||seenU[it.url]) return;
+        var yr=cnYearOf(it.pubtimeStr)||cnYearOf(String(it.url).slice(-22));
+        if(yMin&&yr&&yr<parseInt(yMin,10)) return;
+        seenU[it.url]=1;
+        out.push(cnPolicyItem({
+          title:title, source:kinds[i][1],
+          abstract:String(it.summary||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0,700),
+          year:yr, puborg:it.puborg||'', docNo:it.pcode||'', url:it.url, rel:8
+        }));
+      });
+    }
   }
   return out;
 }
@@ -7661,7 +7702,7 @@ function searchLocalPolicies(q, yMin){
     }));
   });
   out.sort(function(a,b){return b.relevance-a.relevance});
-  return out.slice(0,20);
+  return out.slice(0,40);
 }
 async function fetchZenodo(q, yMin){
   // 使用 Harvard Dataverse API（中国直连可用，无需代理）
@@ -7693,10 +7734,11 @@ async function fetchZenodo(q, yMin){
   return out;
 }
 
-async function fetchPubmed(q, yMin){
+async function fetchPubmed(q, yMin, o){
   // esearch -> efetch summary
   var base='https://eutils.ncbi.nlm.nih.gov/entrez/eutils';
-  var term=encodeURIComponent(q+(yMin?(' AND '+yMin+':3000[pdat]'):''));
+  var isCn=!!(o&&o.cn);
+  var term=encodeURIComponent((q+(isCn?' AND chi[la]':''))+(yMin?(' AND '+yMin+':3000[pdat]'):''));
   var r1=await fetch(base+'/esearch.fcgi?db=pubmed&retmax=25&sort=relevance&retmode=json&term='+term,{cache:'no-store'});
   if(!r1.ok) throw new Error('PubMed HTTP '+r1.status);
   var j1=await r1.json();
@@ -7726,15 +7768,15 @@ async function fetchPubmed(q, yMin){
   });
   return out;
 }
-async function fetchCrossref(q, yMin){
-  var rows=25;
+async function fetchCrossref(q, yMin, o){
+  var rows=(o&&o.cn)?40:25;
   var u='https://api.crossref.org/works?rows='+rows+'&sort=relevance&query.bibliographic='+encodeURIComponent(q);
   if(yMin) u+='&filter=from-pub-date:'+yMin+'-01-01';
   var r=await fetch(u,{headers:{'User-Agent':'ResearchDataHub/1.0 (mailto:research@example.com)'},cache:'no-store'});
   if(!r.ok) throw new Error('Crossref HTTP '+r.status);
   var j=await r.json();
   var items=(j.message||{}).items||[];
-  return items.map(function(it){
+  var out=items.map(function(it){
     var yr=(it.issued&&it.issued['date-parts']&&it.issued['date-parts'][0]&&it.issued['date-parts'][0][0])||null;
     var authors=((it.author||[]).slice(0,4).map(a=> (a.given?(a.given+' '):'')+(a.family||'')).join(', '))+((it.author||[]).length>4?' 等':'');
     return {
@@ -7750,6 +7792,8 @@ async function fetchCrossref(q, yMin){
       url: 'https://doi.org/'+(it.DOI||'')
     };
   });
+  if(o&&o.cn) out=out.filter(function(r){ return LANG_CJK.test(String(r.title||'')); });
+  return out;
 }
 async function fetchS2(q, yMin){
   var u='https://api.semanticscholar.org/graph/v1/paper/search?query='+encodeURIComponent(q)+'&limit=25&fields=title,abstract,year,authors,externalIds,citationCount,journal,publicationDate,url,isOpenAccess,openAccessPdf,publicationTypes';
@@ -7790,8 +7834,8 @@ async function fetchS2(q, yMin){
 }
 
 /* Europe PMC（生物医学与预印本，CORS 开放，无需密钥） */
-async function fetchEuropePmc(q, yMin){
-  var query=q+(yMin?(' AND (PUB_YEAR:'+yMin+')'):'');
+async function fetchEuropePmc(q, yMin, o){
+  var query=(o&&o.cn?('('+q+') AND LANG:"chi"'):q)+(yMin?(' AND (PUB_YEAR:'+yMin+')'):'');
   var u='https://www.ebi.ac.uk/europepmc/webservices/rest/search?query='+encodeURIComponent(query)+'&format=json&pageSize=20&resultType=core';
   var r=await fetch(u,{cache:'no-store'});
   if(!r.ok) throw new Error('Europe PMC HTTP '+r.status);
@@ -7816,9 +7860,12 @@ async function fetchEuropePmc(q, yMin){
   });
 }
 /* OpenAlex（2.4 亿级元数据，CORS 开放，无需密钥） */
-async function fetchOpenAlex(q, yMin){
+async function fetchOpenAlex(q, yMin, o){
   var u='https://api.openalex.org/works?search='+encodeURIComponent(q)+'&per-page=25&sort=relevance_score:desc&mailto=research@example.com';
-  if(yMin) u+='&filter=from_publication_date:'+yMin+'-01-01';
+  var flt=[];
+  if(yMin) flt.push('from_publication_date:'+yMin+'-01-01');
+  if(o&&o.cn) flt.push('language:zh');
+  if(flt.length) u+='&filter='+flt.join(',');
   var r=await fetch(u,{cache:'no-store'});
   if(!r.ok) throw new Error('OpenAlex HTTP '+r.status);
   var j=await r.json();
@@ -7852,8 +7899,8 @@ async function fetchOpenAlex(q, yMin){
   });
 }
 /* DOAJ（开放获取期刊目录，CORS 开放，无需密钥） */
-async function fetchDoaj(q, yMin){
-  var u='https://doaj.org/api/search/articles/'+encodeURIComponent(q)+'?pageSize=25';
+async function fetchDoaj(q, yMin, o){
+  var u='https://doaj.org/api/search/articles/'+encodeURIComponent(q)+'?pageSize='+((o&&o.cn)?50:25);
   var r=await fetch(u,{cache:'no-store'});
   if(!r.ok) throw new Error('DOAJ HTTP '+r.status);
   var j=await r.json();
@@ -7882,6 +7929,7 @@ async function fetchDoaj(q, yMin){
       url:doi?('https://doi.org/'+doi):link
     });
   });
+  if(o&&o.cn) out=out.filter(function(r){ return LANG_CJK.test(String(r.title||'')); });
   return out;
 }
 
@@ -7900,7 +7948,7 @@ function renderResults(){
     var typeBadge=isDataset?'<span class="chip warn"> 数据集</span>'
       :(isPolicy?'<span class="chip" style="background:rgba(244,114,182,.16);color:#f9a8d4">'+(r.source.indexOf('讲话')>=0?'讲话原文':'政策文件')+'</span>'
                 :'<span class="chip ok">'+ptLabel+'</span>');
-    var badges=[typeBadge,(isPolicy?'':'<span class="chip '+srcClass+'">'+r.source+'</span>'), r.year?r.year+'年':'', (r.oa===true&&!isPolicy?'<span class="chip ok" title="开放获取">OA</span>':'')].filter(Boolean).join(' ');
+    var badges=[typeBadge,(isPolicy?'':'<span class="chip '+srcClass+'">'+r.source+(r.cnLit?' · 中文':'')+'</span>'), r.year?r.year+'年':'', (r.oa===true&&!isPolicy?'<span class="chip ok" title="开放获取">OA</span>':'')].filter(Boolean).join(' ');
     if(r.relGroups&&r.relTotal){
       var lvl=r.relGroups>=r.relTotal?'高':(r.relGroups>=Math.ceil(r.relTotal/2)?'中':'低');
       badges+=' <span class="chip '+(lvl==='低'?'grey':'ok')+'" title="标题/摘要命中检索词组 '+r.relGroups+'/'+r.relTotal+'">匹配度 '+lvl+'</span>';
