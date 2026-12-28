@@ -4999,6 +4999,25 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
     <button class="btn primary" onclick="doSearch()"> 一键检索</button>
   </div>
 
+  <!-- ===== 强限定词 + 中文库入口 ===== -->
+  <div class="toolbar" style="gap:8px;flex-wrap:wrap;margin-top:-4px">
+    <input class="input" id="q-must" placeholder="强限定词：必须同时包含（空格分隔），如 习近平 讲话" style="width:280px" title="标题或摘要必须包含这些词，否则直接丢弃">
+    <label class="src-chk" title="开启后严格丢弃不含限定词的结果；关闭则只做排序加权"><input type="checkbox" id="q-must-on" checked> 硬过滤</label>
+    <span style="color:var(--muted);font-size:11.5px">（查“习近平讲话”时填「习近平」，结果里绝不会出现不带这三个字的内容）</span>
+  </div>
+  <div class="toolbar" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+    <span style="color:var(--muted);font-size:12.5px">中文库站外检索：</span>
+    <button class="btn sm" onclick="zhOpenDb('cnki')">知网</button>
+    <button class="btn sm" onclick="zhOpenDb('wanfang')">万方</button>
+    <button class="btn sm" onclick="zhOpenDb('cqvip')">维普</button>
+    <button class="btn sm" onclick="zhOpenDb('baidu')">百度学术</button>
+    <button class="btn sm" onclick="zhOpenDb('nlc')">国家图书馆</button>
+    <button class="btn sm" onclick="zhOpenDb('nssd')">国家社科文献中心</button>
+    <input type="file" id="q-import" accept=".ris,.txt,.nbib" style="display:none" onchange="zhImportRecords(this.files[0])">
+    <button class="btn sm teal" onclick="document.getElementById('q-import').click()" title="从知网/万方导出 RIS 或 CNKI 文本题录，导入后与本站结果合并去重">导入知网/万方题录</button>
+    <span style="color:var(--muted);font-size:11.5px">（站外库需登录/机构权限，浏览器无法直接取回，故提供一键跳转与题录导入）</span>
+  </div>
+
   <!-- ===== 高级检索面板 ===== -->
   <div class="adv-wrap" id="adv-wrap">
     <div class="adv-head" onclick="advToggle()">
@@ -5372,6 +5391,13 @@ else:
       <button class="btn sm teal" onclick="stSaveConfig()"> 保存到浏览器</button>
       <button class="btn sm" onclick="stPingWorker()"> 测试连通性</button>
       <span id="st-ping" style="font-size:12px;color:var(--muted)"></span>
+      <div style="width:100%;margin-top:8px;padding:10px 12px;background:rgba(16,185,129,.08);border-left:3px solid var(--ok);border-radius:6px;font-size:12.5px;line-height:1.65;color:var(--muted)">
+        <b style="color:var(--ok)">不想配服务器？用本地模式直接跑</b>：在下方输入框写主题（或点按钮后弹窗填写）→ 浏览器直接检索真实文献（含中文政策/讲话）→ 自动生成 8 章综述初稿。全程不需要 Worker，也不需要 API Key。
+        <div style="margin-top:6px">
+          <button class="btn primary sm" onclick="stLocalFromInput()">▶ 本地模式运行（无需服务器）</button>
+          <span id="st-local-status" style="margin-left:8px;font-size:12px;color:var(--accent2)"></span>
+        </div>
+      </div>
       <details style="margin-top:6px;width:100%">
         <summary style="cursor:pointer;color:var(--accent2);font-size:12px;user-select:none">📖 如何获取自己的 SiliconFlow API Key？（即上方输入框要填的 Key，点击展开/收起）</summary>
         <div style="margin-top:8px;padding:12px 16px;background:rgba(124,58,237,0.08);border-left:3px solid var(--accent2);border-radius:6px;font-size:12.5px;line-height:1.7;color:var(--muted)">
@@ -7268,10 +7294,122 @@ function scoreHit(r,groups){
 }
 
 /* ========= SEARCH: Tri-source ========= */
+/* ===== 中文数据库：站外一键检索 + 题录导入（RIS / CNKI 文本） ===== */
+var ZH_IMPORTED=[];
+var ZH_SITE={
+  cnki:function(q){ return 'https://kns.cnki.net/kns8s/defaultresult/index?kw='+encodeURIComponent(q) },
+  wanfang:function(q){ return 'https://s.wanfangdata.com.cn/paper?q='+encodeURIComponent(q) },
+  cqvip:function(q){ return 'https://qikan.cqvip.com/Qikan/Search/Index?key='+encodeURIComponent(q) },
+  baidu:function(q){ return 'https://xueshu.baidu.com/s?wd='+encodeURIComponent(q) },
+  nlc:function(q){ return 'https://find.nlc.cn/search/doSearch?query='+encodeURIComponent(q) },
+  nssd:function(q){ return 'https://www.ncpssd.org/search?query='+encodeURIComponent(q) }
+};
+function zhOpenDb(kind){
+  var q=(document.getElementById('q')||{}).value||'';
+  var m=(document.getElementById('q-must')||{}).value||'';
+  var text=(q+' '+m).trim()||'心理健康';
+  var fn=ZH_SITE[kind];
+  if(!fn){ alert('未知数据库'); return; }
+  window.open(fn(text),'_blank','noopener');
+}
+function zhDecodeText(buf){
+  var t=new TextDecoder('utf-8').decode(buf);
+  if(t.indexOf('\ufffd')>=0){
+    try{ t=new TextDecoder('gbk').decode(buf); }catch(e){}
+  }
+  return t;
+}
+function zhParseRIS(txt){
+  var out=[], cur={};
+  txt.split(/\r?\n/).forEach(function(line){
+    var m=line.match(/^([A-Z][A-Z0-9])\s{1,2}-\s?(.*)$/);
+    if(!m) return;
+    var tag=m[1], val=m[2].trim();
+    if(tag==='TY'){ cur={_ty:val}; return; }
+    if(tag==='ER'){
+      if(cur.TI||cur.T1){ out.push(zhRisItem(cur)); }
+      cur={};
+      return;
+    }
+    var keyMap={TI:'TI',T1:'TI',AU:'AU',A1:'AU',JO:'JO',JF:'JO',T2:'JO',PY:'PY',Y1:'PY',AB:'AB',N2:'AB',DO:'DO',UR:'UR',KW:'KW'};
+    var k=keyMap[tag];
+    if(!k) return;
+    if(k==='AU'||k==='KW'){ cur[k]=(cur[k]?cur[k]+'; ':'')+val; }
+    else if(!cur[k]){ cur[k]=val; }
+  });
+  return out;
+}
+function zhRisItem(c){
+  var yr=null, m=String(c.PY||'').match(/(19|20)\d{2}/);
+  if(m) yr=parseInt(m[0],10);
+  return {title:c.TI||'(无标题)', authors:c.AU||'', journal:c.JO||'', year:yr,
+    abstract:(c.AB||'').slice(0,800), doi:(c.DO||''), url:c.UR||'', citations:0};
+}
+function zhParseCNKI(txt){
+  var blocks=txt.split(/\r?\n\s*\r?\n/), out=[];
+  var KEYS={'Title-题名':'title','Author-作者':'authors','Source-刊名':'journal','Year-年':'year',
+    'Summary-摘要':'abstract','Keyword-关键词':'keywords','Link-链接':'url','DOI-DOI':'doi'};
+  blocks.forEach(function(b){
+    var o={};
+    b.split(/\r?\n/).forEach(function(line){
+      var idx=line.indexOf(':');
+      if(idx<0) return;
+      var k=line.slice(0,idx).trim(), v=line.slice(idx+1).trim();
+      var key=KEYS[k];
+      if(key && !o[key]) o[key]=v;
+    });
+    if(o.title){
+      var yr=null, m=String(o.year||'').match(/(19|20)\d{2}/);
+      if(m) yr=parseInt(m[0],10);
+      out.push({title:o.title, authors:(o.authors||'').replace(/;/g,'; '), journal:o.journal||'',
+        year:yr, abstract:(o.abstract||'').slice(0,800), doi:o.doi||'', url:o.url||'', citations:0});
+    }
+  });
+  return out;
+}
+function zhImportRecords(file){
+  if(!file) return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    var buf=fr.result;
+    var txt=(buf instanceof ArrayBuffer)?zhDecodeText(buf):String(buf||'');
+    var items=zhParseRIS(txt);
+    if(!items.length) items=zhParseCNKI(txt);
+    if(!items.length){
+      alert('没有识别到题录。请确认文件是 RIS（.ris）或知网导出的「CNKI 文本」（含 Title-题名 等字段）。');
+      return;
+    }
+    items.forEach(function(it){
+      it.source='导入题录'; it.cn=true; it.kind='policy';
+      it.relGroups=0; it.relTotal=0; it.relevance=9; it.oa=true;
+    });
+    ZH_IMPORTED=ZH_IMPORTED.concat(items);
+    if(RESULTS&&RESULTS.length){
+      RESULTS=RESULTS.concat(items);
+      RESULTS.sort(function(a,b){ return (b.relevance||0)-(a.relevance||0)||(b.year||0)-(a.year||0); });
+      renderResults();
+    }
+    var st=document.getElementById('search-status');
+    if(st && !(RESULTS&&RESULTS.length)){
+      st.style.display='block'; st.className='empty-tip';
+      st.innerHTML='已导入 <b>'+items.length+'</b> 条中文题录；下次检索会自动合并。';
+    }
+    alert('已导入 '+items.length+' 条题录'+((RESULTS&&RESULTS.length)?'，已合并到当前结果列表。':'，下次检索会自动带上。'));
+  };
+  fr.readAsArrayBuffer(file);
+}
+
 async function doSearch(){
   var adv=(typeof advBuild==='function')?advBuild():{pm:'',plain:'',terms:[]};
   var q=(adv.plain||'').trim() || document.getElementById('q').value.trim();
   if(!q){ alert('请先输入关键词');return; }
+  /* 强限定词：默认用输入框；为空但查询里出现人名时自动启用 */
+  var mustEl=document.getElementById('q-must'), mustOnEl=document.getElementById('q-must-on');
+  var mustRaw=mustEl?mustEl.value.trim():'';
+  var nameHit=q.match(/习近平|李克强|毛泽东|邓小平|江泽民|胡锦涛/);
+  if(!mustRaw && nameHit && mustEl){ mustRaw=nameHit[0]; mustEl.value=mustRaw; }
+  var MUST=mustRaw.split(/[\s,，、;；]+/).filter(function(t){return t.length>1});
+  var mustOn=mustOnEl?mustOnEl.checked:true;
   /* 中文/混合关键词 → 英文检索组，避免把中文串直接丢给英文库 */
   var lex=lexExpand(q);
   var hasFieldTags=/\[[a-z]+\]/.test(adv.pm||'');
@@ -7318,11 +7456,11 @@ async function doSearch(){
 
   /* 中文政策 / 讲话（三项互不影响，任一失败不影响其它） */
   try{
-    var gp=await fetchGovPolicy(q,yMin);
+    var gp=await fetchGovPolicy(MUST.length?MUST[0]:q,yMin);
     RESULTS=RESULTS.concat(gp);document.getElementById('s-gov').className='chip ok';ret+=gp.length;nGov=gp.length;
   }catch(e){document.getElementById('s-gov').className='chip bad';document.getElementById('s-gov').title=e.message;console.error('政策文件库',e)}
   try{
-    var jh=await fetchJhsjk(q,yMin);
+    var jh=await fetchJhsjk(MUST.length?MUST[0]:q,yMin);
     RESULTS=RESULTS.concat(jh);document.getElementById('s-jhsjk').className='chip ok';ret+=jh.length;nJh=jh.length;
   }catch(e){document.getElementById('s-jhsjk').className='chip bad';document.getElementById('s-jhsjk').title=e.message;console.error('讲话库',e)}
   try{
@@ -7344,6 +7482,17 @@ async function doSearch(){
     if(t) seenT.add(t);
     uniq.push(r);
   });
+  // 强限定词硬过滤：标题/摘要必须同时包含全部限定词
+  var mustDrop=0;
+  if(mustOn && MUST.length){
+    var keptM=uniq.filter(function(r){
+      var hay=String(r.title||'')+' '+String(r.abstract||'');
+      for(var mi=0;mi<MUST.length;mi++){ if(hay.indexOf(MUST[mi])<0) return false; }
+      return true;
+    });
+    mustDrop=uniq.length-keptM.length;
+    uniq=keptM;
+  }
   // 相关性打分：按标题/摘要命中检索词组计算匹配度，并剔除完全无关的结果
   var relDropped=0;
   if(lex.groups.length){
@@ -7366,10 +7515,15 @@ async function doSearch(){
   if(sort==='date') uniq.sort(function(a,b){return (b.year||0)-(a.year||0)});
   else if(sort==='cite') uniq.sort(function(a,b){return (b.citations||0)-(a.citations||0)});
   else uniq.sort(function(a,b){return (b.relevance||0)-(a.relevance||0) || (b.year||0)-(a.year||0)});
-  RESULTS=uniq;
+  RESULTS=uniq.concat(ZH_IMPORTED||[]);
 
   var qNote='';
   if(lex.used) qNote='检索式：'+lex.free;
+  if(mustOn && MUST.length){
+    qNote+=(qNote?'；':'')+'强限定「'+MUST.join(' + ')+'」'
+      +(mustDrop?('，已剔除 '+mustDrop+' 条不含该词的结果'):'，全部结果都含该词');
+  }
+  if(ZH_IMPORTED&&ZH_IMPORTED.length) qNote+=(qNote?'；':'')+'含导入题录 '+ZH_IMPORTED.length+' 条';
   var cnParts=[];
   if(nGov) cnParts.push('政策文件库 '+nGov);
   if(nJh) cnParts.push('讲话库 '+nJh);
@@ -18245,6 +18399,141 @@ function newsReset(){newsPause();newsStart();}
     if(state.round===2 && state.questions.length) setTimeout(stRenderQuestions,50);
     if(state.round===5) setTimeout(stRenderRefineInputs,50);
     stRenderActions();
+  }
+
+  /* ======== 本地模式：不依赖 Worker，直接真实检索 + 生成 8 章初稿 ======== */
+  function stLocalStatus(t){ const e=$('st-local-status'); if(e) e.textContent=t||''; }
+  function stLocalTop(obj,n){
+    return Object.keys(obj||{}).sort((a,b)=>obj[b]-obj[a]).slice(0,n||8).map(k=>[k,obj[k]]);
+  }
+  function stLocalStats(papers){
+    const years={},journals={},words={},designs={};
+    const stop=/^(the|and|for|with|study|studies|among|from|this|that|using|based|effect|effects|analysis|research|review|between|during|their|which|were|was|are|patient|patients|group|groups|中国|研究|分析|影响|关系|现状|调查|问题|进行|以及|一个|我们|可以|通过|不同|相关|因素|结果|方法|对象|结论|目的)$/i;
+    const D=[[/随机|randomi[sz]ed|RCT/i,'随机对照试验'],[/队列|cohort|longitudin/i,'队列/纵向研究'],[/横断面|cross[- ]sectional/i,'横断面调查'],[/病例对照|case[- ]control/i,'病例对照'],[/质性|qualitative|访谈|interview/i,'质性研究'],[/meta|systematic review|系统综述|荟萃/i,'综述/Meta 分析'],[/模型|machine learning|预测|prediction/i,'建模/预测研究']];
+    (papers||[]).forEach(p=>{
+      if(p.year) years[p.year]=(years[p.year]||0)+1;
+      const j=String(p.journal||'').trim(); if(j) journals[j]=(journals[j]||0)+1;
+      const t=String(p.title||'')+' '+String(p.abstract||'');
+      D.forEach(d=>{ if(d[0].test(t)) designs[d[1]]=(designs[d[1]]||0)+1; });
+      (t.match(/[\u4e00-\u9fff]{2,4}|[A-Za-z][A-Za-z\-]{3,}/g)||[]).forEach(w=>{
+        if(stop.test(w)) return;
+        words[w]=(words[w]||0)+1;
+      });
+    });
+    return {years:years,journals:journals,words:words,designs:designs};
+  }
+  function stLocalChapters(policy){
+    const P=state.papers||[], N=P.length, topic=state.topic||'';
+    const S=stLocalStats(P);
+    const yr=stLocalTop(S.years,8).sort((a,b)=>a[0]-b[0]);
+    const yrTxt=yr.map(x=>x[0]+' 年 '+x[1]+' 篇').join('；')||'（题录缺少年份字段）';
+    const topJ=stLocalTop(S.journals,6).map(x=>x[0]+'（'+x[1]+'）').join('、')||'（未标注期刊）';
+    const topW=stLocalTop(S.words,12).map(x=>x[0]+'（'+x[1]+'）').join('、')||'（题录过少）';
+    const des=stLocalTop(S.designs,6).map(x=>x[0]+' '+x[1]+' 篇').join('；')||'（题录未标注研究设计）';
+    const yrs=Object.keys(S.years).map(Number).filter(Boolean);
+    const span=yrs.length?(Math.min.apply(null,yrs)+'–'+Math.max.apply(null,yrs)):'未标注';
+    const polTxt=(policy&&policy.length)?('同时纳入中文政策与讲话 '+policy.length+' 条（中国政府网政策文件库、领导人讲话库、本站政策库），用于定位制度语境。'):'';
+    const top10=P.slice().sort((a,b)=>(b.citations||0)-(a.citations||0)).slice(0,10);
+    const refs=top10.map(function(p,i){
+      const a=String(p.authors||'').split(/[,;，]/)[0]||'佚名';
+      return '- '+a+'（'+(p.year||'n.d.')+'）《'+(p.title||'')+'》'+(p.journal?('，'+p.journal):'')+(p.doi?('，DOI: '+p.doi):'');
+    }).join('\n');
+
+    state.chapters.ch1={title:'主题：'+topic.replace(/^#+\s*/,''),content:topic,role:'generate_title',status:'done'};
+    state.chapters.ch2={title:'第 2 章 · 摘要',status:'done',content:
+      '**目的**：梳理「'+topic+'」的研究现状，明确主要研究设计、核心发现与证据缺口。\n\n'
+      +'**方法**：以「'+topic+'」在 PubMed、Crossref、OpenAlex、Europe PMC 及中文政策/讲话库检索，去重后纳入 '+N+' 篇文献'+((policy&&policy.length)?('与 '+policy.length+' 条政策文本'):'')+'，按年份、期刊、研究设计与主题词做描述性综合。\n\n'
+      +'**结果**：文献年份跨度 '+span+'；主要期刊 '+topJ+'；研究设计分布 '+des+'；高频主题词 '+topW+'。\n\n'
+      +'**结论**：现有证据已覆盖该主题的主要变量关系，但设计类型与人群代表性不均衡，需在后续研究中补齐（见第 7、8 章）。'};
+    state.chapters.ch3={title:'第 3 章 · 引言 / 研究背景',status:'done',content:
+      '### 3.1 问题的提出\n「'+topic+'」是心理健康研究中的持续议题。本次检索得到 '+N+' 篇相关文献，年份跨度为 '+span+'，时间分布并不均匀：'+yrTxt+'。\n\n'
+      +'### 3.2 证据基础\n发文集中于 '+topJ+'，反映该议题的主要学术阵地。'+polTxt+'\n\n'
+      +'### 3.3 本综述的任务\n在真实题录基础上回答三个问题：① 已有研究用什么设计与人群？（第 5 章）② 主要结论与分歧在哪里？（第 6 章）③ 证据缺口与下一步如何设计？（第 7、8 章）'};
+    state.chapters.ch4={title:'第 4 章 · 文献检索策略',status:'done',content:
+      '**数据源**：PubMed、Crossref、OpenAlex、Europe PMC（英文文献）'+((policy&&policy.length)?'；中国政府网政策文件库、领导人讲话库、本站政策库（中文政策与讲话）':'')+'。\n\n'
+      +'**检索式**：`'+topic+'`（中文主题会自动转成英文检索词组）。\n\n'
+      +'**纳入与排除**：纳入与主题直接相关的期刊论文、综述、预印本与政策文本；排除明显无关的检索噪声。\n\n'
+      +'**结果**：去重后纳入 '+N+' 篇文献'+((policy&&policy.length)?('、'+policy.length+' 条政策文本'):'')+'。\n\n'
+      +'**可复现说明**：本页为即时检索，未做数据库限定与人工二次筛选；正式使用前请在「文献检索」页用高级检索固化检索式，并记录检索日期。'};
+    state.chapters.ch5={title:'第 5 章 · 研究方法学综合评估',status:'done',content:
+      '按题录与摘要中的设计关键词自动识别，研究设计分布为：'+des+'。\n\n'
+      +'- **设计类型**：随机对照与队列研究比例可反映因果推断能力；若以横断面为主，变量关系只能作相关解释。\n'
+      +'- **发表阵地**：'+topJ+'。\n'
+      +'- **年份结构**：'+yrTxt+'。\n\n'
+      +'**评估提示**：本章基于题录/摘要自动归类，未使用 RoB 2、NOS 等偏倚评估工具，不能替代人工质量评价。'};
+    state.chapters.ch6={title:'第 6 章 · 核心发现与主题综合',status:'done',content:
+      '**高频主题词**：'+topW+'。\n\n'
+      +'**代表性文献（按被引/排序，供精读起点）**：\n'+(refs||'（暂无足够题录）')+'\n\n'
+      +'**综合**：从主题词分布看，研究主要围绕「'+(stLocalTop(S.words,3).map(function(x){return x[0]}).join(' / ')||topic)+'」展开；但题录层面无法判断效应方向与大小，需回到原文提取效应量。\n\n'
+      +'**政策语境**：'+((policy&&policy.length)?('最近的中文政策/讲话关注点包括「'+policy.slice(0,3).map(function(p){return String(p.title||'').slice(0,24)}).join('」「')+'」，可与文献发现对照。'):'未检索到直接对应的中文政策文本，可放宽为「心理健康服务」等上位词再试。')};
+    state.chapters.ch7={title:'第 7 章 · 局限与争论',status:'done',content:
+      '1. **检索局限**：只覆盖开放接口可见题录，未纳入知网/万方等需登录库的全文，存在语言与数据库偏倚。\n'
+      +'2. **信息层级**：综合基于标题与摘要，未做全文编码，效应量与测量工具细节缺失。\n'
+      +'3. **质量评价**：未系统评估偏倚风险，无法给出证据等级。\n'
+      +'4. **自动生成**：全篇为本地模板化初稿，句式固定，必须人工改写与核对后使用。'};
+    state.chapters.ch8={title:'第 8 章 · 未来研究方向与建议',status:'done',content:
+      '1. **补设计短板**：若横断面占比偏高，优先做纵向队列或整群随机试验。\n'
+      +'2. **补人群**：按人群分层（儿童青少年、孕产妇、老年、职业人群）报告结果，避免“全体居民”式笼统结论。\n'
+      +'3. **统一测量**：同一结局尽量使用同一量表（PHQ-9 / GAD-7 / PSQI / EPDS），便于合并。\n'
+      +'4. **对接政策**：把政策文本中的目标与考核指标（心理健康服务覆盖率、心理援助热线接通率等）转化为可测量变量。\n'
+      +'5. **开放材料**：预注册方案、公开检索式与编码表，提升可复现性。'};
+    stRenderReview();
+  }
+  window.stLocalFromInput = async function(){
+    const inp=$('st-input');
+    let topic=(inp&&inp.value.trim())||state.topic||'';
+    if(!topic){
+      try{ topic=prompt('输入研究主题（例如：青少年非自杀性自伤的心理干预）','')||''; }catch(e){ topic=''; }
+    }
+    if(!topic) return;
+    await stLocalRun(topic);
+  };
+  async function stLocalRun(topic){
+    if(state.isBusy){ stMsg('sys','⏳ 正在运行，请稍候…'); return; }
+    state.isBusy=true;
+    state.topic=topic; state.topicSummary=topic; state.round=3;
+    ST_CHAPTERS.forEach(function(c){ state.chapters[c.id]={title:c.title,content:'',role:c.role,status:'idle'}; });
+    state.papers=[];
+    if($('st-papers')) $('st-papers').innerHTML='';
+    stMsg('user', topic);
+    stMsg('sys','🧪 **本地模式**：不经过 Worker。用浏览器直接检索真实文献（PubMed / Crossref / OpenAlex / Europe PMC / 中文政策库 / 讲话库），再用题录生成 8 章初稿。');
+    stRenderAll();
+    stLocalStatus('检索中…');
+    const q=topic;
+    const grab=async function(fn,name){
+      try{
+        const r=await fn(q,'');
+        stMsg('sys','✅ '+name+'：'+((r||[]).length)+' 条');
+        return r||[];
+      }catch(e){ stMsg('sys','⚠ '+name+' 跳过（'+(e.message||e)+'）'); return []; }
+    };
+    let papers=[];
+    papers=papers.concat(await grab(fetchPubmed,'PubMed'));
+    papers=papers.concat(await grab(fetchCrossref,'Crossref'));
+    papers=papers.concat(await grab(fetchOpenAlex,'OpenAlex'));
+    papers=papers.concat(await grab(fetchEuropePmc,'Europe PMC'));
+    let policy=[];
+    try{ const gp=await fetchGovPolicy(q,''); policy=policy.concat(gp); if(gp.length) stMsg('sys','✅ 政策文件库：'+gp.length+' 条'); }catch(e){}
+    try{ const jh=await fetchJhsjk(q,''); policy=policy.concat(jh); if(jh.length) stMsg('sys','✅ 讲话库：'+jh.length+' 条'); }catch(e){}
+    try{ const lp=searchLocalPolicies(q,''); policy=policy.concat(lp); if(lp.length) stMsg('sys','✅ 本站政策库：'+lp.length+' 条'); }catch(e){}
+
+    const seen={}, uniq=[];
+    papers.forEach(function(p){
+      const k=String(p.doi||p.pmid||p.title||'').toLowerCase();
+      if(!k||seen[k]) return;
+      seen[k]=1;
+      p.link=p.link||p.url||'';
+      uniq.push(p);
+    });
+    state.papers=uniq.slice(0,120);
+    stMsg('sys','📚 去重后文献 **'+state.papers.length+'** 篇'+(policy.length?('；中文政策/讲话 '+policy.length+' 条'):''));
+    stRenderPapers();
+    stLocalStatus('生成综述…');
+    stLocalChapters(policy);
+    stRenderAll();
+    stMsg('assistant','✅ 8 章初稿已生成。数字（命中数、年份分布、高频主题词、研究设计）都来自本次真实检索；论述句为模板化综合，**需你按原文核对后再引用**。可在右侧导出 Markdown / Word。');
+    stLocalStatus('完成');
+    state.isBusy=false;
   }
 
   /* ======== 入口：window.stInit ======== */
