@@ -21448,6 +21448,11 @@ def main():
             it["quotes"] = ps or ([it["snippet"]] if kw_hit(it["snippet"], kws) else [])
         else:
             it["quotes"] = [it["snippet"]] if it["snippet"] else []
+            if not it["quotes"]:
+                # 文献题录无摘要：以题录作为引文单元（不丢条目，保持收录完整）
+                it["quotes"] = ["〔题录〕%s。%s%s" % (it.get("title") or "",
+                                                   it.get("origin") or "",
+                                                   ("　" + str(it.get("date"))) if it.get("date") else "")]
         it["quotes"] = [q for q in it["quotes"] if q]
         if i % 10 == 0:
             log("  已处理 %d/%d" % (i, len(items)))
@@ -22222,7 +22227,10 @@ function asmBuildUnits(items, cfg){
     seq[y]=(seq[y]||0)+1;
     var lv=asmLevel(it), f=asmFields(it,cfg.keywords);
     var quotes=(it.quotes&&it.quotes.length?it.quotes:[it.snippet]).filter(Boolean).slice(0,4);
-    if(!quotes.length) return;
+    if(!quotes.length){
+      if(it.kind!=='lit') return;
+      quotes=['〔题录〕'+String(it.title||'')+'。'+[it.origin,it.date].filter(Boolean).join('　')];
+    }
     units.push({
       pid:cfg.pid_prefix+'-'+(y||'0000')+'-'+('000'+seq[y]).slice(-3),
       period:asmPeriodOf(y, periods),
