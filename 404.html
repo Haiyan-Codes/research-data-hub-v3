@@ -5398,6 +5398,30 @@ else:
           <span id="st-local-status" style="margin-left:8px;font-size:12px;color:var(--accent2)"></span>
         </div>
       </div>
+
+      <!-- 大模型写综述：用户自带 Key，浏览器直连 -->
+      <div style="width:100%;margin-top:8px;padding:10px 12px;background:rgba(124,58,237,.08);border-left:3px solid var(--accent);border-radius:6px">
+        <div style="font-size:12.5px;color:var(--ink2);font-weight:600;margin-bottom:6px">🤖 用大模型写 8 章综述（自带 Key，浏览器直连，不经本站服务器）</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <select id="st-llm-preset" class="input" style="width:132px;padding:7px 8px;font-size:12.5px" onchange="stLlmPreset(this.value)">
+            <option value="deepseek">DeepSeek</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="siliconflow">硅基流动</option>
+            <option value="custom">自定义</option>
+          </select>
+          <input id="st-llm-base" class="input" placeholder="Base URL" style="width:210px;padding:7px 9px;font-size:12.5px">
+          <input id="st-llm-model" class="input" placeholder="模型名" style="width:150px;padding:7px 9px;font-size:12.5px">
+          <input id="st-llm-key" type="password" class="input" placeholder="API Key（只存本机浏览器）" style="width:230px;padding:7px 9px;font-size:12.5px">
+          <button class="btn sm teal" onclick="stLlmSave()">保存 Key</button>
+          <button class="btn sm" onclick="stLlmTest()">测试</button>
+          <button class="btn sm primary" onclick="stLlmRewash()">用大模型重写这 8 章</button>
+          <span id="st-llm-status" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6">
+          Key 只保存在你自己的浏览器（localStorage），不会上传到本站；调用费用由 Key 所属账号承担，每位访问者填自己的 Key 即可。
+          DeepSeek 控制台：<a href="https://platform.deepseek.com/api_keys" target="_blank" style="color:var(--accent2)">platform.deepseek.com/api_keys</a>（新账号有赠送额度）。
+        </div>
+      </div>
       <details style="margin-top:6px;width:100%">
         <summary style="cursor:pointer;color:var(--accent2);font-size:12px;user-select:none">📖 如何获取自己的 SiliconFlow API Key？（即上方输入框要填的 Key，点击展开/收起）</summary>
         <div style="margin-top:8px;padding:12px 16px;background:rgba(124,58,237,0.08);border-left:3px solid var(--accent2);border-radius:6px;font-size:12.5px;line-height:1.7;color:var(--muted)">
@@ -18527,18 +18551,192 @@ function newsReset(){newsPause();newsStart();}
       uniq.push(p);
     });
     state.papers=uniq.slice(0,120);
+    state.policy=policy||[];
     stMsg('sys','📚 去重后文献 **'+state.papers.length+'** 篇'+(policy.length?('；中文政策/讲话 '+policy.length+' 条'):''));
     stRenderPapers();
     stLocalStatus('生成综述…');
-    stLocalChapters(policy);
-    stRenderAll();
-    stMsg('assistant','✅ 8 章初稿已生成。数字（命中数、年份分布、高频主题词、研究设计）都来自本次真实检索；论述句为模板化综合，**需你按原文核对后再引用**。可在右侧导出 Markdown / Word。');
+    var usedLlm=await stLlmChapters(policy);
+    if(!usedLlm){ stLocalChapters(policy); stRenderAll(); }
+    var mdl=stLlmCfg();
+    stMsg('assistant', usedLlm
+      ? ('✅ 8 章综述已由大模型（'+esc(mdl.model)+'）基于本次 **'+state.papers.length+' 篇真实题录**生成。文中 [n] 对应右侧文献列表编号，参考文献会自动附在导出文件末尾；请核对引用与数字后再使用。')
+      : '✅ 8 章初稿已生成（**模板模式**）。想要真正的大模型撰写，请在上方「🤖 用大模型写 8 章综述」里填 DeepSeek Key 并点「保存 Key」，再点「用大模型重写这 8 章」。');
     stLocalStatus('完成');
     state.isBusy=false;
   }
 
+  /* ======== 大模型写综述：用户自带 Key，浏览器直连 OpenAI 兼容接口 ======== */
+  const ST_LLM_PRESET={
+    deepseek:{base:'https://api.deepseek.com',model:'deepseek-chat'},
+    openrouter:{base:'https://openrouter.ai/api/v1',model:'openai/gpt-4o-mini'},
+    siliconflow:{base:'https://api.siliconflow.cn/v1',model:'Qwen/Qwen2.5-32B-Instruct'},
+    custom:{base:'',model:''}
+  };
+  function stLlmStatus(t,color){
+    const e=$('st-llm-status');
+    if(e){ e.textContent=t||''; e.style.color=color||'var(--muted)'; }
+  }
+  function stLlmPreset(v){
+    const p=ST_LLM_PRESET[v]||ST_LLM_PRESET.deepseek;
+    if($('st-llm-base')) $('st-llm-base').value=p.base;
+    if($('st-llm-model')) $('st-llm-model').value=p.model;
+  }
+  function stLlmCfg(){
+    try{
+      const s=localStorage.getItem('st_llm_cfg');
+      if(s){ const c=JSON.parse(s); if(c&&c.key) return {base:c.base||'https://api.deepseek.com',model:c.model||'deepseek-chat',key:c.key}; }
+    }catch(e){}
+    try{
+      const q=localStorage.getItem('qa_api_cfg');
+      if(q){ const c=JSON.parse(q); if(c&&c.key) return {base:c.base||'https://api.deepseek.com',model:c.model||'deepseek-chat',key:c.key}; }
+    }catch(e){}
+    return null;
+  }
+  function stLlmInit(){
+    const c=stLlmCfg();
+    if(c){
+      if($('st-llm-base')) $('st-llm-base').value=c.base;
+      if($('st-llm-model')) $('st-llm-model').value=c.model;
+      if($('st-llm-key')) $('st-llm-key').value=c.key;
+      stLlmStatus('已加载本机保存的 Key（'+c.model+'）','var(--ok)');
+    }else{
+      stLlmPreset('deepseek');
+    }
+  }
+  function stLlmSave(){
+    const cfg={
+      base:(($('st-llm-base')||{}).value||'').trim(),
+      model:(($('st-llm-model')||{}).value||'').trim(),
+      key:(($('st-llm-key')||{}).value||'').trim()
+    };
+    if(!cfg.key){ stLlmStatus('请先填 API Key','var(--warn)'); return; }
+    if(!cfg.base) cfg.base='https://api.deepseek.com';
+    if(!cfg.model) cfg.model='deepseek-chat';
+    try{
+      localStorage.setItem('st_llm_cfg',JSON.stringify(cfg));
+      localStorage.setItem('qa_api_cfg',JSON.stringify(cfg));
+      stLlmStatus('已保存到本机浏览器（不上传服务器）','var(--ok)');
+    }catch(e){ stLlmStatus('保存失败：'+e.message,'var(--danger)'); }
+  }
+  async function stLlmCall(cfg,sys,user,maxTokens){
+    const url=String(cfg.base||'').replace(/\/+$/,'')+'/chat/completions';
+    const r=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+      body:JSON.stringify({
+        model:cfg.model||'deepseek-chat', temperature:0.35, max_tokens:maxTokens||1200,
+        messages:[{role:'system',content:sys},{role:'user',content:user}]
+      })
+    });
+    if(!r.ok){ let t=''; try{ t=await r.text(); }catch(e){} throw new Error('HTTP '+r.status+' '+String(t).slice(0,140)); }
+    const j=await r.json();
+    return String((j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();
+  }
+  async function stLlmTest(){
+    let cfg={
+      base:(($('st-llm-base')||{}).value||'').trim(),
+      model:(($('st-llm-model')||{}).value||'').trim(),
+      key:(($('st-llm-key')||{}).value||'').trim()
+    };
+    if(!cfg.key){ const s=stLlmCfg(); if(s) cfg=s; }
+    if(!cfg.key){ stLlmStatus('请先填 API Key','var(--warn)'); return; }
+    stLlmStatus('测试中…');
+    try{
+      const t=await stLlmCall(cfg,'你是连通性测试助手','只回复 OK 两个字母',8);
+      stLlmStatus('连接成功（返回：'+String(t).slice(0,16)+'）','var(--ok)');
+    }catch(e){ stLlmStatus('连接失败：'+e.message,'var(--danger)'); }
+  }
+  function stLlmDigest(policy){
+    const P=state.papers||[], S=stLocalStats(P);
+    let d='【研究主题】'+state.topic+'\n';
+    d+='【题录总数】'+P.length+' 篇'+(policy&&policy.length?('，另含中文政策/讲话 '+policy.length+' 条'):'')+'\n';
+    d+='【年份分布】'+stLocalTop(S.years,12).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[0]+'年:'+x[1]}).join('，')+'\n';
+    d+='【主要期刊】'+stLocalTop(S.journals,8).map(function(x){return x[0]+'('+x[1]+')'}).join('；')+'\n';
+    d+='【研究设计】'+stLocalTop(S.designs,8).map(function(x){return x[0]+'('+x[1]+')'}).join('；')+'\n';
+    d+='【高频主题词】'+stLocalTop(S.words,20).map(function(x){return x[0]+'('+x[1]+')'}).join('；')+'\n';
+    d+='\n【文献题录（引用编号必须对应）】\n';
+    P.slice(0,40).forEach(function(p,i){
+      const au=String(p.authors||'佚名').split(/[,;，]/).slice(0,3).join(', ');
+      d+='['+(i+1)+'] '+au+'. '+(p.title||'')+'. '+(p.journal||'')+', '+(p.year||'n.d.')+'.'+(p.doi?(' DOI:'+p.doi):'')+'\n';
+      const ab=String(p.abstract||'').replace(/\s+/g,' ').slice(0,220);
+      if(ab) d+='    摘要：'+ab+'\n';
+    });
+    if(policy&&policy.length){
+      d+='\n【中文政策与讲话（作为制度语境）】\n';
+      policy.slice(0,15).forEach(function(x,i){ d+='[P'+(i+1)+'] '+(x.title||'')+'（'+(x.puborg||x.source||'')+' '+(x.year||'')+'）\n'; });
+    }
+    return d;
+  }
+  function stLlmSystem(){
+    return '你是心理健康与精神卫生领域的资深文献综述作者。写作规则：'
+      +'\n1) 只能使用用户给出的题录与统计信息，不得虚构文献、数据或结论；信息不足时明确写“现有题录未提供”。'
+      +'\n2) 引用必须用方括号编号，如 [1]、[3][7]，编号必须对应给定题录；不得出现超出范围的编号。'
+      +'\n3) 中文书面语，学术综述语体；按主题组织段落，不要逐篇罗列（禁止“X 研究……Y 研究……”）。'
+      +'\n4) 输出 Markdown，可用 ### 小标题与短列表；不要写参考文献列表（系统会自动附）。'
+      +'\n5) 不要重复题目、不要写“本章将……”之类的元叙述，直接进入内容。';
+  }
+  function stLlmPrompt(ch,digest){
+    const topic=state.topic||'';
+    const head='【研究主题】'+topic+'\n\n【本次检索数据】\n'+digest+'\n\n';
+    const MAP={
+      generate_title:'请给出一个准确、可用于论文的中文综述标题（不超过 30 字），只输出一行，格式：`# 标题`。',
+      generate_abstract:'请写结构化摘要：目的、方法、结果、结论四段，合计 300–420 字，数字须与给定统计一致，关键论断带 [n] 引用。不要写“摘要”二字之外的标题。',
+      generate_introduction:'请写“引言 / 研究背景”，600–850 字，分 3 个小节：问题的提出、国内外证据现状（引用 [n]）、本综述要回答的问题。要有逻辑推进，不要清单化。',
+      generate_search_methods:'请写“文献检索策略”，350–500 字：数据源、检索式、时间范围、纳入排除标准、去重与命中数量。数字必须来自给定统计。',
+      generate_methodology:'请写“研究方法学综合评估”，550–750 字：按研究设计分布评价因果推断能力、样本与人群代表性、测量工具一致性、常见偏倚，引用 [n]。可用一个 3–5 行的 Markdown 表格。',
+      generate_findings:'请写“核心发现与主题综合”，800–1100 字：按 3–5 个主题组织，每个主题说明一致结论与分歧，句末带 [n]；最后用一段收敛到可检验的结论。',
+      generate_limitations:'请写“局限与争论”，400–600 字：检索与发表偏倚、测量异质性、设计局限、结论冲突点，各带 [n]。',
+      generate_future:'请写“未来研究方向与建议”，420–600 字，给 5 条可执行建议（设计、人群、测量、政策对接、开放科学），每条 2–3 句，尽量落到可测量指标。'
+    };
+    return head+'【本章任务】'+(MAP[ch.role]||'请围绕主题撰写本章内容。');
+  }
+  async function stLlmChapters(policy){
+    const cfg=stLlmCfg();
+    if(!cfg||!cfg.key) return false;
+    stLocalChapters(policy);                       // 先算好模板兜底
+    const T={};
+    ST_CHAPTERS.forEach(function(c){ T[c.id]=(state.chapters[c.id]||{}).content||''; });
+    const digest=stLlmDigest(policy);
+    const sys=stLlmSystem();
+    for(let i=0;i<ST_CHAPTERS.length;i++){
+      const ch=ST_CHAPTERS[i];
+      state.chapters[ch.id]={title:ch.title,content:T[ch.id]||'',role:ch.role,status:'run'};
+      stRenderReview();
+      stLocalStatus('大模型生成第 '+(i+1)+'/8 章：'+ch.title.replace(/^第 \d 章 · /,'')+' …');
+      try{
+        const txt=await stLlmCall(cfg,sys,stLlmPrompt(ch,digest),ch.role==='generate_findings'?2000:1300);
+        if(txt && txt.length>60){
+          state.chapters[ch.id]={title:ch.title,content:txt,status:'done'};
+        }else{
+          state.chapters[ch.id]={title:ch.title,content:T[ch.id]||'',status:'done'};
+        }
+      }catch(e){
+        stMsg('sys','⚠ '+ch.title+' 大模型生成失败（'+(e.message||e)+'），本章已用模板兜底。');
+        state.chapters[ch.id]={title:ch.title,content:T[ch.id]||'',status:'err'};
+      }
+      stRenderReview();
+      await new Promise(function(r){ setTimeout(r,120); });
+    }
+    return true;
+  }
+  window.stLlmRewash = async function(){
+    const cfg=stLlmCfg();
+    if(!cfg){ stLlmStatus('请先填 DeepSeek/兼容接口的 API Key 并保存','var(--warn)'); return; }
+    if(!state.papers || !state.papers.length){ stLlmStatus('还没有题录：先点“本地模式运行”检索一次','var(--warn)'); return; }
+    if(state.isBusy){ stLlmStatus('正在运行，请稍候…','var(--warn)'); return; }
+    state.isBusy=true;
+    stMsg('sys','🤖 开始用大模型（'+esc(cfg.model)+'）重写 8 章，基于现有 '+state.papers.length+' 篇题录…');
+    try{ await stLlmChapters(state.policy||[]); }catch(e){ stMsg('err','生成失败：'+(e.message||e)); }
+    stRenderAll();
+    stMsg('assistant','✅ 已用大模型重写完成。文中 [n] 对应右侧文献编号，导出时自动附参考文献；请核对引用后再使用。');
+    stLlmStatus('完成','var(--ok)');
+    state.isBusy=false;
+  };
+
   /* ======== 入口：window.stInit ======== */
   window.stInit = function(){
+    // 恢复本机保存的大模型配置
+    try{ stLlmInit(); }catch(e){}
     // 默认恢复上次状态
     try{
       const saved = localStorage.getItem(ST_LS_STATE);
