@@ -20888,6 +20888,21 @@ def kw_hit(text, kws):
     return [k for k in kws if k and k in t]
 
 
+def short_sentence(s, n=60):
+    """取首句/前 n 字，尽量在句末断开，避免要点被截成半句"""
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    if len(s) <= n:
+        return s
+    head = s[:n]
+    cut = max(head.rfind(x) for x in "。！？；")
+    if cut >= 12:
+        return head[:cut + 1]
+    cut2 = max(head.rfind(x) for x in "，、")
+    if cut2 >= 12:
+        return head[:cut2 + 1] + "…"
+    return head + "…"
+
+
 def dedupe(items, keys=("url", "title")):
     seen = set()
     out = []
@@ -21158,7 +21173,7 @@ def rule_fields(it, kws):
     quote = norm(quote)
     hits = kw_hit(it.get("title", "") + quote, kws)
     obj = "未标注（待人工核定）"
-    for cand, words in (("青少年/学生", ["学生", "青少年", "未成年人", "高校"]),
+    for cand, words in (("青少年/学生", ["学生", "青少年", "未成年人", "高校", "儿童", "少年"]),
                         ("老年人", ["老年", "老龄", "养老"]),
                         ("职工/干部", ["干部", "职工", "公务"]),
                         ("患者及家属", ["患者", "病人", "家属", "疫"]),
@@ -21166,7 +21181,7 @@ def rule_fields(it, kws):
         if any(w in it.get("title", "") + quote for w in words):
             obj = cand
             break
-    points = quote[:60].replace("\n", " ") if quote else "（原文待补）"
+    points = short_sentence(quote, 60) if quote else "（原文待补）"
     note = "本条由关键词「%s」检索获得，原始出处见网址；核验状态：待核（建议核对原文与版本）。" % (it.get("kw") or "")
     return {"obj": obj, "points": points, "keywords": "；".join(hits[:6]) or (it.get("kw") or ""),
             "note": note}
@@ -21453,6 +21468,22 @@ def main():
     if len(uniq) != len(items):
         log("  同一事件去重：移除 %d 条重复转载" % (len(items) - len(uniq)))
     items = uniq
+
+    # 同一讲话/同一文件被多家媒体同文转载：引文指纹相同则只保留证据等级最高（A 优先）的一条
+    rank = {"A": 0, "B": 1, "D": 2, "—": 3}
+    items.sort(key=lambda x: (rank.get(level_of(x)[0], 2), x.get("date") or ""))
+    fseen, uniq2 = set(), []
+    for x in items:
+        q = re.sub(r"[\W_]+", "", (x.get("quotes") or [""])[0] or "")
+        fk = str(x.get("year") or "") + q[:40]
+        if len(q) >= 20 and fk in fseen:
+            continue
+        fseen.add(fk)
+        uniq2.append(x)
+    if len(uniq2) != len(items):
+        log("  同文转载去重：移除 %d 条（正文引文完全相同，仅保留证据等级最高的一条）" % (len(items) - len(uniq2)))
+    items = uniq2
+    items.sort(key=lambda x: ((x.get("year") or 0), (x.get("date") or ""), x.get("title") or ""))
 
     periods = cfg.get("periods") or [["第一编  全部记录", 0, 2999]]
     prefix = cfg.get("pid_prefix") or "MH"
@@ -22128,12 +22159,22 @@ function asmLevel(it){
   if(o && /人民网|人民日报|新华社|新华网|求是/.test(o)) return ['A','A1原文/同期权威通稿'];
   return ['B','B2后续权威转载'];
 }
+function asmShort(s, n){
+  s=String(s||'').replace(/\s+/g,' ').trim();
+  if(s.length<=n) return s;
+  var head=s.slice(0,n), cut=-1, cut2=-1;
+  ['。','！','？','；'].forEach(function(p){ var i=head.lastIndexOf(p); if(i>cut) cut=i; });
+  if(cut>=12) return head.slice(0,cut+1);
+  ['，','、'].forEach(function(p){ var i=head.lastIndexOf(p); if(i>cut2) cut2=i; });
+  if(cut2>=12) return head.slice(0,cut2+1)+'…';
+  return head+'…';
+}
 function asmFields(it, kws){
   var quote=String((it.quotes&&it.quotes[0])||it.snippet||'');
   var hay=String(it.title||'')+' '+quote;
   var hits=kws.filter(function(k){ return k && hay.indexOf(k)>=0; });
   var obj='未标注（待人工核定）';
-  var cands=[['青少年/学生',['学生','青少年','未成年人','高校','校园']],
+  var cands=[['青少年/学生',['学生','青少年','未成年人','高校','儿童','少年','校园']],
              ['老年人',['老年','老龄','养老']],
              ['职工/干部',['干部','职工','公务','教师']],
              ['患者及家属',['患者','病人','家属','疫']],
@@ -22143,7 +22184,7 @@ function asmFields(it, kws){
   }
   return {
     obj:obj,
-    points:(quote?quote.replace(/\s+/g,' ').slice(0,60):'（原文待补）'),
+    points:(quote?asmShort(quote,60):'（原文待补）'),
     keywords:hits.slice(0,6).join('；')||String(it.kw||''),
     note:'本条由检索词「'+String(it.kw||(kws[0]||''))+'」检索获得，原始出处见网址；核验状态：待核（建议核对原文与版本）。'
   };
@@ -22160,8 +22201,22 @@ function asmBuildUnits(items, cfg){
   uniq.sort(function(a,b){
     return ((a.year||0)-(b.year||0)) || String(a.date||'').localeCompare(String(b.date||'')) || String(a.title).localeCompare(String(b.title));
   });
+  // 同文转载：引文指纹相同则只保留证据等级最高的一条
+  var frank={'A':0,'B':1,'D':2,'—':3}, fseen={}, uniq2=[];
+  uniq.slice().sort(function(a,b){
+    var ra=frank[asmLevel(a)[0]]||2, rb=frank[asmLevel(b)[0]]||2;
+    return (ra-rb) || String(a.date||'').localeCompare(String(b.date||''));
+  }).forEach(function(x){
+    var q=String(((x.quotes&&x.quotes[0])||x.snippet||'')).replace(/[\W_]+/g,'');
+    var fk=String(x.year||'')+q.slice(0,40);
+    if(q.length>=20 && fseen[fk]) return;
+    fseen[fk]=1; uniq2.push(x);
+  });
+  uniq2.sort(function(a,b){
+    return ((a.year||0)-(b.year||0)) || String(a.date||'').localeCompare(String(b.date||'')) || String(a.title).localeCompare(String(b.title));
+  });
   var periods=cfg.periods, seq={}, units=[];
-  uniq.forEach(function(it){
+  uniq2.forEach(function(it){
     var y=it.year||0;
     seq[y]=(seq[y]||0)+1;
     var lv=asmLevel(it), f=asmFields(it,cfg.keywords);
