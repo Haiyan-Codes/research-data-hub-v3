@@ -5409,8 +5409,8 @@ else:
             <option value="siliconflow">硅基流动</option>
             <option value="custom">自定义</option>
           </select>
-          <input id="st-llm-base" class="input" placeholder="Base URL" style="width:210px;padding:7px 9px;font-size:12.5px">
-          <input id="st-llm-model" class="input" placeholder="模型名" style="width:150px;padding:7px 9px;font-size:12.5px">
+          <input id="st-llm-base" class="input" placeholder="Base URL" value="https://api.deepseek.com" style="width:210px;padding:7px 9px;font-size:12.5px">
+          <input id="st-llm-model" class="input" placeholder="模型名" value="deepseek-chat" style="width:150px;padding:7px 9px;font-size:12.5px">
           <input id="st-llm-key" type="password" class="input" placeholder="API Key（只存本机浏览器）" style="width:230px;padding:7px 9px;font-size:12.5px">
           <button class="btn sm teal" onclick="stLlmSave()">保存 Key</button>
           <button class="btn sm" onclick="stLlmTest()">测试</button>
@@ -5423,7 +5423,7 @@ else:
         </div>
       </div>
       <details style="margin-top:6px;width:100%">
-        <summary style="cursor:pointer;color:var(--accent2);font-size:12px;user-select:none">📖 如何获取自己的 SiliconFlow API Key？（即上方输入框要填的 Key，点击展开/收起）</summary>
+        <summary style="cursor:pointer;color:var(--accent2);font-size:12px;user-select:none">📖 如何获取 API Key？（DeepSeek / 硅基流动，点击展开/收起）</summary>
         <div style="margin-top:8px;padding:12px 16px;background:rgba(124,58,237,0.08);border-left:3px solid var(--accent2);border-radius:6px;font-size:12.5px;line-height:1.7;color:var(--muted)">
           <div style="color:var(--accent2);font-weight:600;margin-bottom:6px">SiliconFlow（硅基流动）— 国产大模型 API 平台，新用户送 ¥14 元额度</div>
           <div style="margin:4px 0"><b style="color:var(--ink)">步骤 1：</b>访问 <a href="https://siliconflow.cn" target="_blank" style="color:var(--accent)">https://siliconflow.cn</a> → 右上角「注册」</div>
@@ -18809,16 +18809,29 @@ function newsReset(){newsPause();newsStart();}
       key:(($('st-llm-key')||{}).value||'').trim()
     };
     if(!cfg.key){ stLlmStatus('请先填 API Key','var(--warn)'); return; }
-    if(!cfg.base) cfg.base='https://api.deepseek.com';
-    if(!cfg.model) cfg.model='deepseek-chat';
+    const pre=stLlmPresetOf();
+    if(!cfg.base){ cfg.base=pre.base; if($('st-llm-base')) $('st-llm-base').value=pre.base; }
+    if(!cfg.model){ cfg.model=pre.model; if($('st-llm-model')) $('st-llm-model').value=pre.model; }
     try{
       localStorage.setItem('st_llm_cfg',JSON.stringify(cfg));
       localStorage.setItem('qa_api_cfg',JSON.stringify(cfg));
       stLlmStatus('已保存到本机浏览器（不上传服务器）','var(--ok)');
     }catch(e){ stLlmStatus('保存失败：'+e.message,'var(--danger)'); }
   }
+  /* Base URL 规范化：空白/相对地址回落到当前服务商预设，并补齐 /chat/completions */
+  function stLlmPresetOf(){
+    const v=(($('st-llm-preset')||{}).value||'deepseek');
+    return ST_LLM_PRESET[v]||ST_LLM_PRESET.deepseek;
+  }
+  function stLlmNormBase(b){
+    let s=String(b||'').trim();
+    if(!/^https?:\/\//i.test(s)) s=stLlmPresetOf().base;
+    s=s.replace(/\/+$/,'');
+    if(!/\/chat\/completions$/i.test(s)) s+='/chat/completions';
+    return s;
+  }
   async function stLlmCall(cfg,sys,user,maxTokens){
-    const url=String(cfg.base||'').replace(/\/+$/,'')+'/chat/completions';
+    const url=stLlmNormBase(cfg.base);
     const r=await fetch(url,{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
@@ -18827,7 +18840,18 @@ function newsReset(){newsPause();newsStart();}
         messages:[{role:'system',content:sys},{role:'user',content:user}]
       })
     });
-    if(!r.ok){ let t=''; try{ t=await r.text(); }catch(e){} throw new Error('HTTP '+r.status+' '+String(t).slice(0,140)); }
+    if(!r.ok){
+      let t=''; try{ t=await r.text(); }catch(e){}
+      const raw=String(t||'');
+      let tip='';
+      if(r.status===405||/<html|not allowed/i.test(raw)) tip='接口地址不对：Base URL 应形如 https://api.deepseek.com 或 https://api.siliconflow.cn/v1';
+      else if(r.status===401) tip='API Key 无效或已失效';
+      else if(r.status===402||r.status===403) tip='Key 无权限或余额不足';
+      else if(r.status===404) tip='模型名或接口路径不存在';
+      else if(r.status===429) tip='请求过于频繁，请稍后再试';
+      let msg=raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); if(msg==='405 Not Allowed') msg='';
+      throw new Error('HTTP '+r.status+(tip?('　'+tip):'')+(msg?('　'+String(msg).slice(0,140)):''));
+    }
     const j=await r.json();
     return String((j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();
   }
@@ -18839,6 +18863,9 @@ function newsReset(){newsPause();newsStart();}
     };
     if(!cfg.key){ const s=stLlmCfg(); if(s) cfg=s; }
     if(!cfg.key){ stLlmStatus('请先填 API Key','var(--warn)'); return; }
+    const pre=stLlmPresetOf();
+    if(!cfg.base){ cfg.base=pre.base; if($('st-llm-base')) $('st-llm-base').value=pre.base; }
+    if(!cfg.model){ cfg.model=pre.model; if($('st-llm-model')) $('st-llm-model').value=pre.model; }
     stLlmStatus('测试中…');
     try{
       const t=await stLlmCall(cfg,'你是连通性测试助手','只回复 OK 两个字母',8);
