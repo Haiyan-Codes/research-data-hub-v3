@@ -4990,7 +4990,7 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
 
 <!-- ============ PAGE 2: SEARCH ============ -->
 <section id="p-search" class="page">
-  <div class="page-title"><h2>文献检索</h2><div class="meta">PubMed · Europe PMC · Crossref · OpenAlex · Semantic Scholar · DOAJ</div></div>
+  <div class="page-title"><h2>文献检索</h2><div class="meta">PubMed · Europe PMC · Crossref · OpenAlex · S2 · DOAJ · 中文政策文件库 · 领导人讲话库 · 本站政策库</div></div>
 
   <div class="toolbar">
     <input class="input wide" id="q" placeholder="输入关键词，例如：depression cognitive decline cohort study / mental health survey / 心理健康 纵向研究">
@@ -5068,6 +5068,9 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
     <span class="chip grey" id="s-openalex">OpenAlex (文献)</span>
     <span class="chip grey" id="s-s2">S2 (文献)</span>
     <span class="chip grey" id="s-doaj">DOAJ (OA 期刊)</span>
+    <span class="chip grey" id="s-gov" title="中国政府网政策文件库（国务院文件 + 部委文件）">政策文件库 (中文政策)</span>
+    <span class="chip grey" id="s-jhsjk" title="习近平系列重要讲话数据库（人民网）">讲话库 (领导人讲话)</span>
+    <span class="chip grey" id="s-local" title="本站已收录的政策法规库（255 条，离线可检索）">本站政策库 (255 条)</span>
     <span id="s-result-count" style="margin-left:auto;color:var(--ink2);font-size:13px"></span>
     <button class="btn sm" onclick="saveAllResults()" id="btn-saveall" disabled="">⭐ 收藏本页结果</button>
     <button class="btn sm" onclick="zhReadPage()" id="btn-zhpage" title="为当前页每条文献生成中文速读（已生成的会缓存，不重复请求）">中文速读本页</button>
@@ -5708,11 +5711,11 @@ else:
 <!-- ============ PAGE 5: ABOUT ============ -->
 <!-- ============ PAGE CRAWL: 数据爬取与智能分析 ============ -->
 <section id="p-crawl" class="page">
-  <div class="page-title"><h2>数据爬取与智能分析</h2><div class="meta">多源聚合 · 自动分类摘要 · 本地输出 · Pyodide 智能分析</div></div>
+  <div class="page-title"><h2>数据爬取与智能分析</h2><div class="meta">多源聚合 · 中文政策与讲话 · 自动分类摘要 · 本地输出 · 文档转数据 · Pyodide 智能分析</div></div>
 
   <div class="about-card" style="background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(6,182,212,.05));border:1px solid rgba(124,58,237,.3)">
     <h3 style="margin-top:0">工作原理</h3>
-    <p style="color:var(--ink2);line-height:1.7;margin:4px 0">输入研究主题 → 本页生成一个<b>定制化 Python 爬虫脚本</b>（已嵌入你的配置）→ 下载后在本地运行 → 脚本自动爬取多个公开学术数据源，去重、分类、AI 摘要后输出 Word/CSV/JSON 到本机。</p>
+    <p style="color:var(--ink2);line-height:1.7;margin:4px 0">输入研究主题 → 本页生成一个<b>定制化 Python 爬虫脚本</b>（已嵌入你的配置）→ 下载后在本地运行 → 脚本自动爬取多个公开学术数据源（含中国政府网政策文件库、人民网、领导人讲话库），去重、分类、AI 摘要后输出 Word/CSV/JSON 到本机。</p>
     <p style="color:var(--muted);font-size:12.5px;margin:8px 0 0">⚠ 由于 GitHub Pages 为静态托管、无法运行长时爬虫，爬取需在你本机执行。脚本已内置重试、去重、限流，遇到需账号的网站会使用你填写的凭证。</p>
   </div>
 
@@ -5814,6 +5817,15 @@ else:
       <input class="input" type="text" placeholder="微博 SUB Cookie（留空则用自动登录；自动登录需安装 playwright）" id="weibo-sub" style="max-width:600px">
       <p style="color:var(--muted);font-size:12px;margin:4px 0 0">自动登录方式：运行脚本时会弹出 Chrome 浏览器 → 用微博 APP 扫码 → 自动提取 Cookie。<br>需先安装：<code>pip install playwright</code> 然后 <code>playwright install chromium</code></p>
     </div>
+
+    <h4 style="margin:18px 0 6px;color:#f472b6">🇨🇳 中文政策 / 报告 / 领导人讲话（无需账号，已实测可用）</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="gov_policy" checked> 国务院 / 部委政策文件库</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="gov_latest" checked> 最新政策（按发布时间）</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="people_cn" checked> 人民网（政策报道 / 解读）</label>
+      <label class="src-chk"><input type="checkbox" class="c-src" data-s="jhsjk" checked> 领导人重要讲话库</label>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin:8px 0 0">检索词直接用你填的中文主题（自动去掉「研究/分析/影响因素」这类方法学词）。政策条目会额外补全正文首段，并单独输出 <code>policies.csv</code>（含发文机关、文号、地区）。</p>
   </div>
 
   <!-- 步骤 3：输出与 LLM -->
@@ -5887,8 +5899,47 @@ else:
     </p>
   </div>
 
-  <!-- ⑤ 补充材料 -->
-  <h3 style="margin:24px 0 8px;color:var(--accent);font-size:18px">⑤ 补充材料</h3>
+  <!-- ⑤ 文档 → 数据：政策/讲话文本编码 -->
+  <div class="about-card" id="doc2data" style="margin-top:24px;border:1px solid rgba(6,182,212,.35);background:linear-gradient(135deg,rgba(6,182,212,.05),rgba(124,58,237,.05))">
+    <h3 style="margin:0 0 6px;color:var(--accent2);font-size:18px">⑤ 文档 → 数据：政策 / 讲话文本按规则编码</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px;line-height:1.7">
+      上传 Word（.docx）或 PDF 的政策文件、讲话稿、报告 → 自动切成段落/句子 →
+      按 <b>历史时期 · 讲话场合 · 涉及人群 · 核心议题</b> 四个维度打编码 →
+      导出 CSV（Excel 直接打开），可直接进分析台、SPSS 或 R 做后续统计。全程在浏览器本地完成，文件不上传服务器。
+    </p>
+
+    <div class="toolbar" style="flex-wrap:wrap;gap:8px">
+      <input type="file" id="d2d-files" multiple accept=".docx,.pdf,.txt,.md" style="display:none" onchange="d2dPick(this.files)">
+      <button class="btn primary sm" onclick="document.getElementById('d2d-files').click()">＋ 选择文件（可多选）</button>
+      <label class="src-chk"><input type="checkbox" id="d2d-sentence"> 按句子切分（默认按段落）</label>
+      <input type="file" id="d2d-dict" accept=".csv,.txt" style="display:none" onchange="d2dLoadDict(this.files[0])">
+      <button class="btn sm" onclick="document.getElementById('d2d-dict').click()">导入自定义词典 CSV</button>
+      <button class="btn sm" onclick="d2dTemplate()">下载词典模板</button>
+      <button class="btn sm" onclick="d2dClear()">清空</button>
+    </div>
+
+    <div id="d2d-drop" style="margin-top:10px;border:1px dashed rgba(6,182,212,.45);border-radius:10px;padding:20px;text-align:center;color:var(--muted);font-size:13px;background:rgba(6,182,212,.04)">
+      把 .docx / .pdf / .txt 文件拖到这里，或点上面的「选择文件」
+    </div>
+    <div id="d2d-status" style="color:var(--muted);font-size:12.5px;margin-top:8px">扫描版 PDF（整页是图片）无法提取文字，请先 OCR 或另存为可选中文字的 PDF。</div>
+
+    <div id="d2d-stats" style="margin-top:10px"></div>
+    <div id="d2d-preview"></div>
+
+    <div class="toolbar" id="d2d-actions" style="margin-top:10px;display:none">
+      <button class="btn primary sm" onclick="d2dExport('doc')">导出文档级 CSV（每份文件一行）</button>
+      <button class="btn sm" onclick="d2dExport('seg')">导出段落/句子级 CSV</button>
+      <button class="btn sm" onclick="d2dExport('dict')">导出编码说明</button>
+    </div>
+
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;color:var(--accent2);font-size:12.5px">📖 编码手册（四维词典，可自定义覆盖）</summary>
+      <div id="d2d-book" style="font-size:12px;color:var(--ink2);line-height:1.85;margin-top:8px"></div>
+    </details>
+  </div>
+
+  <!-- ⑥ 补充材料 -->
+  <h3 style="margin:24px 0 8px;color:var(--accent);font-size:18px">⑥ 补充材料</h3>
 
   <!-- DeepSeek API Key 申请与购买指南 -->
   <details class="about-card" style="margin-top:18px" id="deepseek-guide">
@@ -7235,8 +7286,8 @@ async function doSearch(){
   RESULTS=[]; RPAGE=0;
   elRe.style.display='none';elPg.style.display='none';
   elSt.style.display='block';
-  elSt.className='empty-tip'; elSt.innerHTML=' 正在从真实数据源检索…<br><small style="color:var(--muted)">PubMed · Europe PMC · Crossref · OpenAlex · Semantic Scholar · DOAJ</small>';
-  ['s-pubmed','s-epmc','s-crossref','s-openalex','s-s2','s-doaj'].forEach(function(id){document.getElementById(id).className='chip grey'});
+  elSt.className='empty-tip'; elSt.innerHTML=' 正在从真实数据源检索…<br><small style="color:var(--muted)">PubMed · Europe PMC · Crossref · OpenAlex · Semantic Scholar · DOAJ · 中文政策文件库 · 领导人讲话库 · 本站政策库</small>';
+  ['s-pubmed','s-epmc','s-crossref','s-openalex','s-s2','s-doaj','s-gov','s-jhsjk','s-local'].forEach(function(id){var e=document.getElementById(id); if(e) e.className='chip grey'});
 
   var ret=0;
   try{
@@ -7264,6 +7315,20 @@ async function doSearch(){
     RESULTS=RESULTS.concat(dj);document.getElementById('s-doaj').className='chip ok';ret+=dj.length;
   }catch(e){document.getElementById('s-doaj').className='chip bad';document.getElementById('s-doaj').title=e.message;console.error('DOAJ',e)}
 
+  /* 中文政策 / 讲话（三项互不影响，任一失败不影响其它） */
+  try{
+    var gp=await fetchGovPolicy(q,yMin);
+    RESULTS=RESULTS.concat(gp);document.getElementById('s-gov').className='chip ok';ret+=gp.length;
+  }catch(e){document.getElementById('s-gov').className='chip bad';document.getElementById('s-gov').title=e.message;console.error('政策文件库',e)}
+  try{
+    var jh=await fetchJhsjk(q,yMin);
+    RESULTS=RESULTS.concat(jh);document.getElementById('s-jhsjk').className='chip ok';ret+=jh.length;
+  }catch(e){document.getElementById('s-jhsjk').className='chip bad';document.getElementById('s-jhsjk').title=e.message;console.error('讲话库',e)}
+  try{
+    var lp=searchLocalPolicies(q,yMin);
+    RESULTS=RESULTS.concat(lp);document.getElementById('s-local').className='chip ok';ret+=lp.length;
+  }catch(e){document.getElementById('s-local').className='chip bad';document.getElementById('s-local').title=e.message;console.error('本站政策库',e)}
+
   // Dedupe by DOI / PMID / exact title
   var seenD=new Set(),seenP=new Set(),seenT=new Set(),seenR=new Set(), uniq=[];
   RESULTS.forEach(function(r){
@@ -7288,7 +7353,7 @@ async function doSearch(){
       r.relGroups=h.groups; r.relScore=h.score; r.relTotal=lex.groups.length;
       r.relevance=h.score;
     });
-    var kept=uniq.filter(function(r){return r.relGroups>=1});
+    var kept=uniq.filter(function(r){return r.cn || r.relGroups>=1});
     if(kept.length>=Math.min(6,uniq.length)){ relDropped=uniq.length-kept.length; uniq=kept; }
   }
   // 高级检索：本地后筛（年份区间 / 类型 / 语言 / 仅 OA）
@@ -7320,6 +7385,99 @@ async function doSearch(){
   }
 }
 
+/* ===== 中文政策 / 报告 / 领导人讲话 =====
+ * 中国政府网政策文件库与习近平讲话库均返回 Access-Control-Allow-Origin: *，
+ * 可被静态页面直接读取；本站政策库（255 条）则在浏览器内离线匹配。
+ * 注意：人民网检索接口只有 http，https 页面会被浏览器按混合内容拦截，
+ * 因此网页端不接入人民网，改由 Python 爬虫脚本抓取。 */
+function cnYearOf(s){
+  var m=String(s||'').match(/(19|20)\d{2}/);
+  return m?parseInt(m[0],10):null;
+}
+function cnTokens(q){
+  var t=String(q||'').replace(/[，,。；;、\/\|\(\)（）"“”]/g,' ').split(/\s+/).filter(function(x){return x.length>=2});
+  return t.length?t:[String(q||'').trim()].filter(Boolean);
+}
+function cnPolicyItem(o){
+  return {
+    title:o.title||'(无标题)', abstract:o.abstract||'', authors:o.puborg||'',
+    journal:'', year:o.year||null, citations:0, oa:true,
+    source:o.source, kind:'policy', cn:true, docNo:o.docNo||'',
+    puborg:o.puborg||'', pubdate:o.pubdate||'', tags:o.tags||[],
+    url:o.url||'', relGroups:1, relTotal:1, relevance:o.rel||3
+  };
+}
+async function fetchGovPolicy(q, yMin){
+  var query=(q||'').trim();
+  if(!/[\u4e00-\u9fff]/.test(query)) return [];   // 政策库只认中文检索词
+  var word=cnTokens(query).sort(function(a,b){return b.length-a.length})[0];
+  var out=[], kinds=[['zhengcelibrary_gw','国务院文件'],['zhengcelibrary_bm','部委文件']];
+  for(var i=0;i<kinds.length;i++){
+    var p=new URLSearchParams();
+    p.set('t',kinds[i][0]); p.set('q',word); p.set('timetype','timeqb');
+    p.set('sort','score'); p.set('sortType','1'); p.set('searchfield','');
+    p.set('p','1'); p.set('n','10'); p.set('type','gwyzcwjk');
+    var r=await fetch('https://sousuo.www.gov.cn/search-gov/data?'+p.toString(),{cache:'no-store'});
+    if(!r.ok) throw new Error('gov HTTP '+r.status);
+    var j=await r.json();
+    var lst=(((j||{}).searchVO||{}).listVO)||[];
+    lst.forEach(function(it){
+      var title=String(it.title||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+      if(!title||!it.url) return;
+      var yr=cnYearOf(it.pubtimeStr)||cnYearOf(String(it.url).slice(-22));
+      if(yMin&&yr&&yr<parseInt(yMin,10)) return;
+      out.push(cnPolicyItem({
+        title:title, source:kinds[i][1],
+        abstract:String(it.summary||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0,700),
+        year:yr, puborg:it.puborg||'', docNo:it.pcode||'', url:it.url, rel:3
+      }));
+    });
+  }
+  return out;
+}
+async function fetchJhsjk(q, yMin){
+  var query=(q||'').trim();
+  if(!/[\u4e00-\u9fff]/.test(query)) return [];
+  var r=await fetch('https://jhsjk.people.cn/api/search?keywords='+encodeURIComponent(query),{cache:'no-store'});
+  if(!r.ok) throw new Error('jhsjk HTTP '+r.status);
+  var j=await r.json();
+  var lst=(((j||{}).data||{}).lists)||[];
+  var out=[];
+  lst.forEach(function(it){
+    var title=String(it.title||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+    if(!title||!it.url) return;
+    var yr=cnYearOf(it.input_date)||cnYearOf(String(it.url).slice(-22));
+    if(yMin&&yr&&yr<parseInt(yMin,10)) return;
+    out.push(cnPolicyItem({
+      title:title, source:'领导人讲话', year:yr,
+      abstract:String(it.content_node||'').replace(/<[^>]+>/g,'').slice(0,600),
+      puborg:it.origin_name||'人民网', pubdate:it.input_date||'', url:it.url, rel:3
+    }));
+  });
+  return out;
+}
+function searchLocalPolicies(q, yMin){
+  var list=(typeof POLICIES!=='undefined'&&POLICIES)?POLICIES:(window.POLICIES||[]);
+  if(!list.length) return [];
+  var toks=cnTokens(q);
+  if(!/[\u4e00-\u9fff]/.test(q)) return [];
+  var out=[];
+  list.forEach(function(d){
+    var hay=String(d.title||'')+' '+String(d.summary||'')+' '+(d.tags||[]).join(' ')+' '+String(d.issuer||'');
+    var hit=0;
+    toks.forEach(function(t){ if(hay.indexOf(t)>=0) hit++; });
+    if(!hit) return;
+    var yr=cnYearOf(d.publish_date);
+    if(yMin&&yr&&yr<parseInt(yMin,10)) return;
+    out.push(cnPolicyItem({
+      title:d.title, source:'本站政策库·'+(d.category==='local'?'地方':(d.category==='national'?'国家':'部委')),
+      abstract:d.summary||'', year:yr, puborg:d.issuer||'', docNo:d.doc_no||'',
+      pubdate:d.publish_date||'', url:d.source_url||'', tags:d.tags||[], rel:2+hit
+    }));
+  });
+  out.sort(function(a,b){return b.relevance-a.relevance});
+  return out.slice(0,20);
+}
 async function fetchZenodo(q, yMin){
   // 使用 Harvard Dataverse API（中国直连可用，无需代理）
   // API 文档: https://guides.dataverse.org/en/latest/api/search.html
@@ -7550,11 +7708,14 @@ function renderResults(){
   el.innerHTML=list.map(function(r,i){
     var idx=start+i;
     var isDataset=r.kind==='dataset';
+    var isPolicy=r.kind==='policy';
     var srcClass={'PubMed':'ok','Europe PMC':'ok','DOAJ':'ok','Crossref':'accent2','OpenAlex':'accent2','S2':'accent2','Dataverse':'warn'}[r.source]||'grey';
     var ptype=paperType(r);
     var ptLabel={journal:'期刊论文',review:'综述/Meta',preprint:'预印本',dataset:'数据集'}[ptype]||'';
-    var typeBadge=isDataset?'<span class="chip warn"> 数据集</span>':'<span class="chip ok">'+ptLabel+'</span>';
-    var badges=[typeBadge,'<span class="chip '+srcClass+'">'+r.source+'</span>', r.year?r.year+'年':'', (r.oa===true?'<span class="chip ok" title="开放获取">OA</span>':'')].filter(Boolean).join(' ');
+    var typeBadge=isDataset?'<span class="chip warn"> 数据集</span>'
+      :(isPolicy?'<span class="chip" style="background:rgba(244,114,182,.16);color:#f9a8d4">'+(r.source.indexOf('讲话')>=0?'讲话原文':'政策文件')+'</span>'
+                :'<span class="chip ok">'+ptLabel+'</span>');
+    var badges=[typeBadge,(isPolicy?'':'<span class="chip '+srcClass+'">'+r.source+'</span>'), r.year?r.year+'年':'', (r.oa===true&&!isPolicy?'<span class="chip ok" title="开放获取">OA</span>':'')].filter(Boolean).join(' ');
     if(r.relGroups&&r.relTotal){
       var lvl=r.relGroups>=r.relTotal?'高':(r.relGroups>=Math.ceil(r.relTotal/2)?'中':'低');
       badges+=' <span class="chip '+(lvl==='低'?'grey':'ok')+'" title="标题/摘要命中检索词组 '+r.relGroups+'/'+r.relTotal+'">匹配度 '+lvl+'</span>';
@@ -7571,6 +7732,9 @@ function renderResults(){
       +(r.abstract?('<p class="rabs">'+hlText(r.abstract).replace(/\n/g,'<br>')+'</p>'):'')
       +'<div class="rmeta">'
       +'<span> '+catEsc(r.authors||'匿名')+'</span>'
+      +(r.puborg?('<span> 发文机关：'+catEsc(r.puborg)+'</span>'):'')
+      +(r.docNo?('<span> 文号：'+catEsc(r.docNo)+'</span>'):'')
+      +(r.pubdate?('<span> '+catEsc(String(r.pubdate).slice(0,10))+'</span>'):'')
       +(r.journal?('<span> '+catEsc(r.journal)+'</span>'):'')
       +(r.doi?('<span> DOI: '+catEsc(r.doi)+'</span>'):'')
       +(r.pmid?('<span>PMID: '+catEsc(String(r.pmid))+'</span>'):'')
@@ -7579,8 +7743,8 @@ function renderResults(){
       +datasetMeta
       +'<div class="zh-read" id="zh-'+idx+'" style="display:none"></div>'
       +'<div class="ractions">'
-      +'<button class="btn sm" data-title="'+catEsc(r.title||'').replace(/"/g,'&quot;')+'" data-type="'+(isDataset?'dataset':'paper')+'" data-source="'+catEsc(r.source||'')+'" data-year="'+(r.year||'')+'" data-url="'+catEsc(r.url||'')+'" data-doi="'+catEsc(r.doi||'')+'" onclick="libAddPaper(this)">⭐ 收藏</button>'
-      +'<button class="btn sm" onclick="zhRead(this,'+idx+')">中文速读</button>'
+      +'<button class="btn sm" data-title="'+catEsc(r.title||'').replace(/"/g,'&quot;')+'" data-type="'+(isDataset?'dataset':(isPolicy?'policy':'paper'))+'" data-source="'+catEsc(r.source||'')+'" data-year="'+(r.year||'')+'" data-url="'+catEsc(r.url||'')+'" data-doi="'+catEsc(r.doi||'')+'" onclick="libAddPaper(this)">⭐ 收藏</button>'
+      +(isPolicy?'':'<button class="btn sm" onclick="zhRead(this,'+idx+')">中文速读</button>')
       +'<button class="btn sm" onclick="loadSearchResultsToAnalyze()">全部结果载入分析台</button>'
       +(r.url?('<a class="btn sm" href="'+catEsc(r.url)+'" target="_blank">↗ 原始页面</a>'):'')
       +'</div>'
@@ -18145,6 +18309,13 @@ from datetime import datetime
 CONFIG = __CRAWLER_CONFIG__
 # ============================================================
 
+# Windows 控制台默认 GBK → 中文日志会变成乱码，这里强制 UTF-8 输出
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 RATE_DELAY = 0.6
 TIMEOUT = 30
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -18300,15 +18471,107 @@ def download_file(url, dest_dir, filename=None, max_mb=50):
                     if not chunk:
                         break
                     f.write(chunk)
-            return os.path.abspath(dest)
+            return _normalize_downloaded(os.path.abspath(dest))
     except Exception as e:
         log(f"  下载失败: {filename or url} - {type(e).__name__}", "WARN")
         return None
 
 
+def _json_rows(obj):
+    """把 OData / JSON 响应展开成 (表头, 行) —— 用于把「伪 CSV」还原成真 CSV"""
+    rows = []
+    if isinstance(obj, dict):
+        for k in ("value", "items", "records", "data", "results", "products", "list"):
+            if isinstance(obj.get(k), list):
+                rows = obj[k]
+                break
+        if not rows:
+            rows = [obj]
+    elif isinstance(obj, list):
+        # 可能是 [{"fields": {...}}] 之类的嵌套，尽量拍平
+        rows = obj
+    flat_rows = []
+    for r in rows:
+        if not isinstance(r, dict):
+            flat_rows.append({"value": r})
+            continue
+        flat = {}
+        for k, v in r.items():
+            flat[k] = json.dumps(v, ensure_ascii=False)[:4000] if isinstance(v, (dict, list)) else v
+        flat_rows.append(flat)
+    heads = []
+    for r in flat_rows:
+        for k in r.keys():
+            if k not in heads:
+                heads.append(k)
+    return heads, flat_rows
+
+
+def _normalize_downloaded(path):
+    """很多接口（如 WHO GHO）把 JSON 当成 .csv 下发，Excel 打开就是一整行 OData 串。
+    这里检测内容：JSON 就转成真正带表头的 CSV；实在转不了就改名为 .json。"""
+    try:
+        if not path or not os.path.exists(path):
+            return path
+        ext = os.path.splitext(path)[1].lower()
+        if ext not in (".csv", ".txt", ""):
+            return path
+        with open(path, "rb") as f:
+            head = f.read(2048)
+        sig = head.lstrip(b"\xef\xbb\xbf").lstrip()
+        if not sig[:1] in (b"{", b"["):
+            return path
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            raw = f.read()
+        try:
+            obj = json.loads(raw)
+        except Exception:
+            return path
+        heads, rows = _json_rows(obj)
+        base = os.path.splitext(path)[0]
+        if not heads or not rows:
+            out = base + ".json"
+            with open(out, "w", encoding="utf-8") as f:
+                json.dump(obj, f, ensure_ascii=False, indent=2)
+            try:
+                os.remove(path)
+            except Exception:
+                pass
+            log(f"  该文件其实是 JSON，已改名: {os.path.basename(out)}")
+            return out
+        out = base + ".csv"
+        with open(out, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=heads, extrasaction="ignore")
+            w.writeheader()
+            for r in rows:
+                w.writerow(r)
+        if os.path.abspath(out) != os.path.abspath(path):
+            try:
+                os.remove(path)
+            except Exception:
+                pass
+        log(f"  已把 JSON 响应转成可读 CSV: {os.path.basename(out)}（{len(rows)} 行 × {len(heads)} 列）")
+        return out
+    except Exception as e:
+        log(f"  文件规范化失败 {os.path.basename(path)}: {type(e).__name__}", "WARN")
+        return path
+
+
 def download_dataset_files(items, out_dir):
     files_dir = os.path.join(out_dir, "data_files")
     os.makedirs(files_dir, exist_ok=True)
+    try:
+        with open(os.path.join(files_dir, "README.txt"), "w", encoding="utf-8-sig") as f:
+            f.write("data_files 说明\n")
+            f.write("=" * 40 + "\n")
+            f.write("1) 每个子文件夹对应一条数据集，文件名沿用数据源原始命名。\n")
+            f.write("2) 若某接口把 JSON 当成 .csv 下发（例如 WHO GHO），脚本已自动\n")
+            f.write("   把它转成带表头的真 CSV（UTF-8 with BOM，Excel 可直接打开）；\n")
+            f.write("   无法转成表格的会改名为 .json。\n")
+            f.write("3) 打开 CSV 若仍显示乱码：Excel → 数据 → 从文本/CSV → 编码选 UTF-8。\n")
+            f.write("4) 所有文件均为公开数据，仅供科研使用，请遵守各数据源许可协议。\n")
+    except Exception:
+        pass
     downloaded = skipped = 0
     for it in items:
         if it.get("type") != "dataset":
@@ -18918,7 +19181,7 @@ def crawl_who(topic, max_results):
             files = []
             if CONFIG.get("download_data_files"):
                 files.append({"name": f"{code}.csv",
-                              "url": f"https://ghoapi.azureedge.net/api/{code}?$format=csv", "size": 0})
+                              "url": f"https://ghoapi.azureedge.net/api/{code}", "size": 0})
             found.append(mk_ds("WHO", it.get("IndicatorName", ""), authors="WHO",
                                abstract=f"WHO GHO 指标代码：{code}", files=files,
                                url=f"https://www.who.int/data/gho/data/indicators/indicator-details/GHO/{code}"))
@@ -19369,6 +19632,188 @@ def crawl_douban(topic, max_results):
 # LLM 摘要分类
 # ============================================================
 
+# ============================================================
+# 中文政策 / 报告 / 领导人讲话（实测可用，均无需账号）
+# ============================================================
+
+CN_HDRS = {"Referer": "https://www.gov.cn/", "Accept": "application/json, text/plain, */*"}
+
+
+def http_post_json(url, payload, headers=None, timeout=TIMEOUT):
+    """POST JSON 并解析返回（人民网站内检索只接受 POST）"""
+    hdr = {"User-Agent": UA, "Content-Type": "application/json;charset=UTF-8",
+           "Accept": "application/json, text/plain, */*"}
+    if headers:
+        hdr.update(headers)
+    try:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers=hdr)
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception as e:
+        log(f"  POST 失败: {url[:90]} {type(e).__name__}", "WARN")
+        return None
+
+
+def mk_policy(source, title, **kw):
+    """政策 / 讲话类条目（type=policy）"""
+    return {"type": "policy", "source": source, "title": title,
+            "authors": kw.get("authors", ""), "journal": kw.get("publisher", ""),
+            "year": kw.get("year"), "doi": "", "pmid": "",
+            "abstract": kw.get("abstract", ""), "url": kw.get("url", ""),
+            "file_count": 0, "files": [], "stats": "",
+            "doc_no": kw.get("doc_no", ""), "puborg": kw.get("puborg", ""),
+            "region": kw.get("region", "全国"), "relevance": ""}
+
+
+def cn_query(topic):
+    """中文主题 → 政策库检索词（剔除方法学词，保留核心概念）"""
+    q = re.sub(r"(研究|分析|影响|因素|机制|调查|评估|探讨|初探|现状|对策|基于|关于)", " ", topic)
+    q = re.sub(r"[，,。；;、/]+", " ", q)
+    words = [w for w in q.split() if len(w) >= 2]
+    return words[0] if words else topic
+
+
+def _year_of(text):
+    m = re.search(r"(19|20)\d{2}", str(text or ""))
+    return int(m.group(0)) if m else None
+
+
+def crawl_gov_policy(topic, max_results):
+    """中国政府网「政策文件库」：国务院文件 + 部委文件（站内检索 API，实测可用）"""
+    log(f"政策文件库: 检索 '{topic}' ...")
+    q = cn_query(topic)
+    out, seen = [], set()
+    for t, label in (("zhengcelibrary_gw", "国务院文件"), ("zhengcelibrary_bm", "部委文件")):
+        for p in (1, 2):
+            if len(out) >= max_results:
+                break
+            url = "https://sousuo.www.gov.cn/search-gov/data?" + urllib.parse.urlencode({
+                "t": t, "q": q, "timetype": "timeqb", "mintime": "", "maxtime": "",
+                "sort": "score", "sortType": 1, "searchfield": "", "pcodeJiguan": "",
+                "childtype": "", "subchildtype": "", "tsbq": "", "pubtimeyear": "",
+                "puborg": "", "pcodeYear": "", "pcodeNum": "", "filetype": "", "p": p,
+                "n": 20, "inpro": "", "bmfl": "", "dup": "", "orpro": "", "type": "gwyzcwjk"})
+            j = http_json(url, headers=CN_HDRS, timeout=40)
+            lst = ((j or {}).get("searchVO") or {}).get("listVO") or []
+            if not lst:
+                break
+            for it in lst:
+                u = it.get("url") or ""
+                if not u or u.startswith("#") or u in seen:
+                    continue
+                seen.add(u)
+                out.append(mk_policy(label, strip_html(it.get("title") or ""),
+                                     puborg=it.get("puborg") or it.get("fwdw") or "",
+                                     doc_no=it.get("pcode") or it.get("wenhao") or "",
+                                     year=_year_of(it.get("pubtimeStr")) or _year_of(u[-24:]),
+                                     abstract=strip_html(it.get("summary") or "")[:600], url=u))
+                if len(out) >= max_results:
+                    break
+            time.sleep(RATE_DELAY)
+    log(f"政策文件库: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_gov_latest(topic, max_results):
+    """国务院政策文件库「按发布时间排序」的最新匹配文件（近期政策动向）"""
+    log("最新政策: 按发布时间取最新匹配文件 ...")
+    q = cn_query(topic)
+    url = "https://sousuo.www.gov.cn/search-gov/data?" + urllib.parse.urlencode({
+        "t": "zhengcelibrary_gw", "q": q, "timetype": "timeqb", "mintime": "", "maxtime": "",
+        "sort": "pubtime", "sortType": 1, "searchfield": "", "pcodeJiguan": "", "childtype": "",
+        "subchildtype": "", "tsbq": "", "pubtimeyear": "", "puborg": "", "pcodeYear": "",
+        "pcodeNum": "", "filetype": "", "p": 1, "n": min(max_results, 30), "inpro": "",
+        "bmfl": "", "dup": "", "orpro": "", "type": "gwyzcwjk"})
+    j = http_json(url, headers=CN_HDRS, timeout=40)
+    lst = ((j or {}).get("searchVO") or {}).get("listVO") or []
+    out = []
+    for it in lst:
+        u = it.get("url") or ""
+        if not u:
+            continue
+        out.append(mk_policy("最新政策", strip_html(it.get("title") or ""),
+                             puborg=it.get("puborg") or "", doc_no=it.get("pcode") or "",
+                             year=_year_of(it.get("pubtimeStr")) or _year_of(u[-24:]),
+                             abstract=strip_html(it.get("summary") or "")[:600], url=u))
+        if len(out) >= max_results:
+            break
+    log(f"最新政策: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_people_cn(topic, max_results):
+    """人民网站内检索：政策报道、文件解读、会议与领导人讲话报道"""
+    log(f"人民网: 检索 '{topic}' ...")
+    j = http_post_json("http://search.people.cn/search-platform/front/search",
+                       {"key": topic, "page": 1, "limit": min(max_results, 50),
+                        "hasTitle": True, "hasContent": True, "sortTime": 0,
+                        "startTime": 0, "endTime": 0})
+    recs = (((j or {}).get("data") or {}).get("records")) or []
+    out = []
+    for it in recs:
+        title = strip_html(it.get("title") or "")
+        if not title:
+            continue
+        ts = it.get("displayTime") or it.get("inputTime") or ""
+        if isinstance(ts, (int, float)) and ts > 10 ** 11:
+            yr = datetime.fromtimestamp(ts / 1000).year
+        else:
+            yr = _year_of(ts) or _year_of(it.get("url") or "")
+        out.append(mk_policy("人民网", title, year=yr,
+                             abstract=strip_html(it.get("content") or "")[:600],
+                             puborg=it.get("originName") or it.get("source") or "人民网",
+                             url=it.get("url") or ""))
+    log(f"人民网: 获取 {len(out)} 条")
+    return out
+
+
+def crawl_jhsjk(topic, max_results):
+    """习近平系列重要讲话数据库（人民网）：讲话原文与会议报道"""
+    log(f"讲话库: 检索 '{topic}' ...")
+    j = http_json("http://jhsjk.people.cn/api/search?keywords=" + urllib.parse.quote(topic),
+                  headers={"Referer": "http://jhsjk.people.cn/"}, timeout=40)
+    lst = (((j or {}).get("data") or {}).get("lists")) or []
+    out = []
+    for it in lst[:max_results]:
+        title = strip_html(it.get("title") or "")
+        if not title:
+            continue
+        out.append(mk_policy("领导人讲话库", title, year=_year_of(it.get("input_date")),
+                             abstract=strip_html(it.get("content_node") or "")[:600],
+                             puborg=it.get("origin_name") or "人民网",
+                             url=it.get("url") or ""))
+    log(f"讲话库: 获取 {len(out)} 条")
+    return out
+
+
+def enrich_policy_fulltext(items, limit=15, chars=1800):
+    """给政策/讲话补正文首段（只处理前 limit 条，避免太慢）"""
+    n = 0
+    for it in items:
+        if n >= limit:
+            break
+        if it.get("type") != "policy":
+            continue
+        if len(it.get("abstract") or "") > 300:
+            continue
+        url = it.get("url") or ""
+        if not url.startswith("http"):
+            continue
+        html = http_get(url, headers={"Referer": "https://www.gov.cn/"}, timeout=35)
+        if not html:
+            continue
+        m = (re.search(r'<div[^>]+id="UCAP-CONTENT"[^>]*>([\s\S]*?)</div>', html)
+             or re.search(r'<div[^>]+class="(?:pages_content|article|content)"[^>]*>([\s\S]*?)</div>', html))
+        body = strip_html(m.group(1) if m else html)
+        if body and len(body) > 60:
+            it["abstract"] = body[:chars]
+            n += 1
+        time.sleep(RATE_DELAY)
+    if n:
+        log(f"已补全 {n} 条政策/讲话正文")
+
+
 def llm_summarize(topic, items):
     if not CONFIG.get("deepseek_key"):
         log("LLM: 未配置 DeepSeek API Key，跳过摘要生成", "WARN")
@@ -19452,7 +19897,7 @@ def save_csv(items, path):
     if not items:
         log(f"CSV 跳过（无数据）: {path}")
         return
-    keys = ["type", "source", "title", "authors", "journal", "year", "doi", "pmid",
+    keys = ["type", "source", "title", "puborg", "doc_no", "region", "authors", "journal", "year", "doi", "pmid",
             "abstract", "url", "file_count", "files", "stats", "relevance"]
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
@@ -19488,7 +19933,8 @@ def save_docx(topic, items, categories, llm_result, path, src_stats):
     lit = [i for i in items if i["type"] == "literature"]
     ds = [i for i in items if i["type"] == "dataset"]
     soc = [i for i in items if i["type"] == "social"]
-    doc.add_paragraph(f"共检索到 文献 {len(lit)} 条，数据集 {len(ds)} 条，社交媒体 {len(soc)} 条，合计 {len(items)} 条。")
+    doc.add_paragraph(f"共检索到 文献 {len(lit)} 条，数据集 {len(ds)} 条，社交媒体 {len(soc)} 条，"
+                      f"政策/讲话 {len([i for i in items if i.get('type') == 'policy'])} 条，合计 {len(items)} 条。")
 
     doc.add_heading("零、各数据源命中情况", level=1)
     t = doc.add_table(rows=1, cols=3)
@@ -19548,6 +19994,7 @@ SRC_LABELS = [
     ("openalex", "OpenAlex"), ("doaj", "DOAJ"), ("arxiv", "arXiv"), ("google_scholar", "Google Scholar"),
     ("openaire", "OpenAIRE"), ("europepmc", "Europe PMC"), ("biorxiv", "medRxiv/bioRxiv"),
     ("cnki", "CNKI 知网"), ("wanfang", "万方"),
+    ("gov_policy", "政策文件库"), ("gov_latest", "最新政策"), ("people_cn", "人民网"), ("jhsjk", "讲话库"),
     ("harvard_dataverse", "Harvard Dataverse"), ("zenodo", "Zenodo"), ("who", "WHO"),
     ("dryad", "Dryad"), ("figshare", "Figshare"), ("osf", "OSF"), ("dataone", "DataONE"),
     ("huggingface", "HuggingFace"), ("worldbank", "World Bank"), ("github", "GitHub"),
@@ -19613,6 +20060,16 @@ def main():
     run("cnki", "CNKI 知网", crawl_cnki, topic, creds.get("cnki"))
     run("wanfang", "万方", crawl_wanfang, topic, creds.get("wanfang"))
 
+    run("gov_policy", "政策文件库", crawl_gov_policy, topic)
+    run("gov_latest", "最新政策", crawl_gov_latest, topic)
+    run("people_cn", "人民网", crawl_people_cn, topic)
+    run("jhsjk", "讲话库", crawl_jhsjk, topic)
+    if CONFIG.get("policy_fulltext", True):
+        pol_tmp = [i for i in all_items if i.get("type") == "policy"]
+        if pol_tmp:
+            log(f"补全政策正文（最多 15 条）...")
+            enrich_policy_fulltext(pol_tmp, limit=15)
+
     run("harvard_dataverse", "Harvard Dataverse", crawl_harvard_dataverse, q_simple)
     run("zenodo", "Zenodo", crawl_zenodo, q_simple)
     run("who", "WHO", crawl_who, q_simple)
@@ -19667,10 +20124,12 @@ def main():
     lit = [i for i in related if i["type"] == "literature"]
     ds = [i for i in related if i["type"] == "dataset"]
     soc = [i for i in related if i["type"] == "social"]
+    pol = [i for i in related if i["type"] == "policy"]
 
     if "json" in CONFIG.get("output_format", []):
         save_json({"topic": topic, "timestamp": ts,
-                   "counts": {"literature": len(lit), "datasets": len(ds), "social": len(soc), "total": len(related)},
+                   "counts": {"literature": len(lit), "datasets": len(ds), "social": len(soc),
+                              "policy": len(pol), "total": len(related)},
                    "by_source": src_stats,
                    "categories": {k: len(v) for k, v in categories.items()},
                    "items": related, "llm_summary": llm_result.get("overall", "")},
@@ -19679,12 +20138,13 @@ def main():
         save_csv(lit, os.path.join(out_dir, "literature.csv"))
         save_csv(ds, os.path.join(out_dir, "datasets.csv"))
         save_csv(soc, os.path.join(out_dir, "social_media.csv"))
+        save_csv(pol, os.path.join(out_dir, "policies.csv"))
     if "docx" in CONFIG.get("output_format", []):
         save_docx(topic, related, categories, llm_result, os.path.join(out_dir, "report.docx"), src_stats)
 
     log("=" * 64)
     log(f"爬取完成！输出目录: {os.path.abspath(out_dir)}")
-    log(f"  文献: {len(lit)} 条 | 数据集: {len(ds)} 条 | 社交媒体: {len(soc)} 条")
+    log(f"  文献: {len(lit)} 条 | 数据集: {len(ds)} 条 | 社交媒体: {len(soc)} 条 | 政策/讲话: {len(pol)} 条")
     if CONFIG.get("download_data_files"):
         log(f"  数据文件下载: 成功 {dl_stat['downloaded']} 个，跳过/失败 {dl_stat['skipped']} 个")
     log("=" * 64)
@@ -19924,6 +20384,341 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
 });
+
+/* ============================================================
+   ⑤ 文档 → 数据：PDF / Word 编码提取（纯前端，文件不上传）
+   ============================================================ */
+var D2D_PERIODS=[
+  {name:'1949–1977 计划经济时期', from:1949, to:1977, kw:/计划经济|人民公社|合作医疗|爱国卫生运动/},
+  {name:'1978–1992 改革开放初期', from:1978, to:1992, kw:/改革开放|经济体制改革|个体行医/},
+  {name:'1993–2002 市场经济体制建立', from:1993, to:2002, kw:/社会主义市场经济|城镇职工基本医疗保险|医疗机构分类/},
+  {name:'2003–2011 公共卫生体系建设', from:2003, to:2011, kw:/非典|SARS|突发公共卫生事件|新型农村合作医疗/},
+  {name:'2012–2019 新时代健康中国', from:2012, to:2019, kw:/健康中国|健康中国2030|大健康|全方位全周期/},
+  {name:'2020– 新冠及后疫情时期', from:2020, to:2100, kw:/新冠|疫情|心理援助热线|后疫情/}
+];
+var D2D_DIMS={
+  occasion:{label:'讲话/发文场合',items:[
+    ['党的全国代表大会',/全国代表大会|党代会|党的(十八|十九|二十)大/],
+    ['中央全会',/中央委员会第[一二三四五六七八九十]+次全体会议|中央全会/],
+    ['中央政治局会议/集体学习',/中央政治局|政治局常委会|集体学习/],
+    ['全国卫生与健康大会',/卫生与健康大会|健康中国建设推进会/],
+    ['全国两会',/全国人民代表大会|政府工作报告|全国政协|两会/],
+    ['国务院常务会议',/国务院常务会议/],
+    ['新闻发布会',/新闻发布会|记者会|发布会|答记者问/],
+    ['部门发文',/^(关于|国务院|国家卫生健康委|国家卫生计生委|卫生部|教育部|民政部|财政部)/],
+    ['地方会议/部署',/省委|省政府|市委|市政府|自治区|全省|全市|地方政府/],
+    ['调研考察/座谈',/调研|考察|座谈|走访|实地/],
+    ['国际场合',/联合国|世界卫生组织|WHO|全球|国际会议|一带一路|峰会/]
+  ]},
+  population:{label:'涉及人群',items:[
+    ['儿童青少年',/儿童|青少年|中小学生|大学生|学生|未成年人|幼儿/],
+    ['孕产妇',/孕产妇|围产期|母婴|产妇|妇幼/],
+    ['老年人群',/老年|老人|养老|失能|痴呆|安宁疗护/],
+    ['职业人群',/职业人群|职工|医护人员|护士|教师|公务员|企业员工|劳动者|新就业形态/],
+    ['严重精神障碍患者',/严重精神障碍|重性精神|精神分裂|精神障碍患者/],
+    ['残疾人',/残疾人|残疾|康复服务/],
+    ['贫困与弱势群体',/贫困|低保|特困|留守|流动人口|农民工|救助/],
+    ['患者及家属',/患者|家属|照护者|照料者/],
+    ['全体居民',/居民|公众|全民|人民群众|全社会/]
+  ]},
+  topic:{label:'核心议题',items:[
+    ['心理健康服务体系建设',/心理健康服务|社会心理服务|心理服务体系建设|心理健康促进|心理健康工作/],
+    ['精神卫生防治',/精神卫生|精神疾病|精神障碍|防治规划|重性精神疾病管理/],
+    ['危机干预与自杀预防',/危机干预|自杀|自伤|心理援助热线|应急处置|心理疏导/],
+    ['学校心理健康教育',/学校|校园|课程|心理健康教育|教师培训|辅导员/],
+    ['职场与职业心理健康',/职场|职业压力|员工帮助计划|EAP|职业健康|工作场所/],
+    ['老年心理关爱',/老年心理|认知障碍|失能老人|老年痴呆|安宁疗护/],
+    ['重点人群关爱',/重点人群|特殊群体|留守儿童|困境儿童|残疾人/],
+    ['人才队伍建设',/人才|队伍建设|心理咨询师|社会工作者|培训|执业/],
+    ['经费与保障',/经费|财政|投入|保障|医保|补助|专项/],
+    ['法制与标准规范',/法律|条例|办法|规范|标准|制度|规划|指导意见/],
+    ['监测评估与信息化',/监测|评估|调查|统计|信息化|数据|平台|报告/],
+    ['科普宣传',/科普|宣传|知晓率|健康素养|教育引导/],
+    ['疫情心理援助',/疫情|新冠|突发公共卫生事件|应急心理/]
+  ]}
+};
+var D2D_ROWS=[], D2D_SEGS=[], D2D_CUSTOM=[], D2D_BUSY=false;
+
+function d2dEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function d2dYearOf(s){ var m=String(s||'').match(/(19|20)\d{2}/); return m?parseInt(m[0],10):null; }
+function d2dPeriodOf(year, text){
+  if(year){
+    for(var i=0;i<D2D_PERIODS.length;i++){ if(year>=D2D_PERIODS[i].from&&year<=D2D_PERIODS[i].to) return D2D_PERIODS[i].name; }
+  }
+  for(var j=D2D_PERIODS.length-1;j>=0;j--){ if(D2D_PERIODS[j].kw.test(text||'')) return D2D_PERIODS[j].name; }
+  return '未标注年份';
+}
+
+/* ---- docx：自己解 ZIP（DecompressionStream），不依赖 CDN ---- */
+async function d2dUnzip(buf){
+  var dv=new DataView(buf), out={}, eocd=-1, lim=Math.max(0, buf.byteLength-66000);
+  for(var i=buf.byteLength-22;i>=lim;i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+  if(eocd<0) throw new Error('不是有效的 .docx（ZIP 结构解析失败）');
+  var n=dv.getUint16(eocd+10,true), off=dv.getUint32(eocd+16,true);
+  for(var k=0;k<n;k++){
+    if(dv.getUint32(off,true)!==0x02014b50) break;
+    var method=dv.getUint16(off+10,true), csize=dv.getUint32(off+20,true);
+    var nlen=dv.getUint16(off+28,true), elen=dv.getUint16(off+30,true), clen=dv.getUint16(off+32,true);
+    var lho=dv.getUint32(off+42,true);
+    var name=new TextDecoder('utf-8').decode(new Uint8Array(buf, off+46, nlen));
+    var lname=dv.getUint16(lho+26,true), lextra=dv.getUint16(lho+28,true);
+    out[name]={method:method, data:new Uint8Array(buf, lho+30+lname+lextra, csize)};
+    off+=46+nlen+elen+clen;
+  }
+  return out;
+}
+async function d2dInflate(u8){
+  if(typeof DecompressionStream==='undefined') throw new Error('当前浏览器不支持解压，请用最新版 Chrome / Edge');
+  var st=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function d2dReadDocx(buf){
+  var zip=await d2dUnzip(buf), f=zip['word/document.xml'];
+  if(!f) throw new Error('docx 内缺少 word/document.xml');
+  var bytes=f.method===0?f.data:await d2dInflate(f.data);
+  var xml=new TextDecoder('utf-8').decode(bytes);
+  var paras=[];
+  xml.replace(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g, function(block){
+    var texts=[];
+    block.replace(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g, function(_, t){ texts.push(t); return ''; });
+    var line=texts.join('').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'");
+    if(line.trim()) paras.push(line.trim());
+    return '';
+  });
+  return paras;
+}
+/* ---- pdf：按需加载 pdf.js（CDN），按坐标重组成行 ---- */
+var D2D_PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+var D2D_PDFWORKER='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+function d2dLoadPdfjs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!window._d2dPdfP){
+    window._d2dPdfP=new Promise(function(res,rej){
+      var s=document.createElement('script');
+      s.src=D2D_PDFJS;
+      s.onload=function(){ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc=D2D_PDFWORKER; res(window.pdfjsLib); }catch(e){ rej(e); } };
+      s.onerror=function(){ rej(new Error('PDF 解析库加载失败（网络受限），可把 PDF 另存为 Word/txt 再导入')); };
+      document.head.appendChild(s);
+    });
+  }
+  return window._d2dPdfP;
+}
+async function d2dReadPdf(buf){
+  var lib=await d2dLoadPdfjs();
+  var doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;
+  var paras=[];
+  for(var p=1;p<=doc.numPages;p++){
+    var page=await doc.getPage(p);
+    var tc=await page.getTextContent();
+    var cur='', lastY=null;
+    tc.items.forEach(function(it){
+      var y=it.transform?Math.round(it.transform[5]):0;
+      if(lastY===null||Math.abs(y-lastY)<=2){ cur+=it.str; }
+      else { if(cur.trim()) paras.push(cur.trim()); cur=it.str; }
+      lastY=y;
+    });
+    if(cur.trim()) paras.push(cur.trim());
+  }
+  return paras;
+}
+/* ---- 切分句子 ---- */
+function d2dSplitSent(p){
+  var out=[], buf='';
+  for(var i=0;i<p.length;i++){
+    buf+=p.charAt(i);
+    if('。！？；!?;'.indexOf(p.charAt(i))>=0){ if(buf.trim()) out.push(buf.trim()); buf=''; }
+  }
+  if(buf.trim()) out.push(buf.trim());
+  return out.filter(function(s){ return s.replace(/[\s\d.、（）()【】\[\]]/g,'').length>=6; });
+}
+/* ---- 编码 ---- */
+function d2dHits(text){
+  var r={};
+  Object.keys(D2D_DIMS).forEach(function(dim){
+    r[dim]=[];
+    D2D_DIMS[dim].items.forEach(function(it){ if(it[1].test(text)) r[dim].push(it[0]); });
+  });
+  D2D_CUSTOM.forEach(function(c){
+    if(!c.word) return;
+    if(text.indexOf(c.word)>=0){
+      if(!D2D_DIMS[c.dim]){ D2D_DIMS[c.dim]={label:c.dim,items:[]}; r[c.dim]=[]; }
+      if(r[c.dim].indexOf(c.code)<0) r[c.dim].push(c.code);
+    }
+  });
+  return r;
+}
+function d2dEncodeDoc(name, paras){
+  var full=paras.join('\n');
+  var year=d2dYearOf(name)||d2dYearOf(full.slice(0,1200));
+  var period=d2dPeriodOf(year, full.slice(0,1200));
+  var h=d2dHits(full);
+  var row={
+    file:name, year:year||'', period:period,
+    occasion:h.occasion.join('；'), population:h.population.join('；'),
+    topic:h.topic.join('；'), n_seg:paras.length, n_char:full.length
+  };
+  D2D_ROWS.push(row);
+  var bySent=document.getElementById('d2d-sentence')&&document.getElementById('d2d-sentence').checked;
+  var segs=bySent?[]:paras.slice();
+  if(bySent){ paras.forEach(function(p){ segs=segs.concat(d2dSplitSent(p)); }); }
+  segs.forEach(function(s,i){
+    var hs=d2dHits(s);
+    var any=hs.occasion.length+hs.population.length+hs.topic.length;
+    D2D_SEGS.push({
+      file:name, idx:i+1, unit:bySent?'句子':'段落', text:s,
+      period:period, year:year||'',
+      occasion:hs.occasion.join('；'), population:hs.population.join('；'), topic:hs.topic.join('；'),
+      coded:any?'1':'0'
+    });
+  });
+}
+/* ---- 渲染 ---- */
+function d2dCount(arr){ var m={},o=[]; arr.forEach(function(x){ if(!x) return; m[x]=(m[x]||0)+1; }); Object.keys(m).forEach(function(k){ o.push([k,m[k]]) }); o.sort(function(a,b){return b[1]-a[1]}); return o; }
+function d2dRenderBook(){
+  var box=document.getElementById('d2d-book'); if(!box) return;
+  var h='<p style="margin:0 0 6px"><b>历史时期</b>：'+D2D_PERIODS.map(function(p){ return p.name; }).join(' · ')+'</p>';
+  Object.keys(D2D_DIMS).forEach(function(k){
+    var d=D2D_DIMS[k];
+    h+='<p style="margin:6px 0 2px"><b>'+d.label+'</b>：'
+      +d.items.filter(function(x){return x[0]!=='部门发文'||true}).map(function(x){ return x[0]; }).join(' · ')+'</p>';
+  });
+  h+='<p style="margin:8px 0 0;color:var(--muted)">自定义词典 CSV 三列：<code>维度,编码,关键词</code>（维度写 occasion / population / topic 或中文名；关键词可用 | 分隔）。</p>';
+  box.innerHTML=h;
+}
+function d2dRender(){
+  var st=document.getElementById('d2d-stats'), pv=document.getElementById('d2d-preview'), act=document.getElementById('d2d-actions');
+  if(!D2D_ROWS.length){ if(st) st.innerHTML=''; if(pv) pv.innerHTML=''; if(act) act.style.display='none'; return; }
+  if(act) act.style.display='flex';
+  var per=d2dCount(D2D_ROWS.map(function(r){return r.period}));
+  var pop=d2dCount([].concat.apply([], D2D_SEGS.map(function(s){ return s.population?s.population.split('；'):[] })));
+  var top=d2dCount([].concat.apply([], D2D_SEGS.map(function(s){ return s.topic?s.topic.split('；'):[] })));
+  var occ=d2dCount([].concat.apply([], D2D_SEGS.map(function(s){ return s.occasion?s.occasion.split('；'):[] })));
+  function bars(title, arr){
+    if(!arr.length) return '<div style="margin-top:8px"><b>'+title+'</b>：<span style="color:var(--muted)">无命中</span></div>';
+    var max=arr[0][1]||1;
+    return '<div style="margin-top:8px"><b>'+title+'</b><div style="margin-top:4px">'+arr.slice(0,8).map(function(x){
+      return '<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><span style="width:150px;color:var(--ink2)">'+d2dEsc(x[0])+'</span>'
+        +'<span style="flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden"><span style="display:block;height:8px;width:'+Math.round(x[1]/max*100)+'%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></span></span>'
+        +'<span style="width:38px;text-align:right;color:var(--muted)">'+x[1]+'</span></div>';
+    }).join('')+'</div></div>';
+  }
+  st.innerHTML='<div style="font-size:12.5px;color:var(--ink2)">已处理 <b>'+D2D_ROWS.length+'</b> 份文件 · 切分 <b>'+D2D_SEGS.length+'</b> 个段落/句子 · 已编码 <b>'+D2D_SEGS.filter(function(s){return s.coded==='1'}).length+'</b> 个</div>'
+    +bars('历史时期分布', per)+bars('核心议题 Top', top)+bars('涉及人群 Top', pop)+bars('讲话场合 Top', occ);
+  var rows=D2D_ROWS.map(function(r){
+    return '<tr><td>'+d2dEsc(r.file)+'</td><td>'+d2dEsc(String(r.year))+'</td><td>'+d2dEsc(r.period)+'</td>'
+      +'<td>'+d2dEsc(r.occasion||'—')+'</td><td>'+d2dEsc(r.population||'—')+'</td><td>'+d2dEsc(r.topic||'—')+'</td>'
+      +'<td style="text-align:right">'+r.n_seg+'</td></tr>';
+  }).join('');
+  pv.innerHTML='<div style="margin-top:14px;overflow:auto;max-height:320px;border:1px solid var(--line);border-radius:8px">'
+    +'<table class="ag-tb" style="margin:0"><thead><tr><th>文件</th><th>年份</th><th>历史时期</th><th>场合</th><th>涉及人群</th><th>核心议题</th><th>段数</th></tr></thead>'
+    +'<tbody>'+rows+'</tbody></table></div>'
+    +'<p style="color:var(--muted);font-size:11.5px;margin:6px 0 0">编码为词典自动初编码，建议导出后在分析台人工复核；命中关键词可在「段落/句子级 CSV」里逐条核对。</p>';
+}
+/* ---- 导入 / 导出 ---- */
+function d2dCsvEscape(v){ v=String(v==null?'':v); return /[",\n]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v; }
+function d2dDownload(name, text){
+  var blob=new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+}
+function d2dExport(kind){
+  if(!D2D_ROWS.length){ alert('还没有可导出的数据'); return; }
+  var head, rows;
+  if(kind==='doc'){
+    head=['文件名','年份','历史时期','讲话/发文场合','涉及人群','核心议题','段落数','字数'];
+    rows=D2D_ROWS.map(function(r){ return [r.file,r.year,r.period,r.occasion,r.population,r.topic,r.n_seg,r.n_char]; });
+  }else if(kind==='seg'){
+    head=['文件名','序号','切分单位','文本','年份','历史时期','讲话/发文场合','涉及人群','核心议题','是否已编码'];
+    rows=D2D_SEGS.map(function(s){ return [s.file,s.idx,s.unit,s.text,s.year,s.period,s.occasion,s.population,s.topic,s.coded]; });
+  }else{
+    head=['维度','编码','关键词'];
+    rows=[];
+    Object.keys(D2D_DIMS).forEach(function(k){
+      D2D_DIMS[k].items.forEach(function(it){ rows.push([D2D_DIMS[k].label,it[0],String(it[1]).replace(/^\^|\$$/g,'')]); });
+    });
+    D2D_CUSTOM.forEach(function(c){ rows.push([c.dim,c.code,c.word]); });
+  }
+  var csv=[head.join(',')].concat(rows.map(function(r){ return r.map(d2dCsvEscape).join(','); })).join('\n');
+  d2dDownload('doc2data_'+kind+'_'+new Date().toISOString().slice(0,10)+'.csv', csv);
+}
+function d2dTemplate(){
+  var t='维度,编码,关键词\n'
+    +'topic,心理健康服务,心理健康服务|社会心理服务\n'
+    +'population,医务人员,医务人员|医护人员\n'
+    +'occasion,新闻发布会,新闻发布会|发布会\n';
+  d2dDownload('d2d_dict_template.csv', t);
+}
+function d2dLoadDict(file){
+  if(!file) return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    var lines=String(fr.result||'').replace(/^\ufeff/,'').split(/\r?\n/);
+    var added=0;
+    lines.forEach(function(line,i){
+      if(!line.trim()) return;
+      var cols=line.split(',').map(function(s){return s.trim().replace(/^"|"$/g,'')});
+      if(i===0 && /维度|dim/i.test(cols[0])) return;
+      if(cols.length<3) return;
+      var dim=cols[0].toLowerCase();
+      if(/场合|occasion/.test(dim)) dim='occasion';
+      else if(/人群|population|people/.test(dim)) dim='population';
+      else if(/议题|topic/.test(dim)) dim='topic';
+      cols[2].split(/[|；;]/).forEach(function(w){
+        if(w.trim()){ D2D_CUSTOM.push({dim:dim, code:cols[1], word:w.trim()}); added++; }
+      });
+    });
+    var st=document.getElementById('d2d-status');
+    if(st) st.innerHTML='已导入 <b>'+added+'</b> 条自定义编码规则；重新选择文件即可按新词典编码。';
+    d2dRenderBook();
+  };
+  fr.readAsText(file, 'utf-8');
+}
+function d2dClear(){
+  D2D_ROWS=[]; D2D_SEGS=[];
+  var f=document.getElementById('d2d-files'); if(f) f.value='';
+  var st=document.getElementById('d2d-status'); if(st) st.textContent='已清空。';
+  d2dRender();
+}
+/* ---- 入口 ---- */
+async function d2dPick(files){
+  var arr=[].slice.call(files||[]);
+  if(!arr.length||D2D_BUSY) return;
+  D2D_BUSY=true;
+  var st=document.getElementById('d2d-status');
+  for(var i=0;i<arr.length;i++){
+    var f=arr[i];
+    if(st) st.textContent='正在解析 '+(i+1)+'/'+arr.length+'：'+f.name+' …';
+    try{
+      var buf=await f.arrayBuffer();
+      var ext=String(f.name).toLowerCase().split('.').pop();
+      var paras;
+      if(ext==='docx') paras=await d2dReadDocx(buf);
+      else if(ext==='pdf') paras=await d2dReadPdf(buf);
+      else paras=new TextDecoder('utf-8').decode(buf).split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean);
+      if(!paras.length) throw new Error('没有提取到文字（可能是扫描版 PDF）');
+      d2dEncodeDoc(f.name, paras);
+      if(st) st.innerHTML='已处理 <b>'+d2dEsc(f.name)+'</b>（'+paras.length+' 段）';
+    }catch(e){
+      if(st) st.innerHTML='<span style="color:var(--danger)">'+d2dEsc(f.name)+' 解析失败：'+d2dEsc(e.message||e)+'</span>';
+    }
+  }
+  D2D_BUSY=false;
+  d2dRender();
+}
+function d2dInit(){
+  var dz=document.getElementById('d2d-drop');
+  if(dz && !dz.dataset.on){
+    dz.dataset.on='1';
+    ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.style.borderColor='#22d3ee'; }); });
+    ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.style.borderColor='rgba(6,182,212,.45)'; }); });
+    dz.addEventListener('drop',function(e){ if(e.dataTransfer&&e.dataTransfer.files.length) d2dPick(e.dataTransfer.files); });
+    dz.addEventListener('click',function(){ document.getElementById('d2d-files').click(); });
+    dz.style.cursor='pointer';
+  }
+  d2dRenderBook();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', d2dInit); else d2dInit();
 
 function generateCrawlerScript(){
   var msg = document.getElementById('crawl-msg');
