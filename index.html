@@ -5771,8 +5771,13 @@ else:
   font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);background:var(--bg-elev);white-space:nowrap}
 #p-crawl .cz-nav a:hover{color:var(--ink);border-color:var(--accent2);transform:translateY(-1px)}
 #p-crawl .cz-zone{margin-top:26px;scroll-margin-top:120px}
-#p-crawl .cz-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 2px 10px;
-  border-bottom:1px dashed var(--line);margin-bottom:4px}
+#p-crawl .cz-head{display:grid;grid-template-columns:34px minmax(0,1fr) auto;
+  grid-template-areas:"badge title tag" "desc desc desc";align-items:center;gap:6px 12px;
+  padding:0 2px 10px;border-bottom:1px dashed var(--line);margin-bottom:4px}
+#p-crawl .cz-badge{grid-area:badge}
+#p-crawl .cz-title{grid-area:title}
+#p-crawl .cz-tag{grid-area:tag;align-self:center}
+#p-crawl .cz-desc{grid-area:desc}
 #p-crawl .cz-badge{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
   font-size:15px;font-weight:700;flex:0 0 auto;color:#fff}
 #p-crawl .cz-title{font-size:17px;font-weight:700;color:var(--ink);margin:0}
@@ -5815,25 +5820,37 @@ else:
   #p-crawl .cz-card{padding:16px 14px}
   #p-crawl .cz-nav{top:52px;gap:6px;padding:8px}
 }
+
+/* 2×2 工作台 */
+#p-crawl .cz-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px;margin-top:22px;align-items:start}
+#p-crawl .cz-board>.cz-zone{margin-top:0}
+#p-crawl .cz-board .cz-card{padding:16px 16px}
+#p-crawl .cz-board .cz-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr)) !important}
+#p-crawl .cz-board .cz-form{grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px 12px}
+#p-crawl .cz-shot{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+#p-crawl .cz-shot img{display:block;width:100%;height:auto;max-height:250px;object-fit:cover;opacity:.92}
+#p-crawl .cz-shot-cap{font-size:11.5px;color:var(--muted);line-height:1.65;padding:8px 10px;border-top:1px solid var(--line)}
+@media (max-width:1180px){
+  #p-crawl .cz-board{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 
   <div class="page-title"><h2>数据爬取与智能分析</h2><div class="meta">多源聚合 · 中文政策与讲话 · 自动分类摘要 · 本地输出 · 文档转数据 · Pyodide 智能分析</div></div>
   <div class="cz-nav">
-    <a href="#cz-a" onclick="return czGo('cz-a',event)">🧭 A 采集数据（爬虫脚本）</a>
-    <a href="#cz-b" onclick="return czGo('cz-b',event)">🧾 B 文档转编码数据</a>
-    <a href="#cz-c" onclick="return czGo('cz-c',event)">📚 C 主题一键汇编</a>
-    <a href="#cz-d" onclick="return czGo('cz-d',event)">🤖 D AI 智能分析</a>
+    <a href="#cz-a" onclick="return czGo('cz-a',event)">🧭 A 数据爬取</a>
+    <a href="#cz-b" onclick="return czGo('cz-b',event)">🤖 B 智能分析</a>
+    <a href="#cz-c" onclick="return czGo('cz-c',event)">🧾 C 文档转编码数据</a>
+    <a href="#cz-d" onclick="return czGo('cz-d',event)">📚 D 政策研报撰写</a>
     <a href="#cz-e" onclick="return czGo('cz-e',event)">📖 E 附录：密钥 / Python / 运行</a>
   </div>
 
-  <div class="cz-zone" id="cz-a" data-c="violet">
+  <div class="cz-board">
+<div class="cz-zone" id="cz-a" data-c="violet">
     <div class="cz-head">
       <div class="cz-badge">A</div>
-      <div style="flex:1;min-width:220px">
-        <p class="cz-title">采集数据：生成并下载爬虫脚本</p>
-        <p class="cz-desc">选定主题与数据源 → 页面把配置写进 Python 脚本 → 本机运行脚本，把文献/政策/讲话/数据集抓到本地。</p>
-      </div>
+      <p class="cz-title">采集数据：生成并下载爬虫脚本</p>
       <span class="cz-tag local">需本机运行 Python</span>
+      <p class="cz-desc">选定主题与数据源 → 页面把配置写进 Python 脚本 → 本机运行脚本，把文献/政策/讲话/数据集抓到本地。</p>
     </div>
     <div class="about-card cz-card">
     <h3 style="margin-top:0">工作原理</h3>
@@ -5987,14 +6004,12 @@ else:
 
   </div>
 
-  <div class="cz-zone" id="cz-d" data-c="green">
+  <div class="cz-zone" id="cz-b" data-c="green">
     <div class="cz-head">
-      <div class="cz-badge">D</div>
-      <div style="flex:1;min-width:220px">
-        <p class="cz-title">AI 智能分析：把数据变成结论</p>
-        <p class="cz-desc">已抓到 CSV / 编码表后，用 LAMBDA 在线版或站内 Pyodide + DeepSeek 做统计建模与对话式分析。</p>
-      </div>
+      <div class="cz-badge">B</div>
+      <p class="cz-title">智能分析：把爬到的数据变成结论</p>
       <span class="cz-tag browser">浏览器内 / 在线平台</span>
+      <p class="cz-desc">已抓到 CSV / 编码表后，用 LAMBDA 在线版或站内 Pyodide + DeepSeek 做统计建模与对话式分析。</p>
     </div>
   <!-- ④ LAMBDA AI 智能分析引导 -->
   <div class="about-card cz-card" id="data-analysis-chat">
@@ -6026,6 +6041,14 @@ else:
       </a>
     </div>
 
+    <div class="cz-shot">
+      <img src="assets/card-ai-agent.jpg" alt="AI 数据分析界面示意" loading="lazy">
+      <div class="cz-shot-cap">LAMBDA 在线版：上传 CSV / Excel → 自然语言提问 → 自动生成 Python / R 代码、图表与统计报告</div>
+    </div>
+    <div class="toolbar" style="margin:12px 0 0">
+      <a class="btn sm" href="#/analyze" onclick="go('analyze');return false;">🧪 打开站内分析台（Pyodide + DeepSeek）</a>
+      <a class="btn sm" href="#/datasets" onclick="go('datasets');return false;">🗂 先找公开数据集</a>
+    </div>
     <p style="color:var(--muted);font-size:11px;margin:0;text-align:center">
       需注册 LAMBDA 账号（邮箱验证）；数据在 LAMBDA 服务器处理，详见
       <a href="https://github.com/AMA-CMFAI/LAMBDA" target="_blank" style="color:var(--accent2)">GitHub 项目页</a>
@@ -6034,14 +6057,12 @@ else:
 
   </div>
 
-  <div class="cz-zone" id="cz-b" data-c="cyan">
+  <div class="cz-zone" id="cz-c" data-c="cyan">
     <div class="cz-head">
-      <div class="cz-badge">B</div>
-      <div style="flex:1;min-width:220px">
-        <p class="cz-title">文档转编码数据：把已有 Word / PDF 变成可统计的表格</p>
-        <p class="cz-desc">上传政策文件、讲话稿、报告 → 按「历史时期·讲话场合·涉及人群·核心议题」四维自动编码 → 导出 CSV。全程本地，不上传服务器。</p>
-      </div>
+      <div class="cz-badge">C</div>
+      <p class="cz-title">文档转编码数据：把已有 Word / PDF 变成可统计的表格</p>
       <span class="cz-tag browser">浏览器内完成</span>
+      <p class="cz-desc">上传政策文件、讲话稿、报告 → 按「历史时期·讲话场合·涉及人群·核心议题」四维自动编码 → 导出 CSV。全程本地，不上传服务器。</p>
     </div>
   <!-- ⑤ 文档 → 数据：政策/讲话文本编码 -->
   <div class="about-card cz-card" id="doc2data">
@@ -6084,14 +6105,12 @@ else:
 
   </div>
 
-  <div class="cz-zone" id="cz-c" data-c="amber">
+  <div class="cz-zone" id="cz-d" data-c="amber">
     <div class="cz-head">
-      <div class="cz-badge">C</div>
-      <div style="flex:1;min-width:220px">
-        <p class="cz-title">主题一键汇编：输入研究主题，产出证据单元汇编</p>
-        <p class="cz-desc">自动检索讲话库 / 政策库 / 中文文献 → 抓取原文中含检索词的段落 → 生成带编印说明·凡例·分编·PID·证据等级的汇编（.docx/.md/CSV）。</p>
-      </div>
+      <div class="cz-badge">D</div>
+      <p class="cz-title">政策研报撰写：主题一键汇编</p>
       <span class="cz-tag local">讲话原文需本机脚本</span>
+      <p class="cz-desc">自动检索讲话库 / 政策库 / 中文文献 → 抓取原文中含检索词的段落 → 生成带编印说明·凡例·分编·PID·证据等级的汇编（.docx/.md/CSV）。</p>
     </div>
   <!-- ⑥ 资料汇编生成器：研究主题 → 证据单元汇编 -->
   <div class="about-card cz-card" id="assemble">
@@ -6169,14 +6188,13 @@ else:
 
   </div>
 
-  <div class="cz-zone" id="cz-e" data-c="grey">
+  </div>
+<div class="cz-zone" id="cz-e" data-c="grey">
     <div class="cz-head">
       <div class="cz-badge">E</div>
-      <div style="flex:1;min-width:220px">
-        <p class="cz-title">附录：密钥、Python 与运行说明</p>
-        <p class="cz-desc">DeepSeek API Key 申请、Python 安装、脚本运行与排错。首次使用建议先看这里。</p>
-      </div>
+      <p class="cz-title">附录：密钥、Python 与运行说明</p>
       <span class="cz-tag ref">参考</span>
+      <p class="cz-desc">DeepSeek API Key 申请、Python 安装、脚本运行与排错。首次使用建议先看这里。</p>
     </div>
 
 
