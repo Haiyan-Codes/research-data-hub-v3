@@ -7510,7 +7510,7 @@ async function doSearch(){
         cnLit=cnLit.concat(a||[]);
         cnBreak.push(cnJobs[i][0]+' '+((a||[]).length));
       });
-      RESULTS=RESULTS.concat(cnLit); nCnLit=cnLit.length;
+      RESULTS=RESULTS.concat(cnLit); nCnLit=cnLit.length; ret+=cnLit.length;
       var elCn=document.getElementById('s-cnlit');
       elCn.className=nCnLit?'chip ok':'chip grey';
       elCn.title='中文文献通道：'+cnBreak.join(' · ');
