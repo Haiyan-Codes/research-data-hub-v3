@@ -18511,11 +18511,12 @@ function newsReset(){newsPause();newsStart();}
       try{ topic=prompt('输入研究主题（例如：青少年非自杀性自伤的心理干预）','')||''; }catch(e){ topic=''; }
     }
     if(!topic) return;
-    await stLocalRun(topic);
+    try{ await stLocalRun(topic); }
+    catch(e){ stMsg('err','本地模式出错：'+(e.message||e)); }
+    finally{ state.isBusy=false; }
   };
   async function stLocalRun(topic){
-    if(state.isBusy){ stMsg('sys','⏳ 正在运行，请稍候…'); return; }
-    state.isBusy=true;
+    state.isBusy=true;   // 本地模式显式接管，不受上一次会话卡死影响
     state.topic=topic; state.topicSummary=topic; state.round=3;
     ST_CHAPTERS.forEach(function(c){ state.chapters[c.id]={title:c.title,content:'',role:c.role,status:'idle'}; });
     state.papers=[];
@@ -18719,6 +18720,9 @@ function newsReset(){newsPause();newsStart();}
     }
     return true;
   }
+  window.stLlmSave = function(){ stLlmSave(); };
+  window.stLlmTest = function(){ stLlmTest(); };
+  window.stLlmPreset = function(v){ stLlmPreset(v); };
   window.stLlmRewash = async function(){
     const cfg=stLlmCfg();
     if(!cfg){ stLlmStatus('请先填 DeepSeek/兼容接口的 API Key 并保存','var(--warn)'); return; }
