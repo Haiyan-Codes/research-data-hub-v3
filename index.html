@@ -17517,12 +17517,9 @@ function newsReset(){newsPause();newsStart();}
   function cfg(){
     var o = {};
     try{ o = JSON.parse(localStorage.getItem(ST_LS_CFG)||'{}') || {}; }catch(e){ o = {}; }
-    var eu = '', ek = '';
-    try{ eu = $('st-worker-url').value.trim().replace(/\/+$/,''); }catch(e){}
-    try{ ek = $('st-worker-key').value.trim(); }catch(e){}
     return {
-      url: (o.url || eu || 'https://storm.mentalhealthresearch.top'),
-      key: (o.key || ek || '')
+      url: (o.url || 'https://storm.mentalhealthresearch.top'),
+      key: (o.key || '')
     };
   }
   function extractErrMsg(data){
