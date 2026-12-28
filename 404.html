@@ -5989,8 +5989,72 @@ else:
     </details>
   </div>
 
-  <!-- ⑥ 补充材料 -->
-  <h3 style="margin:24px 0 8px;color:var(--accent);font-size:18px">⑥ 补充材料</h3>
+  <!-- ⑥ 资料汇编生成器：研究主题 → 证据单元汇编 -->
+  <div class="about-card" id="assemble" style="margin-top:24px;border:1px solid rgba(244,114,182,.45);background:linear-gradient(135deg,rgba(244,114,182,.07),rgba(124,58,237,.05))">
+    <h3 style="margin:0 0 6px;color:#f472b6;font-size:18px">⑥ 资料汇编生成器：研究主题 → 证据单元汇编</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px;line-height:1.7">
+      输入研究主题与检索词 → 自动检索 <b>人民网·重要讲话库</b>、<b>国务院/部委政策文件库</b>、<b>中文期刊文献</b> →
+      抓取原文中真正含检索词的段落 → 输出与正式汇编同结构的文档：
+      <b>编印说明 · 凡例 · 分编目录 · 证据编号（PID） · 证据等级（A/B/C/D） · 涉及人群/要点/关键词 · 编校注</b>，
+      另附 <b>证据单元 CSV</b>（一条一行，可直接进 Excel / R / SPSS 编码）。
+    </p>
+    <p style="color:var(--muted);font-size:12px;margin:0 0 12px;line-height:1.7">
+      两种用法：<b>①下载本地脚本</b>（推荐——重要讲话库无 CORS，只在本地运行时才能抓讲话全文）；
+      <b>②浏览器内直接生成</b>（仅政策库 + 开放文献库，讲话条目受限，适合快速试跑）。
+    </p>
+
+    <div class="toolbar" style="flex-wrap:wrap;gap:8px">
+      <input class="input wide" id="asm-topic" placeholder="研究主题，例如：心理健康 / 青少年抑郁 / 老龄照护" value="心理健康">
+      <input class="input" id="asm-kw" style="flex:1;min-width:320px" placeholder="检索词（逗号分隔，留空则用主题）：心理健康, 心理疏导, 社会心理服务, 身心健康">
+    </div>
+    <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+      <input class="input" id="asm-title" style="flex:1;min-width:300px" placeholder="汇编标题（留空自动：<主题>资料汇编）">
+      <input class="input" id="asm-pid" style="max-width:140px" value="ASM" title="证据编号前缀，如 MH → MH-2013-001">
+      <select id="asm-periods" title="分编方式">
+        <option value="hist" selected>分编：按历史时期（5 编）</option>
+        <option value="year">分编：按年份</option>
+        <option value="none">不分编（单一编）</option>
+      </select>
+    </div>
+    <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+      <select id="asm-year-min">
+        <option value="0" selected>不限年份</option>
+        <option value="2012">2012 年起</option>
+        <option value="2017">2017 年起</option>
+        <option value="2020">2020 年起</option>
+      </select>
+      <select id="asm-max-records">
+        <option value="50">最多 50 条证据单元</option>
+        <option value="120" selected>最多 120 条（推荐）</option>
+        <option value="200">最多 200 条</option>
+        <option value="400">最多 400 条（慢）</option>
+      </select>
+      <label class="src-chk"><input type="checkbox" id="asm-fuzzy"> 模糊匹配检索词</label>
+    </div>
+    <div class="toolbar" style="flex-wrap:wrap;gap:10px;margin-top:8px">
+      <span style="font-size:12.5px;color:var(--muted)">检索范围：</span>
+      <label class="src-chk"><input type="checkbox" id="asm-src-jhsjk" checked> 重要讲话库（本地脚本）</label>
+      <label class="src-chk"><input type="checkbox" id="asm-src-gov" checked> 政策文件库</label>
+      <label class="src-chk"><input type="checkbox" id="asm-src-lit" checked> 中文文献（Crossref/OpenAlex/EuropePMC/DOAJ）</label>
+    </div>
+    <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+      <label class="src-chk"><input type="checkbox" id="asm-use-llm"> 用 DeepSeek 撰写「对象/要点/关键词/编校注」</label>
+      <input class="input" id="asm-key" type="password" style="max-width:260px" placeholder="DeepSeek API Key（可选，留空则用规则）">
+      <input class="input" id="asm-model" style="max-width:150px" value="deepseek-chat">
+    </div>
+
+    <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-top:12px">
+      <button class="btn primary" onclick="asmGenScript()">⬇ 下载本地汇编生成器（推荐）</button>
+      <button class="btn" onclick="asmRun()">📄 浏览器内生成汇编</button>
+    </div>
+    <div id="asm-msg" style="color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.7">
+      本地脚本用法：下载后 <code>python 汇编生成器.py</code>（无需 pip install），输出 .docx + .md + 证据单元.csv + 运行日志。
+    </div>
+    <div id="asm-preview" style="margin-top:12px"></div>
+  </div>
+
+  <!-- ⑦ 补充材料 -->
+  <h3 style="margin:24px 0 8px;color:var(--accent);font-size:18px">⑦ 补充材料</h3>
 
   <!-- DeepSeek API Key 申请与购买指南 -->
   <details class="about-card" style="margin-top:18px" id="deepseek-guide">
@@ -20700,6 +20764,747 @@ if __name__ == "__main__":
     main()
 </script>
 
+<script type="text/plain" id="assemble-template">#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+资料汇编生成器（本地运行版，无第三方依赖）
+=================================================
+用法：
+    python assemble_docs.py
+
+输出（默认 ./汇编输出/）：
+    <主题>_资料汇编.docx      与正式汇编同结构的 Word（编印说明/凡例/目录/分编/证据单元/附录）
+    <主题>_资料汇编.md        同内容 Markdown，便于二次编辑
+    <主题>_证据单元.csv       一条一行的结构化数据，可直接进 Excel / R / SPSS 编码分析
+    README.txt                运行说明与检索日志
+
+数据源：
+    人民网·习近平系列重要讲话数据库  https://jhsjk.people.cn
+    中国政府网·政策文件库            https://sousuo.www.gov.cn
+    Crossref / OpenAlex（中文文献，可选）
+
+说明：全部为标准库实现，无需 pip install；可选填 DeepSeek Key 自动撰写「对象/要点/关键词/编校注」。
+"""
+import json, os, re, ssl, sys, time, zipfile, datetime
+import urllib.request, urllib.parse
+
+# ============================================================
+# 配置（由网站生成，可手工修改）
+# ============================================================
+CONFIG = __ASM_CONFIG__
+
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+CTX = ssl.create_default_context()
+CTX.check_hostname = False
+CTX.verify_mode = ssl.CERT_NONE
+LOG = []
+
+
+def log(msg):
+    line = "[%s] %s" % (datetime.datetime.now().strftime("%H:%M:%S"), msg)
+    print(line, flush=True)
+    LOG.append(line)
+
+
+def http_get(url, referer=None, timeout=30, retries=2):
+    headers = {"User-Agent": UA, "Accept": "*/*", "Accept-Language": "zh-CN,zh;q=0.9"}
+    if referer:
+        headers["Referer"] = referer
+    last = None
+    for i in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
+                raw = r.read()
+                ct = (r.headers.get("Content-Type") or "").lower()
+                enc = "utf-8"
+                m = re.search(r"charset=([\w\-]+)", ct)
+                if m:
+                    enc = m.group(1)
+                if enc.lower() in ("gb2312", "gbk", "gb18030"):
+                    enc = "gb18030"
+                try:
+                    return raw.decode(enc, "replace")
+                except Exception:
+                    return raw.decode("utf-8", "replace")
+        except Exception as e:
+            last = e
+            time.sleep(1.2 * (i + 1))
+    raise last
+
+
+def http_json(url, referer=None):
+    return json.loads(http_get(url, referer=referer))
+
+
+TAG_RE = re.compile(r"(?is)<(script|style)[^>]*>.*?</\1>")
+P_RE = re.compile(r"(?is)<p[^>]*>(.*?)</p>")
+
+
+def strip_tags(s):
+    s = re.sub(r"(?is)<br\s*/?>", "\n", str(s or ""))
+    s = re.sub(r"(?s)<[^>]+>", "", s)
+    s = (s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<")
+         .replace("&gt;", ">").replace("&quot;", '"').replace("&#39;", "'")
+         .replace("&ldquo;", "“").replace("&rdquo;", "”").replace("&mdash;", "—"))
+    return s
+
+
+def norm(s):
+    s = strip_tags(s)
+    s = re.sub(r"[ \t\u3000\xa0]+", " ", s)
+    s = re.sub(r"\n{2,}", "\n", s)
+    return s.strip()
+
+
+def has_cjk(s):
+    return bool(re.search(r"[\u4e00-\u9fff]", str(s or "")))
+
+
+def year_of(s):
+    m = re.search(r"(19|20)\d{2}", str(s or ""))
+    return int(m.group(0)) if m else 0
+
+
+def year_from_url(u):
+    m = re.search(r"/((?:19|20)\d{2})(?:0[1-9]|1[0-2]|\d{2})/", str(u or ""))
+    return int(m.group(1)) if m else 0
+
+
+def norm_date(s):
+    s = str(s or "").strip()
+    m = re.match(r"^(\d{4})\.(\d{1,2})\.(\d{1,2})$", s)
+    if m:
+        return "%s-%02d-%02d" % (m.group(1), int(m.group(2)), int(m.group(3)))
+    m = re.match(r"^(\d{4})年(\d{1,2})月(\d{1,2})日$", s)
+    if m:
+        return "%s-%02d-%02d" % (m.group(1), int(m.group(2)), int(m.group(3)))
+    return s
+
+
+def kw_hit(text, kws):
+    t = str(text or "")
+    return [k for k in kws if k and k in t]
+
+
+def dedupe(items, keys=("url", "title")):
+    seen = set()
+    out = []
+    for it in items:
+        k = "|".join(str(it.get(x) or "")[:120] for x in keys)
+        if not k.strip("|"):
+            continue
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(it)
+    return out
+
+
+# ============================================================
+# 1. 人民网 · 习近平系列重要讲话数据库
+# ============================================================
+def jhsjk_search(keyword, page, fuzzy):
+    p = {"keywords": keyword, "isFuzzy": "1" if fuzzy else "0", "searchArea": "0", "year": "",
+         "form": "", "type": "", "page": str(page), "sortType": "0", "origin": "", "source": "2"}
+    url = "https://jhsjk.people.cn/content/result?" + urllib.parse.urlencode(p)
+    return http_json(url, referer="https://jhsjk.people.cn/result")
+
+
+def article_paras(url, kw):
+    """抓文章页正文，返回含关键词的段落（去重、按出现顺序）"""
+    try:
+        html = http_get(url, referer="https://jhsjk.people.cn/")
+    except Exception:
+        return []
+    html = TAG_RE.sub(" ", html)
+    m = re.search(r'(?is)<div[^>]+class="[^"]*(?:d2txt_con|rm_txt_con|article|content)[^"]*"[^>]*>(.*?)</div>\s*<div', html)
+    body = m.group(1) if m else html
+    paras = [norm(x) for x in P_RE.findall(body)]
+    paras = [x for x in paras if len(x) >= 15]
+    if not paras:
+        paras = [norm(body)]
+    picked = []
+    for i, x in enumerate(paras):
+        if kw_hit(x, kw):
+            picked.append(x)
+    return picked[:6]
+
+
+def crawl_jhsjk(kws, max_records, max_pages, fuzzy, year_min):
+    items = []
+    seen = set()
+    for kw in kws:
+        page = 1
+        while page <= max_pages:
+            try:
+                j = jhsjk_search(kw, page, fuzzy)
+            except Exception as e:
+                log("  讲话库检索失败（%s 第%d页）：%s" % (kw, page, e))
+                break
+            lst = j.get("list") or []
+            if not lst:
+                break
+            total = j.get("total") or 0
+            if page == 1:
+                log("  讲话库「%s」命中 %s 条" % (kw, total))
+            for it in lst:
+                aid = str(it.get("article_id") or "").strip()
+                title = norm(it.get("title") or "")
+                if not aid or not title or aid in seen:
+                    continue
+                seen.add(aid)
+                date = str(it.get("input_date") or it.get("publishdate") or "").strip()
+                y = year_of(date)
+                if year_min and y and y < int(year_min):
+                    continue
+                url = "https://jhsjk.people.cn/article/" + aid
+                snippet = norm(it.get("newcontent") or it.get("content") or "")
+                items.append({
+                    "kind": "speech", "title": title, "date": date, "year": y, "url": url,
+                    "origin": norm(it.get("origin_name") or ""), "snippet": snippet,
+                    "kw": kw, "quotes": [],
+                })
+                if 0 < max_records <= len(items):
+                    log("  已达单次上限 %d 条，停止检索讲话库" % max_records)
+                    return items
+            # pages 字段是 HTML 片段，取最大页码
+            pages = 1
+            mm = re.findall(r"pageClick\((\d+)\)", str(j.get("pages") or ""))
+            if mm:
+                pages = max(int(x) for x in mm)
+            elif isinstance(j.get("pages"), int):
+                pages = j["pages"]
+            if page >= pages:
+                break
+            page += 1
+            time.sleep(0.4)
+        time.sleep(0.3)
+    return items
+
+
+# ============================================================
+# 2. 中国政府网 · 政策文件库
+# ============================================================
+def gov_search(keyword, page, kind):
+    p = {"t": kind, "q": keyword, "timetype": "timeqb", "mintime": "", "maxtime": "",
+         "sort": "score", "sortType": "1", "searchfield": "", "pcodeJiguan": "", "childtype": "",
+         "subchildtype": "", "tsbq": "", "pubtimeyear": "", "puborg": "", "pcodeYear": "",
+         "pcodeNum": "", "filetype": "", "p": str(page), "n": "20", "inpro": "", "bmfl": "",
+         "dup": "", "orpro": "", "type": "gwyzcwjk"}
+    url = "https://sousuo.www.gov.cn/search-gov/data?" + urllib.parse.urlencode(p)
+    return http_json(url, referer="https://sousuo.www.gov.cn/")
+
+
+def gov_detail_paras(url, kw):
+    try:
+        html = http_get(url, referer="https://www.gov.cn/")
+    except Exception:
+        return []
+    html = TAG_RE.sub(" ", html)
+    m = re.search(r'(?is)<div[^>]+(?:id="UCAP-CONTENT"|class="[^"]*pages_content[^"]*")[^>]*>(.*?)(?:<div[^>]+class="[^"]*(?:pages_related|pages_next|share)|</body>)', html)
+    body = m.group(1) if m else html
+    paras = [norm(x) for x in P_RE.findall(body)]
+    paras = [x for x in paras if len(x) >= 15]
+    picked = [x for x in paras if kw_hit(x, kw)]
+    if picked:
+        return picked[:5]
+    # 正文不在 <p> 里的情况：做关键词前后文窗口
+    plain = norm(body)
+    for k in kw:
+        i = plain.find(k)
+        if i >= 0:
+            seg = plain[max(0, i - 160): i + 240]
+            return [seg.strip()]
+    return []
+
+
+def crawl_gov(kws, max_records, max_pages, year_min):
+    items = []
+    seen = set()
+    kinds = [("zhengcelibrary_gw", "国务院文件"), ("zhengcelibrary_bm", "部委文件")]
+    for kw in kws:
+        for kind, label in kinds:
+            for page in range(1, max_pages + 1):
+                try:
+                    j = gov_search(kw, page, kind)
+                except Exception as e:
+                    log("  政策库检索失败（%s/%s 第%d页）：%s" % (kw, label, page, e))
+                    break
+                sv = j.get("searchVO") or {}
+                lst = sv.get("listVO") or []
+                if page == 1:
+                    log("  政策库「%s」%s 命中 %s 条" % (kw, label, sv.get("totalCount")))
+                if not lst:
+                    break
+                for it in lst:
+                    title = norm(it.get("title") or "")
+                    url = str(it.get("url") or "").strip()
+                    if not title or not url or url in seen:
+                        continue
+                    seen.add(url)
+                    pub = norm_date(it.get("pubtimeStr") or "")
+                    y = year_of(pub) or year_from_url(url)
+                    if year_min and y and y < int(year_min):
+                        continue
+                    items.append({
+                        "kind": "policy", "title": title, "date": pub, "year": y, "url": url,
+                        "origin": norm(it.get("puborg") or ""), "docno": norm(it.get("pcode") or ""),
+                        "snippet": norm(it.get("summary") or ""), "kw": kw,
+                        "source_label": label, "quotes": [],
+                    })
+                    if 0 < max_records <= len(items):
+                        log("  已达单次上限 %d 条，停止检索政策库" % max_records)
+                        return items
+                time.sleep(0.3)
+    return items
+
+
+# ============================================================
+# 3. 中文文献（Crossref / OpenAlex，可选）
+# ============================================================
+def crawl_cn_lit(kws, max_records):
+    out = []
+    for kw in kws[:2]:
+        try:
+            u = ("https://api.crossref.org/works?rows=40&sort=relevance&query.bibliographic="
+                 + urllib.parse.quote(kw))
+            j = json.loads(http_get(u))
+            its = ((j.get("message") or {}).get("items") or [])
+            n = 0
+            for it in its:
+                title = ((it.get("title") or [""])[0] or "").strip()
+                if not has_cjk(title):
+                    continue
+                out.append({
+                    "kind": "lit", "title": norm(title),
+                    "date": str(((it.get("issued") or {}).get("date-parts") or [[0]])[0][0] or ""),
+                    "year": int(((it.get("issued") or {}).get("date-parts") or [[0]])[0][0] or 0),
+                    "url": "https://doi.org/" + str(it.get("DOI") or ""),
+                    "origin": ((it.get("container-title") or [""])[0] or ""),
+                    "snippet": norm(it.get("abstract") or ""), "kw": kw, "quotes": [],
+                    "doi": it.get("DOI") or "",
+                })
+                n += 1
+                if n >= 20:
+                    break
+        except Exception as e:
+            log("  Crossref 检索失败：%s" % e)
+        try:
+            u = ("https://api.openalex.org/works?search=" + urllib.parse.quote(kw)
+                 + "&filter=language:zh&per-page=25&sort=relevance_score:desc")
+            j = json.loads(http_get(u))
+            for p in (j.get("results") or []):
+                t = p.get("display_name") or ""
+                if not t:
+                    continue
+                out.append({
+                    "kind": "lit", "title": norm(t), "date": str(p.get("publication_year") or ""),
+                    "year": int(p.get("publication_year") or 0),
+                    "url": p.get("doi") or ("https://openalex.org/" + str(p.get("id") or "").replace("https://openalex.org/", "")),
+                    "origin": ((p.get("primary_location") or {}).get("source") or {}).get("display_name") or "",
+                    "snippet": "", "kw": kw, "quotes": [],
+                })
+        except Exception as e:
+            log("  OpenAlex 检索失败：%s" % e)
+    out = dedupe(out, ("title",))
+    log("  中文文献题录 %d 条" % len(out))
+    return out[:max_records] if max_records else out
+
+
+# ============================================================
+# 4. 证据单元字段（规则 + 可选大模型）
+# ============================================================
+def period_of(year, periods):
+    for name, a, b in periods:
+        if year and a <= year <= b:
+            return name
+    return periods[-1][0] if periods else "汇编"
+
+
+CN_NUM = "一二三四五六七八九"
+
+
+def cn_index(n):
+    if n > 99:
+        return str(n)
+    if n <= 9:
+        return CN_NUM[n - 1]
+    if n == 10:
+        return "十"
+    if n < 20:
+        return "十" + CN_NUM[n - 11]
+    if n % 10 == 0:
+        return CN_NUM[n // 10 - 1] + "十"
+    return CN_NUM[n // 10 - 1] + "十" + CN_NUM[n % 10 - 1]
+
+
+def level_of(it):
+    if it["kind"] == "policy":
+        return ("D", "D4法律文本/政策文件")
+    if it["kind"] == "lit":
+        return ("—", "学术文献")
+    o = it.get("origin") or ""
+    if ("人民出版社" in o) or ("文集" in o) or ("摘编" in o) or ("中央文献" in o):
+        return ("B", "B1后续权威文集/摘编")
+    if o and ("人民网" in o or "人民日报" in o or "新华社" in o or "新华网" in o or "求是" in o):
+        return ("A", "A1原文/同期权威通稿")
+    return ("B", "B2后续权威转载")
+
+
+def rule_fields(it, kws):
+    quote = (it.get("quotes") or [it.get("snippet") or ""])[0]
+    quote = norm(quote)
+    hits = kw_hit(it.get("title", "") + quote, kws)
+    obj = "未标注（待人工核定）"
+    for cand, words in (("青少年/学生", ["学生", "青少年", "未成年人", "高校"]),
+                        ("老年人", ["老年", "老龄", "养老"]),
+                        ("职工/干部", ["干部", "职工", "公务"]),
+                        ("患者及家属", ["患者", "病人", "家属", "疫"]),
+                        ("社会公众", ["社会", "公众", "全民", "群众"])):
+        if any(w in it.get("title", "") + quote for w in words):
+            obj = cand
+            break
+    points = quote[:60].replace("\n", " ") if quote else "（原文待补）"
+    note = "本条由关键词「%s」检索获得，原始出处见网址；核验状态：待核（建议核对原文与版本）。" % (it.get("kw") or "")
+    return {"obj": obj, "points": points, "keywords": "；".join(hits[:6]) or (it.get("kw") or ""),
+            "note": note}
+
+
+def llm_enrich(units, cfg):
+    key = (cfg.get("deepseek_key") or "").strip()
+    if not cfg.get("use_llm") or not key:
+        log("  未启用大模型或未填 Key，条目字段用规则生成")
+        return units
+    model = cfg.get("llm_model") or "deepseek-chat"
+    log("  启用大模型（%s）撰写条目字段…" % model)
+    batch = 4
+    for i in range(0, len(units), batch):
+        chunk = units[i:i + batch]
+        payload = [{"pid": u["pid"], "title": u["title"], "date": u["date"],
+                    "quote": ((u.get("quotes") or [""])[0] or "")[:400]} for u in chunk]
+        sys_p = ("你是党史文献与政策文本编研助手。给定每条引文，输出严格 JSON 数组，元素字段："
+                 "pid、对象、要点、关键词、编校注。对象=论述所指人群或主体；要点=30字以内概括；"
+                 "关键词=3-6个分号分隔；编校注=60字内说明本条的证据性质与需注意的归属/版本问题。"
+                 "只依据给定引文，不得编造事实，不得输出 JSON 以外的内容。")
+        body = json.dumps({"model": model, "temperature": 0.2,
+                           "messages": [{"role": "system", "content": sys_p},
+                                        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]},
+                          ensure_ascii=False).encode()
+        try:
+            req = urllib.request.Request("https://api.deepseek.com/chat/completions", data=body,
+                                         headers={"Content-Type": "application/json",
+                                                  "Authorization": "Bearer " + key})
+            with urllib.request.urlopen(req, timeout=90, context=CTX) as r:
+                txt = json.loads(r.read().decode())["choices"][0]["message"]["content"]
+            txt = re.sub(r"^```(json)?|```$", "", txt.strip(), flags=re.M).strip()
+            arr = json.loads(txt)
+            mp = {x.get("pid"): x for x in arr if isinstance(x, dict)}
+            for u in chunk:
+                x = mp.get(u["pid"])
+                if not x:
+                    continue
+                u["obj"] = str(x.get("对象") or u["obj"])[:40]
+                u["points"] = str(x.get("要点") or u["points"])[:80]
+                u["keywords"] = str(x.get("关键词") or u["keywords"])[:80]
+                u["note"] = str(x.get("编校注") or u["note"])[:160]
+            log("    %d/%d 条已由大模型撰写" % (min(i + batch, len(units)), len(units)))
+        except Exception as e:
+            log("    大模型调用失败（%s），本批改用规则字段" % e)
+        time.sleep(0.5)
+    return units
+
+
+# ============================================================
+# 5. 导出：docx / md / csv
+# ============================================================
+def xml_esc(s):
+    return (str(s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def docx_write(path, blocks):
+    """blocks: [(style, text)]  style ∈ title/h1/h2/h3/body/quote/note"""
+    def para(style, text):
+        ppr = '<w:pPr><w:pStyle w:val="%s"/></w:pPr>' % style
+        runs = []
+        for line in str(text).split("\n"):
+            runs.append('<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % xml_esc(line))
+            runs.append('<w:r><w:br/></w:r>')
+        if runs:
+            runs.pop()
+        return "<w:p>%s%s</w:p>" % (ppr, "".join(runs))
+
+    body = "".join(para(s, t) for s, t in blocks)
+    sect = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+            '<w:pgMar w:top="1440" w:right="1247" w:bottom="1440" w:left="1247" w:header="851" w:footer="992" w:gutter="0"/>'
+            '</w:sectPr>')
+    document = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                '<w:body>' + body + sect + '</w:body></w:document>')
+    styles = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+              '<w:docDefaults><w:rPrDefault><w:rPr>'
+              '<w:rFonts w:ascii="Times New Roman" w:eastAsia="宋体" w:hAnsi="Times New Roman"/>'
+              '<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>'
+              '<w:style w:type="paragraph" w:default="1" w:styleId="body"><w:name w:val="Body"/>'
+              '<w:pPr><w:spacing w:line="400" w:lineRule="auto"/><w:ind w:firstLine="480"/></w:pPr></w:style>'
+              '<w:style w:type="paragraph" w:styleId="title"><w:name w:val="Title"/>'
+              '<w:pPr><w:jc w:val="center"/><w:spacing w:before="240" w:after="120"/></w:pPr>'
+              '<w:rPr><w:rFonts w:eastAsia="黑体"/><w:b/><w:sz w:val="44"/></w:rPr></w:style>'
+              '<w:style w:type="paragraph" w:styleId="h1"><w:name w:val="Heading1"/>'
+              '<w:pPr><w:spacing w:before="360" w:after="160"/><w:outlineLvl w:val="0"/></w:pPr>'
+              '<w:rPr><w:rFonts w:eastAsia="黑体"/><w:b/><w:sz w:val="32"/></w:rPr></w:style>'
+              '<w:style w:type="paragraph" w:styleId="h2"><w:name w:val="Heading2"/>'
+              '<w:pPr><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="1"/></w:pPr>'
+              '<w:rPr><w:rFonts w:eastAsia="黑体"/><w:b/><w:sz w:val="28"/></w:rPr></w:style>'
+              '<w:style w:type="paragraph" w:styleId="h3"><w:name w:val="Heading3"/>'
+              '<w:pPr><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="2"/></w:pPr>'
+              '<w:rPr><w:rFonts w:eastAsia="黑体"/><w:b/><w:sz w:val="24"/></w:rPr></w:style>'
+              '<w:style w:type="paragraph" w:styleId="quote"><w:name w:val="Quote"/>'
+              '<w:pPr><w:ind w:left="480" w:right="240" w:firstLine="0"/><w:spacing w:line="360" w:lineRule="auto"/></w:pPr>'
+              '<w:rPr><w:rFonts w:eastAsia="楷体"/><w:sz w:val="22"/></w:rPr></w:style>'
+              '<w:style w:type="paragraph" w:styleId="note"><w:name w:val="Note"/>'
+              '<w:pPr><w:ind w:left="240" w:firstLine="0"/></w:pPr>'
+              '<w:rPr><w:rFonts w:eastAsia="楷体"/><w:color w:val="595959"/><w:sz w:val="20"/></w:rPr></w:style>'
+              '</w:styles>')
+    ct = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+          '<Default Extension="xml" ContentType="application/xml"/>'
+          '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+          '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+          '</Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+            '</Relationships>')
+    drels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+             '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+             '</Relationships>')
+    if os.path.exists(path):
+        os.remove(path)
+    z = zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED)
+    z.writestr("[Content_Types].xml", ct)
+    z.writestr("_rels/.rels", rels)
+    z.writestr("word/_rels/document.xml.rels", drels)
+    z.writestr("word/document.xml", document)
+    z.writestr("word/styles.xml", styles)
+    z.close()
+
+
+def build_blocks(cfg, units, stats):
+    b = []
+    topic = cfg.get("topic") or ""
+    b.append(("title", cfg.get("title") or (topic + "资料汇编")))
+    b.append(("body", "（%s—%s年）" % (stats["y_min"] or "—", stats["y_max"] or "—")))
+    b.append(("body", "内部研究参考　·　%s生成" % datetime.date.today().isoformat()))
+    b.append(("note", "依据公开权威资料整理　不作为官方授权出版物"))
+    b.append(("h1", "编印说明"))
+    b.append(("body", "本汇编按研究主题「%s」自动检索整理，收录证据单元 %d 条：讲话/论述 %d 条、政策文件 %d 条、学术文献 %d 条。"
+                     % (topic, len(units), stats["n_speech"], stats["n_policy"], stats["n_lit"])))
+    b.append(("body", "检索词：%s。检索源：人民网·习近平系列重要讲话数据库、中国政府网政策文件库%s。"
+                     % ("、".join(cfg.get("keywords") or []),
+                        "、Crossref/OpenAlex（中文文献）" if stats["n_lit"] else "")))
+    b.append(("body", "全文按事件日期编排，每条设永久编号（PID），并列示原始出处网址；网址仅作回溯入口，不替代规范著录。"))
+    b.append(("h1", "凡例"))
+    b.append(("body", "一、以事件为基本编排单元；同一网页重复转载不重复计数。"))
+    b.append(("body", "二、讲话日期与网页公开日期分别记录；后续公开的版本不得反向拼接为同期完整稿。"))
+    b.append(("body", "三、证据等级：A 原文及同期权威通稿；B 后续文集/摘编/权威复引；C 口述追记与回溯；D 行动、落实链、集体决定与法律文本。"))
+    b.append(("body", "四、标注「待核」的字段不采用二手替代；取得同版实体书或权威扫描件后再补录。"))
+    b.append(("h1", "目录"))
+    for name, a, bl in cfg.get("periods") or []:
+        cnt = len([u for u in units if u["period"] == name])
+        if cnt:
+            b.append(("body", "%s　……　%d 条" % (name, cnt)))
+    b.append(("body", "附录　来源与原始网址索引"))
+
+    cur_period = None
+    for idx, u in enumerate(units, 1):
+        if u["period"] != cur_period:
+            cur_period = u["period"]
+            b.append(("h1", cur_period))
+        b.append(("h2", cn_index(idx) + "、" + u["title"]))
+        b.append(("h3", "历史阶段：%s　｜　引文单元：%d 条　｜　%s" % (u["period"], len(u["quotes"]), u["level_label"])))
+        b.append(("body", "〔%s %s〕　永久文献编号（PID）：%s　｜　类别：%s"
+                          % (u["level"], u["level_label"], u["pid"], u["kind_cn"])))
+        b.append(("body", "对象：%s　｜　要点：%s" % (u["obj"], u["points"])))
+        for q in u["quotes"]:
+            b.append(("quote", q))
+        b.append(("note", "来源：%s；事件/公开日期：%s；文号：%s" % (u["origin"] or "—", u["date"] or "—", u.get("docno") or "—")))
+        b.append(("note", "原始出处网址：%s" % u["url"]))
+        b.append(("note", "关键词：%s" % u["keywords"]))
+        b.append(("note", "编校注：%s" % u["note"]))
+    b.append(("h1", "附录　来源与原始网址索引"))
+    for i, u in enumerate(units, 1):
+        b.append(("note", "%03d　%s　%s　%s" % (i, u["pid"], u["title"][:40], u["url"])))
+    return b
+
+
+def build_md(cfg, units, stats):
+    L = []
+    L.append("# " + (cfg.get("title") or (cfg.get("topic") + "资料汇编")))
+    L.append("")
+    L.append("**（%s—%s年）　内部研究参考**" % (stats["y_min"] or "—", stats["y_max"] or "—"))
+    L.append("")
+    L.append("> 依据公开权威资料整理，不作为官方授权出版物。生成日期：%s" % datetime.date.today().isoformat())
+    L.append("")
+    L.append("## 编印说明")
+    L.append("本汇编按研究主题「%s」检索整理，收录证据单元 %d 条（讲话/论述 %d、政策文件 %d、学术文献 %d）。"
+             % (cfg.get("topic"), len(units), stats["n_speech"], stats["n_policy"], stats["n_lit"]))
+    L.append("")
+    cur = None
+    for idx, u in enumerate(units, 1):
+        if u["period"] != cur:
+            cur = u["period"]
+            L.append("\n## " + cur + "\n")
+        L.append("### " + cn_index(idx) + "、" + u["title"])
+        L.append("- 历史阶段：%s｜引文单元：%d｜%s" % (u["period"], len(u["quotes"]), u["level_label"]))
+        L.append("- 〔%s %s〕PID：%s｜类别：%s" % (u["level"], u["level_label"], u["pid"], u["kind_cn"]))
+        L.append("- 对象：%s｜要点：%s" % (u["obj"], u["points"]))
+        for q in u["quotes"]:
+            L.append("\n> " + q.replace("\n", "\n> "))
+        L.append("\n- 来源：%s｜日期：%s｜文号：%s" % (u["origin"] or "—", u["date"] or "—", u.get("docno") or "—"))
+        L.append("- 网址：%s" % u["url"])
+        L.append("- 关键词：%s" % u["keywords"])
+        L.append("- 编校注：%s" % u["note"])
+        L.append("")
+    return "\n".join(L)
+
+
+def build_csv(units):
+    cols = ["pid", "period", "kind_cn", "level", "level_label", "date", "year", "title",
+            "obj", "points", "keywords", "origin", "docno", "url", "quote", "note"]
+    rows = ["\ufeff" + ",".join(cols)]
+    for u in units:
+        vals = []
+        for c in cols:
+            v = u.get(c, "")
+            if c == "quote":
+                v = u["quotes"][0] if u["quotes"] else ""
+            v = str(v).replace('"', '""').replace("\n", " ")
+            vals.append('"%s"' % v)
+        rows.append(",".join(vals))
+    return "\n".join(rows)
+
+
+# ============================================================
+# 主流程
+# ============================================================
+def main():
+    cfg = CONFIG
+    kws = [k for k in (cfg.get("keywords") or []) if k.strip()] or [cfg.get("topic") or ""]
+    outdir = cfg.get("output_dir") or "./汇编输出"
+    if not os.path.isabs(outdir):
+        outdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), outdir)
+    os.makedirs(outdir, exist_ok=True)
+    t0 = time.time()
+    log("主题：%s" % cfg.get("topic"))
+    log("检索词：%s" % "、".join(kws))
+    log("输出目录：%s" % outdir)
+
+    src = cfg.get("sources") or {}
+    max_rec = int(cfg.get("max_records") or 120)
+    ymin = int(cfg.get("year_min") or 0)
+
+    items = []
+    if src.get("jhsjk", True):
+        log("① 检索人民网讲话库…")
+        items += crawl_jhsjk(kws, max_rec, int(cfg.get("max_pages_jhsjk") or 15),
+                             bool(cfg.get("is_fuzzy")), ymin)
+    if src.get("gov", True):
+        log("② 检索中国政府网政策文件库…")
+        items += crawl_gov(kws[:2], max_rec, int(cfg.get("max_pages_gov") or 3), ymin)
+    if src.get("cn_lit", False):
+        log("③ 检索中文文献（Crossref / OpenAlex）…")
+        items += crawl_cn_lit(kws, 40)
+
+    items = dedupe(items)
+    log("合并去重后 %d 条，开始补全原文段落…" % len(items))
+
+    # 补全引文（只保留真的含检索词的原文段落，避免模糊命中噪声）
+    for i, it in enumerate(items, 1):
+        if it["kind"] == "speech":
+            ps = article_paras(it["url"], kws)
+            it["quotes"] = ps or ([it["snippet"]] if kw_hit(it["snippet"], kws) else [])
+        elif it["kind"] == "policy":
+            ps = gov_detail_paras(it["url"], kws)
+            it["quotes"] = ps or ([it["snippet"]] if kw_hit(it["snippet"], kws) else [])
+        else:
+            it["quotes"] = [it["snippet"]] if it["snippet"] else []
+        it["quotes"] = [q for q in it["quotes"] if q]
+        if i % 10 == 0:
+            log("  已处理 %d/%d" % (i, len(items)))
+        time.sleep(0.25)
+
+    before = len(items)
+    items = [x for x in items if x["quotes"]]
+    log("  原文核验：保留 %d 条，剔除 %d 条（页面正文未出现检索词或抓取失败）" % (len(items), before - len(items)))
+    items.sort(key=lambda x: ((x.get("year") or 0), (x.get("date") or ""), x.get("title") or ""))
+    # 同一事件不同媒体转载：按年份+标题前 26 字去重
+    uniq, keys = [], set()
+    for x in items:
+        k = str(x.get("year") or "") + re.sub(r"[\W_]+", "", str(x.get("title") or ""))[:26]
+        if k in keys:
+            continue
+        keys.add(k)
+        uniq.append(x)
+    if len(uniq) != len(items):
+        log("  同一事件去重：移除 %d 条重复转载" % (len(items) - len(uniq)))
+    items = uniq
+
+    periods = cfg.get("periods") or [["第一编  全部记录", 0, 2999]]
+    prefix = cfg.get("pid_prefix") or "MH"
+    seq = {}
+    units = []
+    for it in items:
+        y = it.get("year") or 0
+        seq[y] = seq.get(y, 0) + 1
+        lv, lv_label = level_of(it)
+        f = rule_fields(it, kws)
+        units.append({
+            "pid": "%s-%s-%03d" % (prefix, y or "0000", seq[y]),
+            "period": period_of(y, periods),
+            "kind_cn": {"speech": "讲话/论述", "policy": "政策文件", "lit": "学术文献"}[it["kind"]],
+            "level": lv, "level_label": lv_label,
+            "date": it.get("date") or "", "year": y, "title": it.get("title") or "",
+            "obj": f["obj"], "points": f["points"], "keywords": f["keywords"],
+            "origin": it.get("origin") or "", "docno": it.get("docno") or "",
+            "url": it.get("url") or "", "quotes": it["quotes"][:4], "note": f["note"],
+        })
+
+    units = llm_enrich(units, cfg)
+
+    ys = [u["year"] for u in units if u["year"]]
+    stats = {"n_speech": len([u for u in units if u["kind_cn"] == "讲话/论述"]),
+             "n_policy": len([u for u in units if u["kind_cn"] == "政策文件"]),
+             "n_lit": len([u for u in units if u["kind_cn"] == "学术文献"]),
+             "y_min": min(ys) if ys else 0, "y_max": max(ys) if ys else 0}
+    log("证据单元 %d 条（讲话 %d / 政策 %d / 文献 %d），年份 %s—%s"
+        % (len(units), stats["n_speech"], stats["n_policy"], stats["n_lit"], stats["y_min"], stats["y_max"]))
+
+    base = re.sub(r"[\\/:*?\"<>|]", "_", cfg.get("title") or (cfg.get("topic") + "资料汇编"))
+    p_docx = os.path.join(outdir, base + ".docx")
+    docx_write(p_docx, build_blocks(cfg, units, stats))
+    with open(os.path.join(outdir, base + ".md"), "w", encoding="utf-8") as f:
+        f.write(build_md(cfg, units, stats))
+    with open(os.path.join(outdir, base + "_证据单元.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write(build_csv(units))
+    with open(os.path.join(outdir, "README.txt"), "w", encoding="utf-8") as f:
+        f.write("资料汇编生成日志\n主题：%s\n检索词：%s\n记录数：%d\n\n%s\n"
+                % (cfg.get("topic"), "、".join(kws), len(units), "\n".join(LOG)))
+
+    log("完成，用时 %.0f 秒" % (time.time() - t0))
+    print("\n输出文件：")
+    for fn in os.listdir(outdir):
+        print("  " + os.path.join(outdir, fn))
+
+
+if __name__ == "__main__":
+    main()
+</script>
+
 <script>
 /* ========= 全面爬取模块 JS ========= */
 function toggleAuth(src){
@@ -21265,6 +22070,434 @@ function d2dInit(){
   d2dRenderBook();
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', d2dInit); else d2dInit();
+
+/* ============ ⑥ 资料汇编生成器（研究主题 → 证据单元汇编） ============
+   两条路径：
+   A. asmGenScript()  把界面配置写进 Python 脚本模板下载到本地，本机运行生成 .docx
+   B. asmRun()        纯浏览器：政策库 + 开放文献库（讲话库无 CORS，需本地脚本）
+   输出结构：编印说明 / 凡例 / 目录 / 分编 / 证据单元（PID·证据等级·对象·要点·引文·编校注）/ 附录 */
+var ASM_UNITS = [];
+var ASM_CFG = null;
+
+function asmNum(n){
+  var CN='一二三四五六七八九';
+  n=parseInt(n,10)||0;
+  if(n<=0) return '零';
+  if(n<=9) return CN.charAt(n-1);
+  if(n===10) return '十';
+  if(n<20) return '十'+CN.charAt(n-11);
+  if(n%10===0) return CN.charAt(n/10-1)+'十';
+  return CN.charAt(Math.floor(n/10)-1)+'十'+CN.charAt(n%10-1);
+}
+function asmEsc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function asmSleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function asmKws(topic){
+  var raw=document.getElementById('asm-kw').value||'';
+  var list=raw.split(/[,，;；\n]/).map(function(x){return x.trim();}).filter(Boolean);
+  if(!list.length) list=cnTokens(topic);
+  var seen={}, out=[];
+  list.forEach(function(k){ if(!seen[k]){ seen[k]=1; out.push(k); } });
+  return out.slice(0,8);
+}
+function asmPeriods(mode, units){
+  if(mode==='none') return [['第一编  全部记录',0,2999]];
+  if(mode==='year'){
+    var ys={};
+    (units||[]).forEach(function(u){ if(u.year) ys[u.year]=1; });
+    var arr=Object.keys(ys).map(Number).sort(function(a,b){return a-b;});
+    if(!arr.length) return [['第一编  全部记录',0,2999]];
+    return arr.map(function(y,i){ return ['第'+asmNum(i+1)+'编  '+y+'年', y, y]; });
+  }
+  return [['第一编  2012年及以前',0,2012],
+          ['第二编  2013—2016年',2013,2016],
+          ['第三编  2017—2019年',2017,2019],
+          ['第四编  2020—2022年',2020,2022],
+          ['第五编  2023年以来',2023,2999]];
+}
+function asmPeriodOf(y, periods){
+  for(var i=0;i<periods.length;i++){ if(y && y>=periods[i][1] && y<=periods[i][2]) return periods[i][0]; }
+  return periods.length?periods[periods.length-1][0]:'汇编';
+}
+function asmLevel(it){
+  if(it.kind==='policy') return ['D','D4法律文本/政策文件'];
+  if(it.kind==='lit') return ['—','学术文献'];
+  var o=String(it.origin||'');
+  if(/人民出版社|文集|摘编|中央文献/.test(o)) return ['B','B1后续权威文集/摘编'];
+  if(o && /人民网|人民日报|新华社|新华网|求是/.test(o)) return ['A','A1原文/同期权威通稿'];
+  return ['B','B2后续权威转载'];
+}
+function asmFields(it, kws){
+  var quote=String((it.quotes&&it.quotes[0])||it.snippet||'');
+  var hay=String(it.title||'')+' '+quote;
+  var hits=kws.filter(function(k){ return k && hay.indexOf(k)>=0; });
+  var obj='未标注（待人工核定）';
+  var cands=[['青少年/学生',['学生','青少年','未成年人','高校','校园']],
+             ['老年人',['老年','老龄','养老']],
+             ['职工/干部',['干部','职工','公务','教师']],
+             ['患者及家属',['患者','病人','家属','疫']],
+             ['社会公众',['社会','公众','全民','群众']]];
+  for(var i=0;i<cands.length;i++){
+    if(cands[i][1].some(function(w){ return hay.indexOf(w)>=0; })){ obj=cands[i][0]; break; }
+  }
+  return {
+    obj:obj,
+    points:(quote?quote.replace(/\s+/g,' ').slice(0,60):'（原文待补）'),
+    keywords:hits.slice(0,6).join('；')||String(it.kw||''),
+    note:'本条由检索词「'+String(it.kw||(kws[0]||''))+'」检索获得，原始出处见网址；核验状态：待核（建议核对原文与版本）。'
+  };
+}
+/* 依据检索记录构建证据单元（与本地脚本同规则） */
+function asmBuildUnits(items, cfg){
+  var seen={}, uniq=[];
+  items.forEach(function(x){
+    if(!x.title) return;
+    var k=String(x.year||'')+String(x.title).replace(/[\W_]+/g,'').slice(0,26);
+    if(seen[k]) return;
+    seen[k]=1; uniq.push(x);
+  });
+  uniq.sort(function(a,b){
+    return ((a.year||0)-(b.year||0)) || String(a.date||'').localeCompare(String(b.date||'')) || String(a.title).localeCompare(String(b.title));
+  });
+  var periods=cfg.periods, seq={}, units=[];
+  uniq.forEach(function(it){
+    var y=it.year||0;
+    seq[y]=(seq[y]||0)+1;
+    var lv=asmLevel(it), f=asmFields(it,cfg.keywords);
+    var quotes=(it.quotes&&it.quotes.length?it.quotes:[it.snippet]).filter(Boolean).slice(0,4);
+    if(!quotes.length) return;
+    units.push({
+      pid:cfg.pid_prefix+'-'+(y||'0000')+'-'+('000'+seq[y]).slice(-3),
+      period:asmPeriodOf(y, periods),
+      kind_cn:(it.kind==='speech'?'讲话/论述':(it.kind==='policy'?'政策文件':'学术文献')),
+      level:lv[0], level_label:lv[1],
+      date:it.date||'', year:y, title:it.title,
+      obj:f.obj, points:f.points, keywords:f.keywords,
+      origin:it.origin||'', docno:it.docno||'', url:it.url||'',
+      quotes:quotes, note:f.note
+    });
+  });
+  return units;
+}
+function asmStats(units){
+  var ys=units.map(function(u){return u.year;}).filter(Boolean);
+  return {
+    n_speech:units.filter(function(u){return u.kind_cn==='讲话/论述';}).length,
+    n_policy:units.filter(function(u){return u.kind_cn==='政策文件';}).length,
+    n_lit:units.filter(function(u){return u.kind_cn==='学术文献';}).length,
+    y_min:ys.length?Math.min.apply(null,ys):0,
+    y_max:ys.length?Math.max.apply(null,ys):0
+  };
+}
+/* 统一块结构：title/sub/h1/h2/h3/body/quote/note */
+function asmBlocks(cfg, units, stats){
+  var b=[], today=new Date().toISOString().slice(0,10);
+  b.push(['title', cfg.title]);
+  b.push(['sub', '（'+(stats.y_min||'—')+'—'+(stats.y_max||'—')+'年）']);
+  b.push(['sub', '内部研究参考　·　'+today+'　生成']);
+  b.push(['sub', '依据公开权威资料整理　不作为官方授权出版物']);
+  b.push(['h1','编印说明']);
+  b.push(['body','本汇编按研究主题「'+cfg.topic+'」自动检索整理，收录证据单元 '+units.length+' 条：讲话/论述 '+stats.n_speech+' 条、政策文件 '+stats.n_policy+' 条、学术文献 '+stats.n_lit+' 条。']);
+  b.push(['body','检索词：'+cfg.keywords.join('、')+'。检索源：人民网·习近平系列重要讲话数据库、中国政府网政策文件库'+(stats.n_lit?'、Crossref/OpenAlex/Europe PMC/DOAJ（中文文献）':'')+'。']);
+  b.push(['body','全文按事件日期编排，每条设永久编号（PID），并列示原始出处网址；网址仅作回溯入口，不替代规范著录。']);
+  b.push(['h1','凡例']);
+  b.push(['body','一、以事件为基本编排单元；同一网页重复转载不重复计数。']);
+  b.push(['body','二、讲话日期与网页公开日期分别记录；后续公开的版本不得反向拼接为同期完整稿。']);
+  b.push(['body','三、证据等级：A 原文及同期权威通稿；B 后续文集/摘编/权威复引；C 口述追记与回溯；D 行动、落实链、集体决定与法律文本。']);
+  b.push(['body','四、标注「待核」的字段不采用二手替代；取得同版实体书或权威扫描件后再补录。']);
+  b.push(['h1','目录']);
+  cfg.periods.forEach(function(p){
+    var n=units.filter(function(u){return u.period===p[0];}).length;
+    if(n) b.push(['body', p[0]+'　……　'+n+' 条']);
+  });
+  b.push(['body','附录　来源与原始网址索引']);
+  var cur=null;
+  units.forEach(function(u,i){
+    if(u.period!==cur){ cur=u.period; b.push(['h1',cur]); }
+    b.push(['h2', asmNum(i+1)+'、'+u.title]);
+    b.push(['h3','历史阶段：'+u.period+'　｜　引文单元：'+u.quotes.length+' 条　｜　'+u.level_label]);
+    b.push(['body','〔'+u.level+' '+u.level_label+'〕　永久文献编号（PID）：'+u.pid+'　｜　类别：'+u.kind_cn]);
+    b.push(['body','对象：'+u.obj+'　｜　要点：'+u.points]);
+    u.quotes.forEach(function(q){ b.push(['quote',q]); });
+    b.push(['note','来源：'+(u.origin||'—')+'；事件/公开日期：'+(u.date||'—')+'；文号：'+(u.docno||'—')]);
+    b.push(['note','原始出处网址：'+(u.url||'—')]);
+    b.push(['note','关键词：'+u.keywords]);
+    b.push(['note','编校注：'+u.note]);
+  });
+  b.push(['h1','附录　来源与原始网址索引']);
+  units.forEach(function(u,i){
+    b.push(['note',('00'+(i+1)).slice(-3)+'　'+u.pid+'　'+String(u.title).slice(0,40)+'　'+(u.url||'')]);
+  });
+  return b;
+}
+function asmMd(cfg, units, stats){
+  var L=[], b=asmBlocks(cfg, units, stats);
+  b.forEach(function(x){
+    var t=x[0], v=x[1];
+    if(t==='title') L.push('# '+v,'');
+    else if(t==='sub') L.push('**'+v+'**','');
+    else if(t==='h1') L.push('\n## '+v+'\n');
+    else if(t==='h2') L.push('\n### '+v);
+    else if(t==='h3') L.push('- '+v);
+    else if(t==='body') L.push(v);
+    else if(t==='quote') L.push('> '+String(v).replace(/\n/g,'\n> '));
+    else L.push('- '+v);
+  });
+  return L.join('\n');
+}
+function asmCsv(units){
+  var cols=['pid','period','kind_cn','level','level_label','date','year','title','obj','points','keywords','origin','docno','url','quote','note'];
+  var rows=[cols.join(',')];
+  units.forEach(function(u){
+    var vals=cols.map(function(c){
+      var v=(c==='quote')?(u.quotes&&u.quotes[0]||''):u[c];
+      return '"'+String(v==null?'':v).replace(/"/g,'""').replace(/\n/g,' ')+'"';
+    });
+    rows.push(vals.join(','));
+  });
+  return '\ufeff'+rows.join('\n');
+}
+function asmDocHtml(cfg, units, stats){
+  var b=asmBlocks(cfg, units, stats);
+  var css='body{font-family:"宋体",SimSun,serif;font-size:12pt;line-height:1.65;margin:2.2cm 2.2cm}'+
+    'p{margin:5pt 0;text-indent:2em;text-align:justify}'+
+    'h1.t{font-family:"黑体",SimHei;font-size:22pt;text-align:center;text-indent:0;margin:0 0 8pt}'+
+    'p.sub{text-align:center;text-indent:0;font-size:11pt;margin:3pt 0}'+
+    'h1{font-family:"黑体",SimHei;font-size:15pt;margin:16pt 0 8pt;text-indent:0}'+
+    'h2{font-family:"黑体",SimHei;font-size:13pt;margin:12pt 0 6pt;text-indent:0}'+
+    'h3{font-family:"黑体",SimHei;font-size:10.5pt;font-weight:normal;margin:6pt 0 4pt;text-indent:0}'+
+    'p.quote{font-family:"楷体",KaiTi;font-size:11pt;text-indent:0;margin:4pt 0 4pt 24pt;padding-left:8pt;border-left:1pt solid #bbb}'+
+    'p.note{font-size:9pt;color:#333;text-indent:0;margin:2pt 0}';
+  var body=b.map(function(x){
+    var t=x[0], v=asmEsc(x[1]);
+    if(t==='title') return '<h1 class="t">'+v+'</h1>';
+    if(t==='sub') return '<p class="sub">'+v+'</p>';
+    if(t==='h1') return '<h1>'+v+'</h1>';
+    if(t==='h2') return '<h2>'+v+'</h2>';
+    if(t==='h3') return '<h3>'+v+'</h3>';
+    if(t==='quote') return '<p class="quote">'+v+'</p>';
+    if(t==='note') return '<p class="note">'+v+'</p>';
+    return '<p>'+v+'</p>';
+  }).join('\n');
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">'+
+    '<head><meta charset="utf-8"><title>'+asmEsc(cfg.title)+'</title>'+
+    '<style>'+css+'</style></head><body>'+body+'</body></html>';
+}
+function asmSave(name, text, mime){
+  var blob=new Blob([text],{type:(mime||'text/plain')+';charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+}
+function asmCfgFromUI(){
+  var topic=document.getElementById('asm-topic').value.trim();
+  if(!topic) return null;
+  var kws=asmKws(topic);
+  var t=document.getElementById('asm-title').value.trim();
+  return {
+    topic:topic,
+    title:t||(topic+'资料汇编'),
+    keywords:kws,
+    year_min:parseInt(document.getElementById('asm-year-min').value,10)||0,
+    max_records:parseInt(document.getElementById('asm-max-records').value,10)||120,
+    pid_prefix:(document.getElementById('asm-pid').value.trim()||'ASM'),
+    periods_mode:document.getElementById('asm-periods').value,
+    is_fuzzy:document.getElementById('asm-fuzzy').checked,
+    sources:{
+      jhsjk:document.getElementById('asm-src-jhsjk').checked,
+      gov:document.getElementById('asm-src-gov').checked,
+      cn_lit:document.getElementById('asm-src-lit').checked
+    },
+    use_llm:document.getElementById('asm-use-llm').checked,
+    deepseek_key:document.getElementById('asm-key').value.trim(),
+    llm_model:document.getElementById('asm-model').value.trim()||'deepseek-chat'
+  };
+}
+/* ---------- A. 下载本地 Python 汇编生成器 ---------- */
+function asmGenScript(){
+  var msg=document.getElementById('asm-msg');
+  msg.style.color='var(--danger)';
+  var cfg=asmCfgFromUI();
+  if(!cfg){ msg.textContent='请先填写研究主题'; return; }
+  var tplEl=document.getElementById('assemble-template');
+  if(!tplEl){ msg.textContent='模板缺失，请刷新页面重试'; return; }
+  var periods=asmPeriods(cfg.periods_mode==='none'?'none':'hist');
+  var pyPeriods='['+periods.map(function(p){
+    return '["'+p[0]+'", '+p[1]+', '+p[2]+']';
+  }).join(', ')+']';
+  var lines=[
+    '{',
+    '    "topic": '+pyStr(cfg.topic)+',',
+    '    "title": '+pyStr(cfg.title)+',',
+    '    "keywords": ['+cfg.keywords.map(pyStr).join(', ')+'],',
+    '    "year_min": '+cfg.year_min+',',
+    '    "max_records": '+cfg.max_records+',',
+    '    "max_pages_jhsjk": '+Math.max(6, Math.ceil(cfg.max_records/8))+',',
+    '    "max_pages_gov": 3,',
+    '    "sources": {"jhsjk": '+(cfg.sources.jhsjk?'True':'False')+', "gov": '+(cfg.sources.gov?'True':'False')+', "cn_lit": '+(cfg.sources.cn_lit?'True':'False')+'},',
+    '    "is_fuzzy": '+(cfg.is_fuzzy?'True':'False')+',',
+    '    "pid_prefix": '+pyStr(cfg.pid_prefix)+',',
+    '    "periods": '+pyPeriods+',',
+    '    "use_llm": '+(cfg.use_llm?'True':'False')+',',
+    '    "deepseek_key": '+pyStr(cfg.deepseek_key)+',',
+    '    "llm_model": '+pyStr(cfg.llm_model)+',',
+    '    "output_dir": "./汇编输出",',
+    '}'
+  ];
+  var script=tplEl.textContent.replace('__ASM_CONFIG__', function(){ return lines.join('\n'); });
+  var safe=cfg.topic.replace(/[^\w\u4e00-\u9fff]/g,'_').slice(0,24)||'topic';
+  var fn='汇编生成器_'+safe+'.py';
+  asmSave(fn, script, 'text/x-python');
+  msg.style.color='var(--ok)';
+  msg.innerHTML='✅ 已生成 <b>'+asmEsc(fn)+'</b>（含你的配置：'+
+    (cfg.sources.jhsjk?'讲话库、':'')+(cfg.sources.gov?'政策库':'')+(cfg.sources.cn_lit?'、中文文献':'')+'）。<br>'+
+    '本地运行：<code>python '+asmEsc(fn)+'</code>（无需 pip install，需 Python 3.8+）→ 输出 <b>'+asmEsc(cfg.title)+'.docx</b> + .md + 证据单元.csv + README.txt。<br>'+
+    '<span style="color:var(--muted)">首次运行会逐条抓取原文核验，'+cfg.max_records+' 条约需数分钟；中断后重跑会自动去重。</span>';
+}
+/* ---------- B. 浏览器内生成 ---------- */
+async function asmGov(kws, yMin, pages, maxRec){
+  var out=[], seen={};
+  var kinds=[['zhengcelibrary_gw','国务院文件'],['zhengcelibrary_bm','部委文件']];
+  for(var k=0;k<kws.length && out.length<maxRec;k++){
+    var word=kws[k];
+    if(!/[\u4e00-\u9fff]/.test(word)) continue;
+    for(var i=0;i<kinds.length;i++){
+      for(var pg=1; pg<=pages; pg++){
+        var p=new URLSearchParams();
+        p.set('t',kinds[i][0]); p.set('q',word); p.set('timetype','timeqb');
+        p.set('sort','score'); p.set('sortType','1'); p.set('searchfield','');
+        p.set('p',String(pg)); p.set('n','20'); p.set('type','gwyzcwjk');
+        var r;
+        try{
+          r=await fetch('https://sousuo.www.gov.cn/search-gov/data?'+p.toString(),{cache:'no-store'});
+        }catch(e){ throw new Error('政策库网络中断（'+e.message+'）'); }
+        if(!r.ok) throw new Error('政策库 HTTP '+r.status);
+        var j=await r.json();
+        var lst=(((j||{}).searchVO||{}).listVO)||[];
+        if(!lst.length) break;
+        lst.forEach(function(it){
+          var title=String(it.title||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+          if(!title||!it.url||seen[it.url]) return;
+          var sum=String(it.summary||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+          var hay=title+' '+sum;
+          if(!kws.some(function(w){ return hay.indexOf(w)>=0; })) return;   // 政策库是模糊 OR，命中不含检索词的条目剔除
+          var yr=cnYearOf(it.pubtimeStr)||cnYearOf(String(it.url).slice(-22));
+          if(yMin&&yr&&yr<yMin) return;
+          seen[it.url]=1;
+          out.push({kind:'policy', title:title, url:it.url, date:String(it.pubtimeStr||''),
+                    year:yr, origin:String(it.puborg||kinds[i][1]), docno:String(it.pcode||''),
+                    snippet:sum.slice(0,600), quotes:[sum.slice(0,600)], kw:word});
+        });
+        await asmSleep(200);
+      }
+    }
+  }
+  return out;
+}
+async function asmRun(){
+  var msg=document.getElementById('asm-msg');
+  msg.style.color='var(--muted)';
+  var cfg=asmCfgFromUI();
+  if(!cfg){ msg.style.color='var(--danger)'; msg.textContent='请先填写研究主题'; return; }
+  if(!cfg.sources.gov && !cfg.sources.cn_lit){
+    msg.style.color='var(--danger)';
+    msg.textContent='浏览器内生成至少需要勾选「政策文件库」或「中文文献」；重要讲话库请用上方「下载本地汇编生成器」。';
+    return;
+  }
+  var pages=2, yMin=cfg.year_min, items=[], logs=[];
+  msg.innerHTML='⏳ 正在检索：'+cfg.keywords.join('、')+'（政策库 + 开放文献库）…';
+  try{
+    if(cfg.sources.gov){
+      var g=await asmGov(cfg.keywords, yMin, pages, cfg.max_records);
+      logs.push('政策库命中（含检索词核验后）：'+g.length+' 条');
+      items=items.concat(g);
+      var loc=searchLocalPolicies(cfg.topic+' '+cfg.keywords.join(' '), yMin);
+      if(loc.length){
+        loc.forEach(function(r){
+          items.push({kind:'policy', title:r.title, url:r.url, date:r.pubdate||'', year:r.year,
+                      origin:r.puborg||r.source, docno:r.docNo||'', snippet:r.abstract||'',
+                      quotes:[r.abstract||''], kw:cfg.keywords[0]});
+        });
+        logs.push('本站政策库补充：'+loc.length+' 条');
+      }
+    }
+    if(cfg.sources.cn_lit){
+      var fns=[['Crossref',fetchCrossref],['OpenAlex',fetchOpenAlex],['Europe PMC',fetchEuropePmc],['DOAJ',fetchDoaj]];
+      for(var i=0;i<fns.length;i++){
+        var q=(cfg.keywords[0]||cfg.topic);
+        try{
+          var rs=await fns[i][1](q, yMin, {cn:1});
+          rs=(rs||[]).filter(function(x){ return /[\u4e00-\u9fff]/.test(String(x.title||'')); });
+          rs.forEach(function(x){
+            items.push({kind:'lit', title:x.title, url:x.url, date:String(x.year||''), year:x.year,
+                        origin:[x.journal,x.authors].filter(Boolean).join('｜'),
+                        docno:x.doi?('DOI:'+x.doi):'', snippet:x.abstract||'',
+                        quotes:[String(x.abstract||'').slice(0,600)], kw:cfg.keywords[0]});
+          });
+          logs.push(fns[i][0]+' 中文文献：'+rs.length+' 条');
+        }catch(e){ logs.push(fns[i][0]+' 失败（'+e.message+'）'); }
+        await asmSleep(300);
+      }
+    }
+    // 文献条目按检索词命中过滤（保留题目/摘要含检索词者），避免相关度噪声
+    var before=items.length;
+    items=items.filter(function(x){
+      var hay=String(x.title||'')+' '+String(x.snippet||'');
+      return cfg.keywords.some(function(w){ return hay.indexOf(w)>=0; });
+    });
+    var keptPolicy=items.filter(function(x){return x.kind==='policy';}).length;
+    var keptLit=items.filter(function(x){return x.kind==='lit';}).length;
+    logs.push('检索词核验：保留 '+items.length+' 条（政策 '+keptPolicy+' / 文献 '+keptLit+'），剔除 '+(before-items.length)+' 条不含检索词的结果');
+
+    cfg.periods=asmPeriods(cfg.periods_mode, items);
+    ASM_UNITS=asmBuildUnits(items, cfg).slice(0, cfg.max_records);
+    ASM_CFG=cfg;
+    if(!ASM_UNITS.length){
+      msg.style.color='var(--warn)';
+      msg.innerHTML='⚠ 没有生成任何证据单元。可能原因：检索词过于具体、年份下限过高、开放接口临时限流。<br>建议改用 2–4 个宽口径中文检索词，或勾选「模糊匹配」，或改用「下载本地汇编生成器」跑全量。';
+      document.getElementById('asm-preview').innerHTML='';
+      return;
+    }
+    var stats=asmStats(ASM_UNITS), safe=cfg.topic.replace(/[^\w\u4e00-\u9fff]/g,'_').slice(0,24)||'topic';
+    asmSave(cfg.title.replace(/[\\/:*?"<>|]/g,'_')+'.doc', asmDocHtml(cfg, ASM_UNITS, stats), 'application/msword');
+    await asmSleep(400);
+    asmSave(cfg.title.replace(/[\\/:*?"<>|]/g,'_')+'.md', asmMd(cfg, ASM_UNITS, stats), 'text/markdown');
+    await asmSleep(400);
+    asmSave(cfg.title.replace(/[\\/:*?"<>|]/g,'_')+'_证据单元.csv', asmCsv(ASM_UNITS), 'text/csv');
+    msg.style.color='var(--ok)';
+    msg.innerHTML='✅ 已生成证据单元 <b>'+ASM_UNITS.length+'</b> 条（讲话 '+stats.n_speech+' / 政策 '+stats.n_policy+' / 文献 '+stats.n_lit+'），年份 '+
+      (stats.y_min||'—')+'—'+(stats.y_max||'—')+'。已下载 .doc（Word 可打开）+ .md + 证据单元.csv。<br>'+
+      '<span style="color:var(--muted)">'+logs.join('　·　')+'</span><br>'+
+      '<span style="color:var(--warn)">浏览器版不含重要讲话库原文（该站无跨域许可）；要拿到讲话全文与 A 级引文，请下载本地脚本运行。</span>';
+    asmPreview();
+  }catch(e){
+    msg.style.color='var(--danger)';
+    msg.textContent='生成失败：'+e.message+'（可改用「下载本地汇编生成器」在本地运行）';
+  }
+}
+function asmPreview(){
+  var box=document.getElementById('asm-preview');
+  if(!ASM_UNITS.length||!ASM_CFG){ box.innerHTML=''; return; }
+  var stats=asmStats(ASM_UNITS), b=asmBlocks(ASM_CFG, ASM_UNITS, stats);
+  var head='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'+
+    '<span style="font-size:13px;color:var(--accent);font-weight:600">📖 汇编预览</span>'+
+    '<span style="color:var(--muted);font-size:12px">'+asmEsc(ASM_CFG.title)+'　共 '+ASM_UNITS.length+' 条</span>'+
+    '<button class="btn" style="padding:3px 10px;font-size:12px" onclick="document.getElementById(\'asm-more\').style.display=(document.getElementById(\'asm-more\').style.display===\'block\'?\'none\':\'block\')">展开/收起</button></div>';
+  var body=b.slice(0,60).map(function(x){
+    var t=x[0], v=asmEsc(x[1]);
+    if(t==='title') return '<div style="font-family:var(--serif,serif);font-size:19px;font-weight:700;text-align:center;margin:6px 0">'+v+'</div>';
+    if(t==='sub') return '<div style="text-align:center;color:var(--muted);font-size:12px">'+v+'</div>';
+    if(t==='h1') return '<div style="font-size:15px;font-weight:700;color:var(--accent);margin:14px 0 6px">'+v+'</div>';
+    if(t==='h2') return '<div style="font-size:13.5px;font-weight:600;margin:10px 0 4px">'+v+'</div>';
+    if(t==='h3') return '<div style="font-size:11.5px;color:var(--muted);margin:2px 0 4px">'+v+'</div>';
+    if(t==='quote') return '<div style="font-family:var(--serif,serif);font-size:12.5px;line-height:1.85;margin:4px 0 4px 18px;padding-left:10px;border-left:2px solid var(--line)">'+v+'</div>';
+    if(t==='note') return '<div style="font-size:11px;color:var(--muted);line-height:1.6">'+v+'</div>';
+    return '<div style="font-size:12.5px;line-height:1.8;margin:3px 0">'+v+'</div>';
+  }).join('');
+  box.innerHTML=head+'<div style="max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg-elev)">'+
+    body+'<div style="text-align:center;color:var(--muted);font-size:11.5px;margin-top:10px">… 预览前 60 个段落，完整内容见下载的 .doc / .md</div></div>';
+}
 
 function generateCrawlerScript(){
   var msg = document.getElementById('crawl-msg');
