@@ -5102,7 +5102,8 @@ mark.hl{background:rgba(124,58,237,.35);color:#e9d5ff;border-radius:2px;padding:
       <div class="rs-body" id="rs-files-body">
         <div class="rs-empty">未加载任何数据文件<br><br>
           <button class="rs-btn primary" onclick="document.getElementById('f2').click()"> 上传数据文件</button>
-          <button class="rs-btn" style="margin-top:6px" onclick="loadSampleData()">加载示例数据</button><br><br>
+          <button class="rs-btn" style="margin-top:6px" onclick="loadSampleData()">加载示例数据</button>
+          <button class="rs-btn" style="margin-top:6px" onclick="go('crawl');setTimeout(function(){var el=document.getElementById('doc2data');if(el)el.scrollIntoView({behavior:'smooth'})},350)" title="把 Word/PDF 政策文件、讲话稿按四维编码成 CSV">Word/PDF → 编码成数据</button><br><br>
           <span style="font-size:11px">支持 CSV / TSV / RDS / XLSX</span>
         </div>
       </div>
