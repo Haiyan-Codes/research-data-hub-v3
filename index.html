@@ -5830,6 +5830,14 @@ else:
 #p-crawl .cz-shot{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
 #p-crawl .cz-shot img{display:block;width:100%;height:auto;max-height:250px;object-fit:cover;opacity:.92}
 #p-crawl .cz-shot-cap{font-size:11.5px;color:var(--muted);line-height:1.65;padding:8px 10px;border-top:1px solid var(--line)}
+/* 两行等高：最后一张卡片撑满，左右底边对齐 */
+#p-crawl .cz-board{align-items:stretch}
+#p-crawl .cz-board>.cz-zone{display:flex;flex-direction:column;height:100%}
+#p-crawl .cz-board>.cz-zone>.cz-card:last-of-type{flex:1 1 auto}
+#p-crawl .cz-steps{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+#p-crawl .cz-steps>div{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--ink2);line-height:1.65}
+#p-crawl .cz-steps b{flex:0 0 20px;height:20px;border-radius:50%;background:rgba(52,211,153,.16);
+  color:#34d399;font-size:11.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}
 @media (max-width:1180px){
   #p-crawl .cz-board{grid-template-columns:minmax(0,1fr)}
 }
@@ -5892,84 +5900,15 @@ else:
     </div>
   </div>
 
-  <!-- 步骤 2：数据源 -->
-  <div class="about-card cz-card">
-    <h3 style="margin-top:0">② 选择数据源（可多选）</h3>
-
-    <h4 style="margin:12px 0 6px;color:var(--accent2)">📚 开放文献源（无需账号）</h4>
-    <div id="src-open-lit" class="cz-grid">
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="pubmed" checked> PubMed</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="crossref" checked> Crossref</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="openalex" checked> OpenAlex</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="doaj" checked> DOAJ</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="europepmc" checked> Europe PMC</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="biorxiv" checked> medRxiv/bioRxiv 预印本</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="arxiv"> arXiv</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="openaire"> OpenAIRE</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="semantic_scholar"> Semantic Scholar<span style="color:var(--muted);font-size:11px">（常限流）</span></label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="google_scholar"> Google Scholar<span style="color:var(--muted);font-size:11px">（国内常不可达）</span></label>
-    </div>
-    <p style="color:var(--muted);font-size:12px;margin:8px 0 0">已实测可用：PubMed / Crossref / OpenAlex / DOAJ / Europe PMC / medRxiv·bioRxiv / arXiv / OpenAIRE · 中文主题会自动用「英文检索词」去检索这些库。</p>
-
-    <h4 style="margin:18px 0 6px;color:var(--warn)">🔐 需账号文献源（填写凭证才会爬取）</h4>
-    <div style="display:flex;flex-wrap:wrap;gap:10px">
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="cnki" onchange="toggleAuth('cnki')"> CNKI 知网</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="wanfang" onchange="toggleAuth('wanfang')"> 万方数据</label>
-    </div>
-    <div id="auth-cnki" class="auth-box" style="display:none;margin-top:8px">
-      <input class="input" placeholder="CNKI 用户名" id="cnki-user" style="max-width:200px">
-      <input class="input" type="password" placeholder="CNKI 密码" id="cnki-pass" style="max-width:200px">
-      <span style="color:var(--muted);font-size:12px">凭证仅写入本地脚本，不上传服务器</span>
-    </div>
-    <div id="auth-wanfang" class="auth-box" style="display:none;margin-top:8px">
-      <input class="input" placeholder="万方用户名" id="wanfang-user" style="max-width:200px">
-      <input class="input" type="password" placeholder="万方密码" id="wanfang-pass" style="max-width:200px">
-    </div>
-
-    <h4 style="margin:18px 0 6px;color:var(--ok)">🗂️ 开放数据集源</h4>
-    <div class="cz-grid">
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="harvard_dataverse" checked> Harvard Dataverse</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="zenodo" checked> Zenodo<span style="color:var(--muted);font-size:11px">（经 DataCite）</span></label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="who" checked> WHO GHO</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="dryad" checked> Dryad</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="figshare" checked> Figshare<span style="color:var(--muted);font-size:11px">（经 DataCite）</span></label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="osf" checked> OSF</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="dataone" checked> DataONE</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="huggingface" checked> HuggingFace</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="worldbank" checked> World Bank</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="github" checked> GitHub</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="datacite" checked> DataCite</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="kaggle" onchange="toggleAuth('kaggle')"> Kaggle（需 API Key）</label>
-    </div>
-    <h4 style="margin:14px 0 6px;color:var(--accent)">💬 社交媒体（公众讨论/情绪）</h4>
-    <div class="toolbar" style="flex-wrap:wrap">
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="bilibili" checked> B站（免登录）</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="douban" checked> 豆瓣（免登录）</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="weibo" onchange="toggleAuth('weibo')"> 微博（需 SUB Cookie）</label>
-    </div>
-    <div id="auth-kaggle" class="auth-box" style="display:none;margin-top:8px">
-      <input class="input" placeholder="Kaggle 用户名" id="kaggle-user" style="max-width:200px">
-      <input class="input" type="password" placeholder="Kaggle API Key" id="kaggle-key" style="max-width:240px">
-    </div>
-    <div id="auth-weibo" class="auth-box" style="display:none;margin-top:8px">
-      <label class="src-chk"><input type="checkbox" id="weibo-auto-login"> 自动登录（运行脚本时弹出浏览器，扫码后自动获取 Cookie）</label>
-      <input class="input" type="text" placeholder="微博 SUB Cookie（留空则用自动登录；自动登录需安装 playwright）" id="weibo-sub" style="max-width:600px">
-      <p style="color:var(--muted);font-size:12px;margin:4px 0 0">自动登录方式：运行脚本时会弹出 Chrome 浏览器 → 用微博 APP 扫码 → 自动提取 Cookie。<br>需先安装：<code>pip install playwright</code> 然后 <code>playwright install chromium</code></p>
-    </div>
-
-    <h4 style="margin:18px 0 6px;color:#f472b6">🇨🇳 中文政策 / 报告 / 领导人讲话（无需账号，已实测可用）</h4>
-    <div style="display:flex;flex-wrap:wrap;gap:10px">
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="gov_policy" checked> 国务院 / 部委政策文件库</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="gov_latest" checked> 最新政策（按发布时间）</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="people_cn" checked> 人民网（政策报道 / 解读）</label>
-      <label class="src-chk"><input type="checkbox" class="c-src" data-s="jhsjk" checked> 领导人重要讲话库</label>
-    </div>
-    <p style="color:var(--muted);font-size:12px;margin:8px 0 0">检索词直接用你填的中文主题（自动去掉「研究/分析/影响因素」这类方法学词）。政策条目会额外补全正文首段，并单独输出 <code>policies.csv</code>（含发文机关、文号、地区）。</p>
-  </div>
+  <p class="cz-hint" style="margin-top:10px">
+    📦 数据源已<b>默认全选</b>：PubMed / Crossref / OpenAlex / DOAJ / Europe PMC / medRxiv·bioRxiv / arXiv /
+    OpenAIRE / Semantic Scholar / Google Scholar ＋ 11 个开放数据集源 ＋ B站 / 豆瓣 ＋ 国务院与部委政策库 /
+    人民网 / 领导人重要讲话库。需登录的 CNKI / 万方 / Kaggle / 微博已移出（静态站点无法完成登录抓取）。
+  </p>
 
   <!-- 步骤 3：输出与 LLM -->
   <div class="about-card cz-card">
-    <h3 style="margin-top:0">③ 输出设置</h3>
+    <h3 style="margin-top:0">② 输出设置</h3>
     <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
       <span style="color:var(--ink2)">输出格式：</span>
       <label class="src-chk"><input type="checkbox" class="c-fmt" data-f="docx" checked> Word 报告</label>
@@ -6011,9 +5950,9 @@ else:
       <span class="cz-tag browser">浏览器内 / 在线平台</span>
       <p class="cz-desc">已抓到 CSV / 编码表后，用 LAMBDA 在线版或站内 Pyodide + DeepSeek 做统计建模与对话式分析。</p>
     </div>
-  <!-- ④ LAMBDA AI 智能分析引导 -->
+  <!-- ③ LAMBDA AI 智能分析引导 -->
   <div class="about-card cz-card" id="data-analysis-chat">
-    <h3 style="margin:0 0 6px;color:var(--accent2);font-size:18px">④ 🚀 LAMBDA AI 智能分析</h3>
+    <h3 style="margin:0 0 6px;color:var(--accent2);font-size:18px">③ 🚀 LAMBDA AI 智能分析</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 14px;line-height:1.7">
       需要强大的 AI 智能体数据分析能力（XGBoost / rstan / CaDENCE / 完整统计建模）？
       推荐使用 <b>LAMBDA 在线版</b> — 一个专为科研数据分析设计的 AI 智能体平台，
@@ -6049,6 +5988,11 @@ else:
       <a class="btn sm" href="#/analyze" onclick="go('analyze');return false;">🧪 打开站内分析台（Pyodide + DeepSeek）</a>
       <a class="btn sm" href="#/datasets" onclick="go('datasets');return false;">🗂 先找公开数据集</a>
     </div>
+    <div class="cz-steps">
+      <div><b>1</b> 左侧 A 区生成脚本，本机跑出 CSV / 编码表</div>
+      <div><b>2</b> 上传到 LAMBDA 在线版，或直接用站内分析台</div>
+      <div><b>3</b> 用自然语言追问 → 图表、统计模型与报告可导出</div>
+    </div>
     <p style="color:var(--muted);font-size:11px;margin:0;text-align:center">
       需注册 LAMBDA 账号（邮箱验证）；数据在 LAMBDA 服务器处理，详见
       <a href="https://github.com/AMA-CMFAI/LAMBDA" target="_blank" style="color:var(--accent2)">GitHub 项目页</a>
@@ -6064,9 +6008,9 @@ else:
       <span class="cz-tag browser">浏览器内完成</span>
       <p class="cz-desc">上传政策文件、讲话稿、报告 → 按「历史时期·讲话场合·涉及人群·核心议题」四维自动编码 → 导出 CSV。全程本地，不上传服务器。</p>
     </div>
-  <!-- ⑤ 文档 → 数据：政策/讲话文本编码 -->
+  <!-- ④ 文档 → 数据：政策/讲话文本编码 -->
   <div class="about-card cz-card" id="doc2data">
-    <h3 style="margin:0 0 6px;color:var(--accent2);font-size:16px">⑤ 上传文件 · 四维自动编码</h3>
+    <h3 style="margin:0 0 6px;color:var(--accent2);font-size:16px">④ 上传文件 · 四维自动编码</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px;line-height:1.7">
       上传 Word（.docx）或 PDF 的政策文件、讲话稿、报告 → 自动切成段落/句子 →
       按 <b>历史时期 · 讲话场合 · 涉及人群 · 核心议题</b> 四个维度打编码 →
@@ -6112,9 +6056,9 @@ else:
       <span class="cz-tag local">讲话原文需本机脚本</span>
       <p class="cz-desc">自动检索讲话库 / 政策库 / 中文文献 → 抓取原文中含检索词的段落 → 生成带编印说明·凡例·分编·PID·证据等级的汇编（.docx/.md/CSV）。</p>
     </div>
-  <!-- ⑥ 资料汇编生成器：研究主题 → 证据单元汇编 -->
+  <!-- ⑤ 资料汇编生成器：研究主题 → 证据单元汇编 -->
   <div class="about-card cz-card" id="assemble">
-    <h3 style="margin:0 0 6px;color:#f472b6;font-size:16px">⑥ 配置 · 生成汇编</h3>
+    <h3 style="margin:0 0 6px;color:#f472b6;font-size:16px">⑤ 配置 · 生成汇编</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px;line-height:1.7">
       输入研究主题与检索词 → 自动检索 <b>人民网·重要讲话库</b>、<b>国务院/部委政策文件库</b>、<b>中文期刊文献</b> →
       抓取原文中真正含检索词的段落 → 输出与正式汇编同结构的文档：
@@ -6262,7 +6206,7 @@ else:
 
       <p><b>第 4 步：在本平台使用 Key</b></p>
       <ol style="padding-left:20px">
-        <li>回到上方「③ 输出设置」→「🤖 AI 摘要」区块</li>
+        <li>回到上方「② 输出设置」→「🤖 AI 摘要」区块</li>
         <li>勾选「启用 AI 分类摘要」</li>
         <li>将复制的 Key 粘贴到输入框（sk- 开头）</li>
         <li>模型选 <code>deepseek-chat</code>（默认）或 <code>deepseek-reasoner</code></li>
@@ -22934,17 +22878,26 @@ function generateCrawlerScript(){
   var topic = document.getElementById('crawl-topic').value.trim();
   if(!topic){ msg.style.color='var(--danger)'; msg.textContent='请输入研究主题'; return; }
 
-  // 收集数据源
-  var srcList = document.querySelectorAll('.c-src');
+  // 数据源默认全选（页面已不提供勾选；需登录的源已移除）
+  var DEFAULT_SRC = {pubmed:1, crossref:1, openalex:1, doaj:1, europepmc:1, biorxiv:1, arxiv:1,
+    openaire:1, semantic_scholar:1, google_scholar:1, harvard_dataverse:1, zenodo:1, who:1, dryad:1,
+    figshare:1, osf:1, dataone:1, huggingface:1, worldbank:1, github:1, datacite:1,
+    bilibili:1, douban:1, gov_policy:1, gov_latest:1, people_cn:1, jhsjk:1,
+    cnki:0, wanfang:0, kaggle:0, weibo:0};
   var sources = {};
-  srcList.forEach(function(cb){ sources[cb.dataset.s] = cb.checked; });
+  var srcList = document.querySelectorAll('.c-src');
+  if(srcList.length){
+    srcList.forEach(function(cb){ sources[cb.dataset.s] = cb.checked; });
+  }else{
+    Object.keys(DEFAULT_SRC).forEach(function(k){ sources[k] = !!DEFAULT_SRC[k]; });
+  }
 
-  // 收集凭证
+  // 凭证：需登录的源已移除，统一留空
   var creds = {
-    cnki: {username: document.getElementById('cnki-user').value, password: document.getElementById('cnki-pass').value},
-    wanfang: {username: document.getElementById('wanfang-user').value, password: document.getElementById('wanfang-pass').value},
-    kaggle: {username: document.getElementById('kaggle-user').value, key: document.getElementById('kaggle-key').value},
-    weibo: {sub: document.getElementById('weibo-sub').value, auto_login: document.getElementById('weibo-auto-login').checked},
+    cnki: {username: '', password: ''},
+    wanfang: {username: '', password: ''},
+    kaggle: {username: '', key: ''},
+    weibo: {sub: '', auto_login: false},
   };
 
   // 输出格式
